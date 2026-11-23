@@ -124,6 +124,8 @@ final class Smash2598FeedStyleGeneratorTest extends TestCase
 		if (!function_exists('is_admin')) {
 			eval('function is_admin() { return true; }');
 		}
+		// tests/bootstrap.php may define is_admin() first (SBR-157); it reads this flag.
+		$GLOBALS['sbr_test_is_admin'] = true;
 		// Plugin bootstrap.php:58-64 and SBR_CUSTOMIZER_MENU_SLUG (bootstrap.php:123).
 		defined('SBR_CUSTOMIZER_TABS_PATH') || define('SBR_CUSTOMIZER_TABS_PATH', dirname(__DIR__, 2) . '/class/Common/Customizer/Tabs/');
 		defined('SBR_CUSTOMIZER_TABS_NAMESPACE') || define('SBR_CUSTOMIZER_TABS_NAMESPACE', 'SmashBalloon\Reviews\Common\Customizer\Tabs\\');

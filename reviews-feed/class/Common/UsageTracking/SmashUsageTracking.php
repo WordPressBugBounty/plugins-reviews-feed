@@ -14,6 +14,7 @@ use SmashBalloon\Reviews\Common\UsageTracking\Core\Sender;
 use SmashBalloon\Reviews\Common\UsageTracking\Core\PayloadBuilder;
 use SmashBalloon\Reviews\Common\UsageTracking\Core\Scheduler;
 use SmashBalloon\Reviews\Common\UsageTracking\Reviews\ReviewsReporter;
+use SmashBalloon\Reviews\Common\Invitations\InvitationsUpsell;
 
 if (! defined('ABSPATH')) {
 	exit;
@@ -35,6 +36,9 @@ class SmashUsageTracking {
 	 * that can recover from a poisoned token without manual option surgery.
 	 */
 	const ZERO_STATUS_REREGISTER_THRESHOLD = 3;
+
+	/** Sent by the customizer's LockedState (INVITATION_ACTIONS.upsellClicked). */
+	const INVITATIONS_UPSELL_CLICKED_ACTION = 'sbr_invitations_upsell_clicked';
 
 	/**
 	 * @var ReporterInterface
@@ -118,6 +122,7 @@ class SmashUsageTracking {
 		// ── License & upgrade ─────────────────────────────────────────────────
 		add_action('wp_ajax_sbr_activate_license', array( $this, 'on_license_activated' ), 5);
 		add_action('wp_ajax_sbr_install_plugin', array( $this, 'on_upgrade_initiated' ), 5);
+		add_action('wp_ajax_' . self::INVITATIONS_UPSELL_CLICKED_ACTION, array( $this, 'ajax_invitations_upsell_clicked' ));
 
 		// ── Permission revocation ─────────────────────────────────────────────
 		add_action('sbr_app_permission_revoked', array( $this, 'on_permission_revoked' ));
@@ -520,6 +525,18 @@ class SmashUsageTracking {
 			return;
 		}
 		EventRecorder::record('upgrade_initiated');
+	}
+
+	/**
+	 * AJAX: the locked Review Invitations screen's "Upgrade to Elite" link was clicked.
+	 */
+	public function ajax_invitations_upsell_clicked(): void
+	{
+		if (! Config::is_enabled() || ! $this->verify_admin_ajax_request()) {
+			wp_send_json_error(null, 403);
+		}
+		EventRecorder::record(InvitationsUpsell::EVENT_CLICKED);
+		wp_send_json_success();
 	}
 
 	/**

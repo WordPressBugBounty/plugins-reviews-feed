@@ -20,39 +20,42 @@ msgstr ""
 "X-Crowdin-File-ID: 1271\n"
 
 #. Plugin URI of the plugin
+#: sb-reviews.php
 msgid "https://smashballoon.com/reviews-feed"
 msgstr ""
 
 #. Author of the plugin
-#: class/Common/Integrations/Elementor/SBR_Elementor_Base.php:109
+#: sb-reviews.php
+#: class/Common/Integrations/Elementor/SBR_Elementor_Base.php:162
 #: templates/frontend/badges/tb-footer.php:58
 #: templates/frontend/badges/tb-footer.php:59
 msgid "Smash Balloon"
 msgstr "Smash Balloon"
 
 #. Author URI of the plugin
+#: sb-reviews.php
 msgid "https://smashballoon.com/"
 msgstr ""
 
 #: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:162
-#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:244
+#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:256
 #, fuzzy
 msgid "Select a Feed"
 msgstr "Selecione o feed"
 
-#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:240
+#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:252
 msgid "Add Settings"
 msgstr "Adicionar configurações"
 
-#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:241
+#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:253
 msgid "Shortcode Settings"
 msgstr "Configurações de shortcode"
 
-#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:242
+#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:254
 msgid "Example"
 msgstr "Exemplo"
 
-#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:243
+#: class/Common/Admin/Blocks/SB_Reviews_Blocks.php:255
 msgid "Apply Changes"
 msgstr "Aplicar alterações"
 
@@ -65,8 +68,15 @@ msgstr "Todos os feeds"
 msgid "Set up Plugin"
 msgstr "Configurar plugin"
 
+#: class/Common/Abilities/Abilities/SBR_Create_Feed.php:83
+#: class/Common/Abilities/SBR_Abilities.php:90
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:61
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:71
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:80
 #: class/Common/Admin/MenuService.php:45
 #: class/Common/Integrations/Elementor/SBR_Modern_Elementor_Widget.php:24
+#: class/Pro/Integrations/Invitations/Form/FormCollection.php:31
+#: class/Pro/Integrations/Invitations/Form/InvitationForm.php:66
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Reviews Feed"
 msgstr "Reviews Feed"
@@ -77,80 +87,81 @@ msgstr "Reviews Feed"
 msgid "You have reached the review source limit for (%s). In order to add additional sources you'll need to create and enter an API key. Please add API key %shere%s."
 msgstr ""
 
-#: class/Common/Admin/SBR_Collections_Builder.php:47
+#: class/Common/Admin/SBR_Collections_Builder.php:48
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Collections"
 msgstr ""
 
-#: class/Common/Admin/SBR_Collections_Builder.php:47
+#: class/Common/Admin/SBR_Collections_Builder.php:48
 msgid "PRO"
 msgstr ""
 
-#: class/Common/Admin/SBR_New_User.php:316
-#: class/Common/Admin/SBR_Notifications.php:674
+#: class/Common/Admin/SBR_New_User.php:346
+#: class/Common/Admin/SBR_Notifications.php:710
 msgid "Are you enjoying the Reviews Feed Plugin?"
 msgstr "Você está gostando do plugin Reviews Feed?"
 
-#: class/Common/Admin/SBR_New_User.php:322
-#: class/Common/Admin/SBR_Notifications.php:662
+#: class/Common/Admin/SBR_New_User.php:352
+#: class/Common/Admin/SBR_Notifications.php:698
+#: class/Common/Invitations/Privacy.php:169
 #: class/Common/Settings/Tabs/SBR_Feeds_Tab.php:55
 msgid "Yes"
 msgstr "Sim"
 
-#: class/Common/Admin/SBR_New_User.php:328
-#: class/Common/Admin/SBR_Notifications.php:667
+#: class/Common/Admin/SBR_New_User.php:358
+#: class/Common/Admin/SBR_Notifications.php:703
 #: class/Common/Settings/Tabs/SBR_Feeds_Tab.php:56
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "No"
 msgstr "Não"
 
-#: class/Common/Admin/SBR_New_User.php:430
-#: class/Common/Admin/SBR_Notifications.php:695
+#: class/Common/Admin/SBR_New_User.php:460
+#: class/Common/Admin/SBR_Notifications.php:731
 msgid "Glad to hear you are enjoying it. Would you consider leaving a positive review?"
 msgstr "Bom saber que está gostando. Você já pensou em deixar uma avaliação positiva?"
 
-#: class/Common/Admin/SBR_New_User.php:432
+#: class/Common/Admin/SBR_New_User.php:462
 msgid "Exclusive Offer! 60% OFF"
 msgstr "Oferta exclusiva! 60% DE DESCONTO"
 
-#: class/Common/Admin/SBR_New_User.php:457
-#: class/Common/Admin/SBR_Notifications.php:696
+#: class/Common/Admin/SBR_New_User.php:487
+#: class/Common/Admin/SBR_Notifications.php:732
 msgid "It really helps to support the plugin and help others to discover it too!"
 msgstr "Isso realmente ajuda a apoiar o plugin e contribui para que outras pessoas o descubram também!"
 
-#: class/Common/Admin/SBR_New_User.php:459
+#: class/Common/Admin/SBR_New_User.php:489
 msgid "We don’t run promotions very often, but for a limited time we’re offering 60% Off our Pro version to all users of our free Reviews Feed."
 msgstr "Não realizamos promoções periodicamente, mas por tempo limitado estamos oferecendo 60% de desconto em nossa versão Pro para todos os usuários do Reviews Feed gratuito."
 
-#: class/Common/Admin/SBR_Notifications.php:733
+#: class/Common/Admin/SBR_Notifications.php:769
 msgid "Dismiss this message"
 msgstr "Ignorar esta mensagem"
 
-#: class/Common/Admin/SBR_Notifications.php:739
+#: class/Common/Admin/SBR_Notifications.php:775
 msgid "Previous message"
 msgstr "Mensagem anterior"
 
-#: class/Common/Admin/SBR_Notifications.php:740
+#: class/Common/Admin/SBR_Notifications.php:776
 msgid "Next message"
 msgstr "Próxima mensagem"
 
-#: class/Common/Admin/SBR_Plugin_Insltaller.php:49
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:71
 msgid "Could not install addon. Please download from smashballoon.com and install manually."
 msgstr "Não foi possível instalar o complemento. Baixe em smashballoon.com e instale manualmente."
 
-#: class/Common/Admin/SBR_Plugin_Insltaller.php:108
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:141
 msgid "Plugin Installed & Activated."
 msgstr "Plugin instalado e ativado."
 
-#: class/Common/Admin/SBR_Plugin_Insltaller.php:108
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:141
 msgid "Plugin Installed."
 msgstr "Plugin instalado."
 
-#: class/Common/Admin/SBR_Plugin_Insltaller.php:138
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:177
 msgid "Could not Activate the Plugin. Please Activate from the Plugins page."
 msgstr "Não foi possível ativar o plugin. Ative na página Plugins."
 
-#: class/Common/Admin/SBR_Plugin_Insltaller.php:165
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:210
 msgid "Could not deactivate the Plugin. Please deactivate from the Plugins page."
 msgstr "Não foi possível desativar o plugin. Desative na página Plugins."
 
@@ -244,17 +255,17 @@ msgstr ""
 
 #: class/Common/Badges/SBR_Badge_Image.php:245
 #: class/Common/Badges/SBR_Badge_Image.php:1460
-#: class/Common/Badges/SBR_Badge_Renderer.php:2144
-#: class/Common/Badges/SBR_Badge_Renderer.php:2292
-#: class/Common/Badges/SBR_Badge_Renderer.php:2306
+#: class/Common/Badges/SBR_Badge_Renderer.php:2167
+#: class/Common/Badges/SBR_Badge_Renderer.php:2315
+#: class/Common/Badges/SBR_Badge_Renderer.php:2329
 #, fuzzy
 msgid "No reviews yet"
 msgstr "Reviews Feed"
 
 #. translators: 1: number of reviews, 2: provider name e.g. Google
 #: class/Common/Badges/SBR_Badge_Image.php:1481
-#: class/Common/Badges/SBR_Badge_Renderer.php:2163
-#: class/Common/Badges/SBR_Badge_Renderer.php:2264
+#: class/Common/Badges/SBR_Badge_Renderer.php:2186
+#: class/Common/Badges/SBR_Badge_Renderer.php:2287
 #, php-format
 msgid "%1$s review on %2$s"
 msgid_plural "%1$s reviews on %2$s"
@@ -263,9 +274,9 @@ msgstr[1] ""
 
 #. translators: %s: number of reviews
 #: class/Common/Badges/SBR_Badge_Image.php:1487
-#: class/Common/Badges/SBR_Badge_Renderer.php:2171
-#: class/Common/Badges/SBR_Badge_Renderer.php:2270
-#: class/Common/Badges/SBR_Badge_Renderer.php:2282
+#: class/Common/Badges/SBR_Badge_Renderer.php:2194
+#: class/Common/Badges/SBR_Badge_Renderer.php:2293
+#: class/Common/Badges/SBR_Badge_Renderer.php:2305
 #, fuzzy,php-format
 msgid "%s review"
 msgid_plural "%s reviews"
@@ -274,7 +285,7 @@ msgstr[1] "Pré-visualização"
 
 #. translators: %s: number of reviews
 #: class/Common/Badges/SBR_Badge_Image.php:1493
-#: class/Common/Badges/SBR_Badge_Renderer.php:2255
+#: class/Common/Badges/SBR_Badge_Renderer.php:2278
 #, php-format
 msgid "Based on %s review"
 msgid_plural "Based on %s reviews"
@@ -288,33 +299,33 @@ msgid "Powered by Smash Balloon"
 msgstr "Reviews Feed Pro da Smash Balloon"
 
 #. translators: %s: provider name e.g. Google
-#: class/Common/Badges/SBR_Badge_Renderer.php:2154
+#: class/Common/Badges/SBR_Badge_Renderer.php:2177
 #, fuzzy,php-format
 msgid "Reviews on %s"
 msgstr "Avaliações"
 
-#: class/Common/Badges/SBR_Badge_Renderer.php:2157
-#: class/Common/Badges/SBR_Badge_Renderer.php:2308
+#: class/Common/Badges/SBR_Badge_Renderer.php:2180
+#: class/Common/Badges/SBR_Badge_Renderer.php:2331
 #, fuzzy
 msgid "Verified reviews"
 msgstr "Pesquisar avaliações"
 
-#: class/Common/Badges/SBR_Badge_Renderer.php:2289
+#: class/Common/Badges/SBR_Badge_Renderer.php:2312
 msgid "out of 10"
 msgstr ""
 
-#: class/Common/Badges/SBR_Badge_Renderer.php:2290
+#: class/Common/Badges/SBR_Badge_Renderer.php:2313
 msgid "out of 5"
 msgstr ""
 
 #. translators: %s: average rating
-#: class/Common/Badges/SBR_Badge_Renderer.php:2296
+#: class/Common/Badges/SBR_Badge_Renderer.php:2319
 #, fuzzy,php-format
 msgid "%s average rating"
 msgstr "Monitoramento de uso"
 
 #. translators: 1: average rating, 2: number of reviews
-#: class/Common/Badges/SBR_Badge_Renderer.php:2301
+#: class/Common/Badges/SBR_Badge_Renderer.php:2324
 #, php-format
 msgid "%1$s · %2$s verified review"
 msgid_plural "%1$s · %2$s verified reviews"
@@ -322,7 +333,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of customers
-#: class/Common/Badges/SBR_Badge_Renderer.php:2311
+#: class/Common/Badges/SBR_Badge_Renderer.php:2334
 #, php-format
 msgid "Rated by %s customer"
 msgid_plural "Rated by %s customers"
@@ -330,13 +341,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: provider name, e.g. Google. Appended after a review count.
-#: class/Common/Badges/SBR_Badge_Renderer.php:2322
+#: class/Common/Badges/SBR_Badge_Renderer.php:2345
 #, php-format
 msgid "on %s"
 msgstr ""
 
 #: class/Common/Badges/SBR_Badge_Widget.php:35
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:102
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:96
 #: assets/js/sbr-trust-badge-block.js:308
 #: assets/js/sbr-trust-badge-block.js:416
 #: assets/js/sbr-trust-badge-block.js:496
@@ -403,9 +414,9 @@ msgstr "Claro"
 
 #: class/Common/Badges/SBR_Trust_Badge_Builder.php:89
 #: class/Common/Badges/SBR_Trust_Badge_Builder.php:105
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:331
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:398
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:101
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:333
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:400
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:95
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Trust Badges"
 msgstr ""
@@ -415,176 +426,181 @@ msgstr ""
 msgid "PRO+"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:334
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:336
 msgid "Trust Badges cannot be displayed in this build."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:337
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:339
 msgid "The Trust Badges screens are part of the Smash Balloon customizer package, and the copy bundled with this build does not include them. Everything else on this site is unaffected, and badges already saved keep rendering on your pages."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:340
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:342
 msgid "If you are testing a development build, rebuild it against a customizer that contains the Trust Badges screens. Otherwise, updating Reviews Feed to a release that ships them will restore this screen."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:430
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:432
 #, fuzzy
 msgid "Plus Feature"
 msgstr "Ocultar recursos"
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:431
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:433
 msgid "Show your rating where visitors decide"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:432
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:434
 msgid "A trust badge combines your connected sources into one compact mark you can drop on your homepage, your product pages, or your email signature — and it updates itself."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:435
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:437
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:534
-#: class/sbr-functions.php:850
-#: class/sbr-functions.php:899
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:254
+#: class/sbr-functions.php:859
+#: class/sbr-functions.php:908
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Upgrade to Pro"
 msgstr "Atualizar para a versão Pro"
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:450
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:452
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:548
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Lite Plugin Users get 50% OFF."
 msgstr "Usuários do plugin versão Lite ganham 50% de desconto (aplicado automaticamente na finalização de compra)"
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:451
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:453
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:549
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "(auto-applied at checkout)"
 msgstr "aplicado automaticamente na finalização da compra"
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:460
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:462
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:558
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "How it works"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:471
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:473
 msgid "Pick a style, match your site"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:472
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:474
 msgid "Chip, card or medal — light, dark, tinted, or your own accent colour. The preview updates as you change it, so you ship what you see."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:476
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:478
 msgid "Put it where it counts"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:477
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:479
 msgid "A block, a shortcode, or plain HTML you can paste somewhere you don't control — an email signature, a marketplace profile."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:481
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:483
 #, fuzzy
 msgid "Keep ratings up to date"
 msgstr "Modelos atualizados"
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:482
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:484
 msgid "Every connected source folds into one weighted rating that refreshes on its own. Choose which sources count; the badge stays current."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:764
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:766
 msgid "Could not update the email embed."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:957
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:167
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:987
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:65
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:972
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1002
 msgid "Trust Badges require a valid Plus licence."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1033
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1063
 msgid "Missing badge settings."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1039
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1206
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1069
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1236
 msgid "Badge settings could not be read."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1054
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1084
 msgid "Could not save this badge."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1125
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1155
 msgid "You do not have permission to create pages."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1136
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1166
 msgid "That badge no longer exists."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1140
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1170
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:84
-#: class/Common/FeedDisplay.php:139
-#: class/Common/FeedDisplay.php:147
+#: class/Common/FeedDisplay.php:180
+#: class/Common/FeedDisplay.php:188
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Reviews"
 msgstr "Avaliações"
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1159
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1189
 msgid "The page could not be created."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1873
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1903
 msgid "No badges selected."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1885
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1915
 msgid "Could not delete this badge."
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1928
+#: class/Common/Badges/SBR_Trust_Badge_Builder.php:1958
 msgid "Could not duplicate this badge."
 msgstr ""
 
 #. translators: %d: badge ID.
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:277
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:271
 #, php-format
 msgid "Badge #%d"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:395
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:386
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Untitled Badge"
 msgstr ""
 
 #. translators: %s: name of the badge being copied.
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:544
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:541
 #, php-format
 msgid "%s (copy)"
 msgstr ""
 
 #. translators: 1: name of the badge being copied, 2: which copy this is.
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:546
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:543
 #, php-format
 msgid "%1$s (copy %2$d)"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:1021
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:1030
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:1219
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:1228
+#: class/Common/Invitations/Privacy.php:104
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Email"
 msgstr ""
 
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:1024
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:1222
 #, fuzzy,php-format
 msgid "Generated %s"
 msgstr "Geral"
 
-#: class/Common/Badges/SBR_Trust_Badge_Store.php:1041
-#: class/Common/Customizer/DB.php:900
+#: class/Common/Badges/SBR_Trust_Badge_Store.php:1239
+#: class/Common/Customizer/DB.php:1837
 msgid "(no title)"
 msgstr ""
 
@@ -619,90 +635,93 @@ msgstr "Carrossel"
 msgid "Grid Carousel"
 msgstr "Carrossel em grade"
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:640
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:647
 #, fuzzy
 msgid "Failed to delete source from server. Please try again."
 msgstr "Não foi possível importar o feed. Tente novamente"
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:701
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:716
 msgid "Source account ID is required"
 msgstr ""
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:756
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2571
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2580
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2589
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:771
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2799
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2808
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2817
 msgid "JSON file needed. Your file is not in the correct format."
 msgstr ""
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:761
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:776
 msgid "Don't have file, Please try again"
 msgstr "Arquivo não encontrado, tente novamente"
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1296
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1347
 msgid "Could not connect this source, please make sure you have provided the right info."
 msgstr ""
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1397
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1485
 msgid "No feed source is included. Cannot upload feed."
 msgstr "Nenhuma origem de feed incluída. Não é possível enviar o feed."
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1409
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1497
 msgid "Feed settings imported successfully."
 msgstr "Configurações de feed importadas com sucesso."
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1414
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1502
 msgid "Could not import feed. Please try again"
 msgstr "Não foi possível importar o feed. Tente novamente"
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1985
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2091
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2073
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2179
 msgid "Please make sure the collection exists"
 msgstr ""
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2263
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2351
 msgid "Cannot duplicate Collection, something went wrong!"
 msgstr ""
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2464
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2594
 msgid "Collection imported successfully"
 msgstr ""
 
-#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2601
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:2829
 msgid "Something went wrong. This doesn't look like a collections import file."
 msgstr ""
 
-#: class/Common/Builder/SBR_New_Providers_Manager.php:2437
+#: class/Common/Builder/SBR_New_Providers_Manager.php:2447
 #: class/Pro/Integrations/Providers/EDD.php:625
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "EDD Downloads"
 msgstr ""
 
-#: class/Common/Clear_Cache.php:184
+#: class/Common/Clear_Cache.php:211
 #, fuzzy
 msgid "Local images cleared"
 msgstr "Imagens apagadas"
 
-#: class/Common/Customizer/DB.php:905
+#: class/Common/Customizer/DB.php:1842
 #: class/Common/SBR_Embed_Targets.php:63
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Draft"
 msgstr ""
 
-#: class/Common/Customizer/DB.php:906
+#: class/Common/Customizer/DB.php:1843
 #: class/Common/SBR_Embed_Targets.php:64
 #, fuzzy
 msgid "Pending"
 msgstr "Título"
 
-#: class/Common/Customizer/DB.php:907
+#: class/Common/Customizer/DB.php:1844
 #: class/Common/SBR_Embed_Targets.php:66
 #, fuzzy
 msgid "Private"
 msgstr "Ativar"
 
-#: class/Common/Customizer/DB.php:908
+#: class/Common/Customizer/DB.php:1845
+#: class/Common/Invitations/Privacy.php:142
 #: class/Common/SBR_Embed_Targets.php:65
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:523
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Scheduled"
 msgstr ""
 
@@ -843,6 +862,7 @@ msgstr "Escuro"
 
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:579
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:1633
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Custom"
 msgstr "Personalizado"
 
@@ -855,6 +875,7 @@ msgstr "Habilitar"
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:626
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:1254
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:1376
+#: class/Common/Invitations/Privacy.php:103
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Name"
 msgstr "Nome"
@@ -971,6 +992,7 @@ msgstr "Classificação média das avaliações"
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:829
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:870
 #: class/Common/Customizer/Tabs/SBR_Customize_Tab.php:1261
+#: class/Common/Invitations/Privacy.php:196
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Rating"
 msgstr "Classificação"
@@ -1104,8 +1126,8 @@ msgstr "Há 2 dias"
 
 #: class/Common/Customizer/Tabs/SBR_Review_Alert_Tab.php:55
 #: class/Common/Customizer/Tabs/SBR_Review_Alert_Tab.php:92
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:78
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:726
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:77
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:751
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Review Alert"
@@ -1213,6 +1235,7 @@ msgid "Stars"
 msgstr ""
 
 #: class/Common/Customizer/Tabs/SBR_Review_Alert_Tab.php:356
+#: templates/frontend/review-form.php:189
 msgid "Title"
 msgstr ""
 
@@ -1232,7 +1255,7 @@ msgid "Powered By Badge"
 msgstr ""
 
 #: class/Common/Customizer/Tabs/SBR_Settings_Tab.php:30
-#: class/sbr-functions.php:842
+#: class/sbr-functions.php:851
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Settings"
 msgstr "Configurações"
@@ -1474,271 +1497,274 @@ msgstr ""
 msgid "More Information"
 msgstr "Mais informações"
 
-#: class/Common/Feed.php:78
+#: class/Common/Feed.php:87
 #: class/Pro/Feed.php:17
 #, php-format
 msgid "No feed with the ID %d found."
 msgstr "Nenhum feed com a ID %d encontrado."
 
 #. translators: %s: Opening and closing anchor HTML tags
-#: class/Common/Feed.php:78
+#: class/Common/Feed.php:87
 #: class/Pro/Feed.php:18
 #, php-format
 msgid "Please go to the %sReviews Feed%s settings page to create a feed."
 msgstr "Vá para a página de configurações %sReviews Feed%s para criar um feed."
 
-#: class/Common/Feed.php:82
+#: class/Common/Feed.php:91
 #: class/Pro/Feed.php:25
 msgid "No sources available for this feed."
 msgstr "Nenhuma origem disponível para este feed."
 
-#: class/Common/Feed.php:82
+#: class/Common/Feed.php:91
 #: class/Pro/Feed.php:25
 #, fuzzy,php-format
 msgid "Please go to the %sReviews Feed%s settings page to add sources for this feed to use."
 msgstr "Acesse a página de configurações %sReviews Feed%s para adicionar as origens a serem usadas para esse feed."
 
-#: class/Common/Feed.php:263
+#: class/Common/Feed.php:319
 msgid "No Posts Found."
 msgstr "Nenhum post encontrado."
 
-#: class/Common/Feed.php:265
+#: class/Common/Feed.php:321
 #, php-format
 msgid "There were no posts that fit your filters. Try modifying the filters set or add more sources with reviews that fit the filter by %sediting your feed%s"
 msgstr "Nenhum post se enquadra em seus filtros. Tente modificar o conjunto de filtros ou adicionar mais origens com avaliações que se encaixem no filtro %seditando seu feed%s"
 
-#: class/Common/Feed.php:267
+#: class/Common/Feed.php:323
 #, php-format
 msgid "There were no posts found for the sources selected. Make sure reviews are available for this source or change the source by %sediting your feed%s"
 msgstr "Nenhum post foi encontrado para as origens selecionadas. Confira se as avaliações estão disponíveis para essa origem ou altere a origem %seditando seu feed%s"
 
-#: class/Common/Feed.php:802
+#: class/Common/Feed.php:913
 #, fuzzy
 msgid "Facebook sources require Reviews Feed Pro."
 msgstr "Obtenha mais recursos com o Reviews Feed Pro"
 
-#: class/Common/Feed.php:804
+#: class/Common/Feed.php:915
 #, fuzzy
 msgid "Please upgrade to Reviews Feed Pro to display Facebook reviews."
 msgstr "Atualize para a versão Pro e exiba avaliações do Facebook"
 
-#: class/Common/Feed.php:814
+#: class/Common/Feed.php:925
 #, fuzzy
 msgid "WooCommerce sources require Reviews Feed Pro."
 msgstr "Obtenha mais recursos com o Reviews Feed Pro"
 
-#: class/Common/Feed.php:816
+#: class/Common/Feed.php:927
 #, fuzzy
 msgid "Please upgrade to Reviews Feed Pro to display WooCommerce reviews."
 msgstr "Atualize para a versão Pro e exibia mais avaliações"
 
-#: class/Common/Feed.php:822
+#: class/Common/Feed.php:933
 msgid "WooCommerce plugin is not active."
 msgstr ""
 
-#: class/Common/Feed.php:824
+#: class/Common/Feed.php:935
 msgid "Please activate WooCommerce to display reviews from this source."
 msgstr ""
 
-#: class/Common/Feed.php:854
+#: class/Common/Feed.php:965
 msgid "No valid products found in WooCommerce multi-product source."
 msgstr ""
 
-#: class/Common/Feed.php:856
+#: class/Common/Feed.php:967
 msgid "The WooCommerce source has no valid products configured."
 msgstr ""
 
-#: class/Common/Feed.php:874
+#: class/Common/Feed.php:985
 msgid "WooCommerce product not found or has been deleted."
 msgstr ""
 
 #. translators: %s: product ID
-#: class/Common/Feed.php:878
+#: class/Common/Feed.php:989
 #, php-format
 msgid "The WooCommerce product (ID: %s) no longer exists. Please update or remove this source."
 msgstr ""
 
-#: class/Common/Feed.php:921
+#: class/Common/Feed.php:1032
 #, fuzzy
 msgid "EDD sources require Reviews Feed Pro."
 msgstr "Obtenha mais recursos com o Reviews Feed Pro"
 
-#: class/Common/Feed.php:923
+#: class/Common/Feed.php:1034
 #, fuzzy
 msgid "Please upgrade to Reviews Feed Pro to display EDD reviews."
 msgstr "Atualize para a versão Pro e exiba avaliações do Facebook"
 
-#: class/Common/Feed.php:936
+#: class/Common/Feed.php:1047
 msgid "EDD Reviews extension is not active."
 msgstr ""
 
-#: class/Common/Feed.php:938
+#: class/Common/Feed.php:1049
 #, fuzzy
 msgid "Please install and activate the EDD Reviews extension to display download reviews."
 msgstr "Atualize para a versão Pro e exiba avaliações do Facebook"
 
-#: class/Common/Feed.php:944
+#: class/Common/Feed.php:1055
 msgid "Easy Digital Downloads plugin is not active."
 msgstr ""
 
-#: class/Common/Feed.php:946
+#: class/Common/Feed.php:1057
 msgid "Please activate Easy Digital Downloads to display reviews from this source."
 msgstr ""
 
-#: class/Common/Feed.php:976
+#: class/Common/Feed.php:1087
 msgid "No valid downloads found in EDD multi-download source."
 msgstr ""
 
-#: class/Common/Feed.php:978
+#: class/Common/Feed.php:1089
 msgid "The EDD source has no valid downloads configured."
 msgstr ""
 
-#: class/Common/Feed.php:996
+#: class/Common/Feed.php:1107
 msgid "EDD download not found or has been deleted."
 msgstr ""
 
 #. translators: %s: download ID
-#: class/Common/Feed.php:1000
+#: class/Common/Feed.php:1111
 #, php-format
 msgid "The EDD download (ID: %s) no longer exists. Please update or remove this source."
 msgstr ""
 
-#: class/Common/Feed.php:1073
+#. translators: 1: source name, 2: provider name
+#: class/Common/Feed.php:1353
 #, php-format
 msgid "This is affecting the source %s for %s. New reviews will not be fetched until this is resolved."
 msgstr "Isso está afetando a origem %s de %s. Novas avaliações não serão acessadas até que isso seja resolvido."
 
-#: class/Common/Feed.php:1075
+#. translators: 1: opening link tag, 2: closing link tag
+#: class/Common/Feed.php:1364
 #, php-format
 msgid "Troubleshoot by visiting %serror message reference page%s."
 msgstr "Solucione problemas acessando a %spágina de referência de mensagens de erro%s."
 
-#: class/Common/FeedDisplay.php:152
+#: class/Common/FeedDisplay.php:193
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:72
-#: class/sbr-functions.php:302
+#: class/sbr-functions.php:311
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Write a Review"
 msgstr "Escrever uma avaliação"
 
-#: class/Common/FeedDisplay.php:222
-#: class/Common/FeedDisplay.php:252
+#: class/Common/FeedDisplay.php:264
+#: class/Common/FeedDisplay.php:294
 #: templates/frontend/badges/stars.php:36
 msgid "Not rated"
 msgstr ""
 
 #. translators: %d: numeric rating out of 5
-#: class/Common/FeedDisplay.php:226
-#, php-format
+#: class/Common/FeedDisplay.php:268
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, php-format,js-format
 msgid "%d out of 5 stars"
 msgstr ""
 
 #. translators: %s: numeric rating out of 5 (may include half-stars)
 #. translators: %s: exact numeric rating out of 5, e.g. 4.8
-#: class/Common/FeedDisplay.php:256
+#: class/Common/FeedDisplay.php:298
 #: templates/frontend/badges/stars.php:40
 #, php-format
 msgid "%s out of 5 stars"
 msgstr ""
 
-#: class/Common/FeedDisplay.php:300
+#: class/Common/FeedDisplay.php:348
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:77
-#: class/sbr-functions.php:287
+#: class/sbr-functions.php:296
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "second"
 msgstr "segundo"
 
-#: class/Common/FeedDisplay.php:301
+#: class/Common/FeedDisplay.php:349
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:82
-#: class/sbr-functions.php:288
+#: class/sbr-functions.php:297
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "seconds"
 msgstr "segundos"
 
-#: class/Common/FeedDisplay.php:302
+#: class/Common/FeedDisplay.php:350
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:87
-#: class/sbr-functions.php:289
+#: class/sbr-functions.php:298
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "minute"
 msgstr "minuto"
 
-#: class/Common/FeedDisplay.php:303
+#: class/Common/FeedDisplay.php:351
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:92
-#: class/sbr-functions.php:290
+#: class/sbr-functions.php:299
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "minutes"
 msgstr "minutos"
 
-#: class/Common/FeedDisplay.php:304
+#: class/Common/FeedDisplay.php:352
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:97
-#: class/sbr-functions.php:291
+#: class/sbr-functions.php:300
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "hour"
 msgstr "hora"
 
-#: class/Common/FeedDisplay.php:305
+#: class/Common/FeedDisplay.php:353
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:102
-#: class/sbr-functions.php:292
+#: class/sbr-functions.php:301
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "hours"
 msgstr "horas"
 
-#: class/Common/FeedDisplay.php:306
+#: class/Common/FeedDisplay.php:354
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:107
-#: class/sbr-functions.php:293
+#: class/sbr-functions.php:302
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "day"
 msgstr "dia"
 
-#: class/Common/FeedDisplay.php:307
+#: class/Common/FeedDisplay.php:355
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:112
-#: class/sbr-functions.php:294
+#: class/sbr-functions.php:303
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "days"
 msgstr "dias"
 
-#: class/Common/FeedDisplay.php:308
+#: class/Common/FeedDisplay.php:356
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:117
-#: class/sbr-functions.php:295
+#: class/sbr-functions.php:304
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "week"
 msgstr " semana"
 
-#: class/Common/FeedDisplay.php:309
+#: class/Common/FeedDisplay.php:357
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:122
-#: class/sbr-functions.php:296
+#: class/sbr-functions.php:305
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "weeks"
 msgstr "semanas"
 
-#: class/Common/FeedDisplay.php:310
+#: class/Common/FeedDisplay.php:358
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:127
-#: class/sbr-functions.php:297
+#: class/sbr-functions.php:306
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "month"
 msgstr "mês"
 
-#: class/Common/FeedDisplay.php:311
+#: class/Common/FeedDisplay.php:359
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:132
-#: class/sbr-functions.php:298
+#: class/sbr-functions.php:307
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "months"
 msgstr "meses"
 
-#: class/Common/FeedDisplay.php:312
-#: class/Common/FeedDisplay.php:313
+#: class/Common/FeedDisplay.php:361
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:142
+#: class/sbr-functions.php:309
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "years"
 msgstr "anos"
 
-#: class/Common/FeedDisplay.php:314
+#: class/Common/FeedDisplay.php:362
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:147
-#: class/sbr-functions.php:301
+#: class/sbr-functions.php:310
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "ago"
 msgstr "atrás"
 
-#: class/Common/FeedDisplay.php:466
+#: class/Common/FeedDisplay.php:514
 #: class/Pro/FeedDisplay.php:168
 msgid "This error message is only visible to WordPress admins"
 msgstr "Esta mensagem de erro é visível apenas para administradores do WordPress"
@@ -1753,7 +1779,7 @@ msgid "Footer"
 msgstr "Rodapé"
 
 #. translators: %s: human-readable time difference, e.g. "5 minutes"
-#: class/Common/Integrations/Analytics/SB_Analytics.php:334
+#: class/Common/Integrations/Analytics/SB_Analytics.php:962
 #, fuzzy,php-format
 msgid "%s ago"
 msgstr "Há 2 dias"
@@ -1774,11 +1800,11 @@ msgstr ""
 msgid "You do not have permission to access this endpoint."
 msgstr ""
 
-#: class/Common/Integrations/SBRelay.php:353
+#: class/Common/Integrations/SBRelay.php:374
 msgid "Couldn't reach the reviews server. Please check your connection and try again in a moment."
 msgstr ""
 
-#: class/Common/Integrations/SBRelay.php:366
+#: class/Common/Integrations/SBRelay.php:388
 #, php-format
 msgid "The reviews server returned an error (HTTP %d). Please try again shortly."
 msgstr ""
@@ -1788,7 +1814,7 @@ msgstr ""
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:92
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:515
 #: class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php:526
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:77
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:76
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Review Alerts"
@@ -1852,26 +1878,26 @@ msgid "Choose from 4 themes, any sources and filter reviews by words, stars or d
 msgstr ""
 
 #. translators: %s: reviewer name
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:899
-#: templates/review-alerts/popup.php:291
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:898
+#: templates/review-alerts/popup.php:302
 #, php-format
 msgid "%s left us a review"
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:902
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:901
 #: templates/frontend/post-elements/text-aliexpress.php:24
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Translated from original"
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:903
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:902
 #: templates/frontend/post-elements/extras/airbnb.php:48
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Host"
 msgstr ""
 
 #. translators: %d = helpful vote count
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:904
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:903
 #: templates/frontend/post-elements/extras/booking.php:36
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, php-format,js-format
@@ -1880,142 +1906,142 @@ msgid_plural "%d people found this helpful"
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:905
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:904
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, php-format,js-format
 msgid "%d people found this helpful"
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:943
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Frontend.php:942
 msgid "Anonymous"
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:707
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:774
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1082
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:732
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:799
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1107
 #, fuzzy
 msgid "Popup not found."
 msgstr "Nenhum post encontrado."
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:783
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:808
 msgid "(copy)"
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:799
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:877
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:913
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:994
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1021
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1070
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1142
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:824
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:902
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:938
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1019
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1046
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1095
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1167
 msgid "Unauthorized access."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:807
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1149
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:832
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1174
 msgid "Invalid settings data."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:819
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1036
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:844
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1061
 #, fuzzy
 msgid "Upgrade to Pro Plus to create multiple review alerts."
 msgstr "Atualize para a versão Pro e modere suas avaliações"
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:862
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:887
 msgid "Popup updated."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:862
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:887
 msgid "Popup created."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:883
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1027
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1076
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:908
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1052
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1101
 msgid "Invalid popup ID."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:889
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:914
 msgid "Failed to delete popup."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:898
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:923
 #, fuzzy
 msgid "Popup deleted."
 msgstr "Origem excluída!"
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:947
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:972
 msgid "No popups selected."
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:957
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:982
 msgid "Invalid popup IDs."
 msgstr ""
 
 #. translators: %d: number of deleted popups
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:977
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1002
 #, php-format
 msgid "%d popup deleted."
 msgid_plural "%d popups deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1055
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1080
 #, fuzzy
 msgid "Popup duplicated."
 msgstr "Feed duplicado"
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1107
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1132
 #, fuzzy
 msgid "Popup activated."
 msgstr "Plugin desativado"
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1108
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1133
 #, fuzzy
 msgid "Popup deactivated."
 msgstr "Plugin desativado"
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1650
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1675
 msgid "just now"
 msgstr ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1653
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1678
 #, php-format
 msgid "%dm ago"
 msgid_plural "%dm ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1656
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1681
 #, php-format
 msgid "%dh ago"
 msgid_plural "%dh ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1659
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1684
 #, php-format
 msgid "%dd ago"
 msgid_plural "%dd ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1662
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1687
 #, php-format
 msgid "%dw ago"
 msgid_plural "%dw ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1665
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1690
 #, php-format
 msgid "%dmo ago"
 msgid_plural "%dmo ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1668
+#: class/Common/ReviewAlerts/SBR_Review_Alert_Service.php:1693
 #, fuzzy,php-format
 msgid "%dy ago"
 msgid_plural "%dy ago"
@@ -2093,6 +2119,7 @@ msgid "Detected change from %1$s to %2$s."
 msgstr ""
 
 #: class/Common/Services/MigrationReactivationNotice.php:119
+#: class/Common/Services/VariantMismatchNotice.php:123
 #, fuzzy
 msgid "Reviews Feed Pro"
 msgstr "Reviews Feed"
@@ -2198,74 +2225,74 @@ msgstr "GDPR"
 msgid "Automatic"
 msgstr "Automático"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:29
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:61
 msgid "General"
 msgstr "Geral"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:45
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:53
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:77
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:85
 msgid "License Key"
 msgstr "Chave de licença"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:47
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:55
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:79
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:87
 msgid "Your license key provides access to updates and support"
 msgstr "Sua chave de licença dá acesso a atualizações e suporte"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:60
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:169
 msgid "Manage Sources"
 msgstr "Gerenciar origens"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:61
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:170
 msgid "Add or remove connected accounts"
 msgstr "Adicionar ou excluir contas conectadas"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:65
-#: class/Common/Util.php:428
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:175
+#: class/Common/Util.php:498
 msgid "Manage API Keys"
 msgstr "Gerenciar chaves de API"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:67
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:177
 msgid "Update or modify an API key"
 msgstr "Atualizar ou modificar uma chave de API"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:74
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:184
 msgid "Preserve settings if plugin is removed"
 msgstr "Manter as configurações caso o plugin seja excluído"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:75
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:185
 msgid "This will make sure that all of your feeds and settings are still saved even if the plugin is uninstalled"
 msgstr "Isso garantirá que todos os seus feeds e configurações ainda sejam salvos, mesmo se o plugin for desinstalado"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:84
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:194
 msgid "Import Feed Settings"
 msgstr "Importar configurações de feed"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:86
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:196
 msgid "You will need a JSON file previously exported from the Reviews Feed Plugin"
 msgstr "Você precisará de um arquivo JSON exportado anteriormente do plugin Reviews Feed"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:89
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:199
 msgid "Export Feed Settings"
 msgstr "Exportar configurações do feed"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:91
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:201
 msgid "Export settings for one or more of your feeds"
 msgstr "Exportar configurações para um ou mais dos seus feeds"
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:96
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:206
 msgid "Import Collection"
 msgstr ""
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:98
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:208
 msgid "You will need a JSON file previously exported from the collections Reviews Feed Plugin"
 msgstr ""
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:101
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:211
 msgid "Export Collection"
 msgstr ""
 
-#: class/Common/Settings/Tabs/SBR_General_Tab.php:103
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:213
 msgid "Export collection reviews"
 msgstr ""
 
@@ -2346,9 +2373,9 @@ msgstr "Usado para “Postado há um mês”"
 msgid "Used for “Posted a months ago”"
 msgstr "Usado para “Postado há meses”"
 
+#: class/Common/FeedDisplay.php:360
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:137
-#: class/sbr-functions.php:299
-#: class/sbr-functions.php:300
+#: class/sbr-functions.php:308
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "year"
 msgstr "ano"
@@ -2366,7 +2393,7 @@ msgid "Used for “Posted a XXX ago”"
 msgstr "Usado para “Publicado há XXX”"
 
 #: class/Common/Settings/Tabs/SBR_Translation_Tab.php:152
-#: class/sbr-functions.php:303
+#: class/sbr-functions.php:312
 #, php-format
 msgid "Over %s Reviews"
 msgstr ""
@@ -2376,533 +2403,535 @@ msgstr ""
 msgid "Used for header Reviews number “Over XXX Reviews”, make sure to add %s to be replaced with reviews number."
 msgstr ""
 
-#: class/Common/Tooltip_Wizard.php:123
-#: class/sbr-functions.php:457
+#: class/Common/Tooltip_Wizard.php:127
+#: class/sbr-functions.php:466
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Close"
 msgstr ""
 
-#: class/Common/Tooltip_Wizard.php:126
+#: class/Common/Tooltip_Wizard.php:130
 msgid "Add a Block"
 msgstr "Adicionar um bloco"
 
-#: class/Common/Tooltip_Wizard.php:129
+#: class/Common/Tooltip_Wizard.php:133
 msgid "Click the plus button, search for Reviews Feed"
 msgstr "Clique no botão de adição, procure por Reviews Feed"
 
-#: class/Common/Tooltip_Wizard.php:131
+#: class/Common/Tooltip_Wizard.php:135
 msgid "and click the block to embed it."
 msgstr "e clique no bloco para incorporá-lo."
 
-#: class/Common/Tooltip_Wizard.php:134
+#: class/Common/Tooltip_Wizard.php:138
 #: templates/email.php:67
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Learn More"
 msgstr "Saiba mais"
 
-#: class/Common/Tooltip_Wizard.php:139
+#: class/Common/Tooltip_Wizard.php:143
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Done"
 msgstr "Concluído"
 
-#: class/Common/UsageTracking/Core/Scheduler.php:83
+#: class/Common/UsageTracking/Core/Scheduler.php:87
 msgid "Once Weekly"
 msgstr ""
 
-#: class/Common/Util.php:77
+#: class/Common/Util.php:78
 #: class/Pro/Integrations/Providers/EDD.php:189
 msgid "Enable Easy Digital Downloads plugin to use it as a source"
 msgstr ""
 
-#: class/Common/Util.php:89
+#: class/Common/Util.php:90
 msgid "Place ID"
 msgstr "ID do local"
 
-#: class/Common/Util.php:90
+#: class/Common/Util.php:91
 msgid "Enter Place ID"
 msgstr "Inserir a ID do local"
 
-#: class/Common/Util.php:100
-#: class/Common/Util.php:116
-#: class/Common/Util.php:123
-#: class/Common/Util.php:130
+#: class/Common/Util.php:101
+#: class/Common/Util.php:117
+#: class/Common/Util.php:124
+#: class/Common/Util.php:131
 msgid "Page URL"
 msgstr "URL da página"
 
-#: class/Common/Util.php:101
+#: class/Common/Util.php:102
 msgid "https://tripadvisor.com/..."
 msgstr "https://tripadvisor.com/..."
 
-#: class/Common/Util.php:117
+#: class/Common/Util.php:118
 msgid "https://yelp.com/..."
 msgstr "https://yelp.com/..."
 
-#: class/Common/Util.php:124
+#: class/Common/Util.php:125
 msgid "https://trustpilot.com/review/..."
 msgstr "https://trustpilot.com/review/..."
 
-#: class/Common/Util.php:131
+#: class/Common/Util.php:132
 msgid "https://wordpress.org/..."
 msgstr "https://wordpress.org/..."
 
-#: class/Common/Util.php:137
+#: class/Common/Invitations/Privacy.php:101
+#: class/Common/Util.php:138
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Product"
 msgstr ""
 
-#: class/Common/Util.php:138
+#: class/Common/Util.php:139
 #, fuzzy
 msgid "Select a product"
 msgstr "Selecione um modelo"
 
-#: class/Common/Util.php:142
+#: class/Common/Util.php:143
 #: class/Pro/Integrations/Providers/WooCommerce.php:128
 msgid "Enable WooCommerce plugin to use it as a source"
 msgstr ""
 
-#: class/Common/Util.php:148
+#: class/Common/Util.php:149
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Download"
 msgstr ""
 
-#: class/Common/Util.php:149
+#: class/Common/Util.php:150
 #, fuzzy
 msgid "Select a download"
 msgstr "Selecione o feed"
 
-#: class/Common/Util.php:158
+#: class/Common/Util.php:159
 msgid "Listing URL"
 msgstr ""
 
-#: class/Common/Util.php:159
+#: class/Common/Util.php:160
 #, fuzzy
 msgid "https://www.airbnb.com/rooms/..."
 msgstr "https://tripadvisor.com/..."
 
-#: class/Common/Util.php:165
+#: class/Common/Util.php:166
 msgid "Hotel URL"
 msgstr ""
 
-#: class/Common/Util.php:166
+#: class/Common/Util.php:167
 #, fuzzy
 msgid "https://www.booking.com/hotel/..."
 msgstr "https://yelp.com/..."
 
-#: class/Common/Util.php:172
+#: class/Common/Util.php:173
 msgid "Product URL"
 msgstr ""
 
-#: class/Common/Util.php:173
+#: class/Common/Util.php:174
 #, fuzzy
 msgid "https://www.aliexpress.com/item/..."
 msgstr "https://wordpress.org/..."
 
-#: class/Common/Util.php:213
+#: class/Common/Util.php:214
 msgid "Unable to connect to Facebook to retrieve account information."
 msgstr "Não é possível conectar-se ao Facebook para acessar informações da conta."
 
-#: class/Common/Util.php:254
+#: class/Common/Util.php:255
 msgid ""
 "Your server could not complete a remote request to Facebook's API. Your host may be blocking access or\n"
 "                    there may be a problem with your server."
 msgstr ""
 
-#: class/Common/Util.php:305
+#: class/Common/Util.php:306
 msgid "New reviews will not display until an API key is entered for your sources."
 msgstr "Novas avaliações não serão exibidas até que uma chave de API seja inserida em suas origens."
 
-#: class/Common/Util.php:306
+#: class/Common/Util.php:307
 msgid "Due to API limitations your feeds will not show new reviews until you enter an API key on the settings page."
 msgstr "Devido às limitações da API, seus feeds não mostrarão novas avaliações até que você insira uma chave de API na página de configurações."
 
-#: class/Common/Util.php:310
+#: class/Common/Util.php:311
 msgid "How to create an API key"
 msgstr "Como criar uma chave de API"
 
-#: class/Common/Util.php:315
+#: class/Common/Util.php:316
 msgid "Go to Settings page"
 msgstr "Vá para a página Configurações"
 
-#: class/Common/Util.php:328
+#: class/Common/Util.php:329
 msgid "You have reached the number of allowed sources."
 msgstr "Você atingiu o número de origens permitidas."
 
-#: class/Common/Util.php:329
+#: class/Common/Util.php:330
 msgid "Due to API limitations your feeds will not show new reviews because you have reached the number of allowed sources."
 msgstr "Devido às limitações da API, seus feeds não mostrarão novas avaliações porque você atingiu o número de origens permitidas."
 
-#: class/Common/Util.php:404
+#: class/Common/Util.php:474
 msgid "Your TripAdvisor API key has stopped working"
 msgstr ""
 
 #. translators: %s: date TripAdvisor retires the legacy Content API.
-#: class/Common/Util.php:406
+#: class/Common/Util.php:476
 #, php-format
 msgid "Your TripAdvisor API key stops working on %s"
 msgstr ""
 
 #. translators: %s: date TripAdvisor retired the legacy Content API.
-#: class/Common/Util.php:415
+#: class/Common/Util.php:485
 #, php-format
 msgid "TripAdvisor retired the API this key belongs to on %s. Remove the key on the Settings page to switch back to the connection built into the plugin, or replace it with a key from TripAdvisor's new Terra platform."
 msgstr ""
 
-#: class/Common/Util.php:416
+#: class/Common/Util.php:486
 msgid "TripAdvisor is retiring the API this key belongs to. Before then, either remove the key on the Settings page to switch back to the connection built into the plugin, or replace it with a key from TripAdvisor's new Terra platform."
 msgstr ""
 
-#: class/Common/Util.php:509
+#: class/Common/Util.php:579
 msgid "Custom Facebook Feed"
 msgstr "Custom Facebook Feed"
 
-#: class/Common/Util.php:510
+#: class/Common/Util.php:580
 msgid "Add Facebook posts from your timeline, albums and much more."
 msgstr "Adicione posts do Facebook da sua linha do tempo, álbuns e muito mais."
 
-#: class/Common/Util.php:519
+#: class/Common/Util.php:589
 msgid "Instagram Feed"
 msgstr "Instagram Feed"
 
-#: class/Common/Util.php:520
+#: class/Common/Util.php:590
 msgid "A quick and elegant way to add your Instagram posts to your website. "
 msgstr "Uma maneira rápida e elegante de adicionar posts do Instagram ao seu site. "
 
-#: class/Common/Util.php:529
+#: class/Common/Util.php:599
 msgid "Custom Twitter Feeds"
 msgstr "Custom Twitter Feeds"
 
-#: class/Common/Util.php:530
+#: class/Common/Util.php:600
 msgid "A customizable way to display tweets from your Twitter account. "
 msgstr "Uma maneira personalizável de exibir tweets da sua conta do Twitter. "
 
-#: class/Common/Util.php:539
+#: class/Common/Util.php:609
 msgid "Feeds for YouTube"
 msgstr "Feeds for YouTube"
 
-#: class/Common/Util.php:540
+#: class/Common/Util.php:610
 msgid "A simple yet powerful way to display videos from YouTube. "
 msgstr "Uma maneira simples e poderosa de exibir vídeos do YouTube. "
 
-#: class/Common/Util.php:560
+#: class/Common/Util.php:677
 msgid "WPForms"
 msgstr "WPForms"
 
-#: class/Common/Util.php:561
+#: class/Common/Util.php:678
 msgid "The most beginner friendly drag & drop WordPress forms plugin allowing you to create beautiful contact forms, subscription forms, payment forms, and more in minutes, not hours!"
 msgstr "O plugin de formulários WordPress de arrastar e soltar mais amigável para iniciantes, permitindo que você crie lindos formulários de contato, assinatura, pagamento e muito mais em minutos, não em horas!"
 
-#: class/Common/Util.php:569
+#: class/Common/Util.php:686
 msgid "MonsterInsights"
 msgstr "MonsterInsights"
 
-#: class/Common/Util.php:570
+#: class/Common/Util.php:687
 msgid "MonsterInsights makes it “effortless” to properly connect your WordPress site with Google Analytics, so you can start making data-driven decisions to grow your business."
 msgstr "O MonsterInsights simplifica a conexão do seu site no WordPress ao Google Analytics para você começar a tomar decisões orientadas por dados e ampliar os seus negócios."
 
-#: class/Common/Util.php:578
+#: class/Common/Util.php:695
 msgid "OptinMonster"
 msgstr "OptinMonster"
 
-#: class/Common/Util.php:579
+#: class/Common/Util.php:696
 msgid "Our high-converting optin forms like Exit-Intent® popups, Fullscreen Welcome Mats, and Scroll boxes help you dramatically boost conversions and get more email subscribers."
 msgstr "Nossos formulários que estimulam a conversão — como pop-ups Exit-Intent®, tapetes de boas-vindas em tela cheia e caixas de rolagem — ajudam você a aumentar as conversões e ter mais assinantes de e-mail."
 
-#: class/Common/Util.php:587
+#: class/Common/Util.php:704
 msgid "WP Mail SMTP"
 msgstr "WP Mail SMTP"
 
-#: class/Common/Util.php:588
+#: class/Common/Util.php:705
 msgid "Make sure your website's emails reach the inbox. Our goal is to make email deliverability easy and reliable. Trusted by over 1 million websites."
 msgstr "Tenha a certeza de que os e-mails do seu site chegam aos destinatários certos. Nosso objetivo é tornar a entrega de e-mails fácil e confiável. Usado por mais de dois milhões de sites."
 
-#: class/Common/Util.php:596
+#: class/Common/Util.php:713
 msgid "RafflePress"
 msgstr "RafflePress"
 
-#: class/Common/Util.php:597
+#: class/Common/Util.php:714
 msgid "Turn your visitors into brand ambassadors! Easily grow your email list, website traffic, and social media followers with powerful viral giveaways & contests."
 msgstr "Transforme seus visitantes em embaixadores da marca! Aumente facilmente sua lista de e-mail, tráfego do site e seguidores nas redes sociais com poderosos brindes e concursos virais."
 
-#: class/Common/Util.php:605
+#: class/Common/Util.php:722
 msgid "All in One SEO Pack"
 msgstr "Pacote All in One SEO"
 
-#: class/Common/Util.php:606
+#: class/Common/Util.php:723
 msgid "Out-of-the-box SEO for WordPress. Features like XML Sitemaps, SEO for custom post types, SEO for blogs, business sites, or ecommerce sites, and much more."
 msgstr "SEO para WordPress para uso imediato. Recursos como sitemaps XML, SEO para tipos de post personalizado, SEO para blogs, sites de negócios ou de comércio eletrônico e muito mais."
 
-#: class/Common/Util.php:1287
+#: class/Common/Util.php:1422
 msgid "Upgrade to Pro to display Facebook reviews"
 msgstr "Atualize para a versão Pro e exiba avaliações do Facebook"
 
-#: class/Common/Util.php:1288
+#: class/Common/Util.php:1423
 msgid "Upgrade to our \"Plus\" tier to display reviews from the well known social media platform."
 msgstr "Atualize para o nosso nível \"Plus\" e exiba avaliações da conhecida plataforma de mídia social."
 
-#: class/Common/Util.php:1299
+#: class/Common/Util.php:1434
 msgid "Upgrade to Pro to display TrustPilot reviews"
 msgstr "Atualize para a versão Pro e exiba avaliações da TrustPilot"
 
-#: class/Common/Util.php:1300
+#: class/Common/Util.php:1435
 msgid "Upgrade to our \"Plus\" tier to display reviews from the well known business review site."
 msgstr "Atualize para nosso nível \"Plus\" e exiba avaliações do conhecido site de avaliação de negócios."
 
-#: class/Common/Util.php:1309
+#: class/Common/Util.php:1444
 msgid "Upgrade to Pro to display TripAdvisor reviews"
 msgstr "Atualize para a versão Pro e exiba avaliações do TripAdvisor"
 
-#: class/Common/Util.php:1310
+#: class/Common/Util.php:1445
 msgid "Upgrade to our \"Elite\" tier to display reviews from the well known travel advice site."
 msgstr "Atualize para nosso nível \"Elite\" e exiba as avaliações do conhecido site de recomendações de viagens."
 
-#: class/Common/Util.php:1319
+#: class/Common/Util.php:1454
 msgid "Upgrade to Pro to display WordPress.org reviews"
 msgstr "Atualize para a versão Pro e exiba avaliações do WordPress.org"
 
-#: class/Common/Util.php:1320
+#: class/Common/Util.php:1455
 msgid "Upgrade to our \"Elite\" tier to display reviews for plugins and themes."
 msgstr "Atualize para o nível \"Elite\" e exiba avaliações de plugins e temas."
 
-#: class/Common/Util.php:1329
+#: class/Common/Util.php:1464
 #, fuzzy
 msgid "Upgrade to Pro to display WooCommerce reviews"
 msgstr "Atualize para a versão Pro e exibia mais avaliações"
 
-#: class/Common/Util.php:1330
+#: class/Common/Util.php:1465
 #, fuzzy
 msgid "Upgrade to our \"Plus\" tier to display product reviews from your WooCommerce store."
 msgstr "Atualize para nosso nível \"Plus\" e exiba avaliações do conhecido site de avaliação de negócios."
 
-#: class/Common/Util.php:1339
+#: class/Common/Util.php:1474
 #, fuzzy
 msgid "Upgrade to Pro to display Easy Digital Downloads reviews"
 msgstr "Atualize para a versão Pro e exiba avaliações da TrustPilot"
 
-#: class/Common/Util.php:1340
+#: class/Common/Util.php:1475
 #, fuzzy
 msgid "Upgrade to our \"Plus\" tier to display download reviews from your EDD store."
 msgstr "Atualize para nosso nível \"Plus\" e exiba avaliações do conhecido site de avaliação de negócios."
 
-#: class/Common/Util.php:1349
+#: class/Common/Util.php:1484
 #, fuzzy
 msgid "Upgrade to Pro to display Airbnb reviews"
 msgstr "Atualize para a versão Pro e exibia mais avaliações"
 
-#: class/Common/Util.php:1350
+#: class/Common/Util.php:1485
 #, fuzzy
 msgid "Upgrade to our \"Elite\" tier to display reviews from the popular accommodation platform."
 msgstr "Atualize para o nosso nível \"Plus\" e exiba avaliações da conhecida plataforma de mídia social."
 
-#: class/Common/Util.php:1359
+#: class/Common/Util.php:1494
 #, fuzzy
 msgid "Upgrade to Pro to display Booking.com reviews"
 msgstr "Atualize para a versão Pro e exiba avaliações do Facebook"
 
-#: class/Common/Util.php:1360
+#: class/Common/Util.php:1495
 #, fuzzy
 msgid "Upgrade to our \"Elite\" tier to display reviews from the leading travel booking site."
 msgstr "Atualize para nosso nível \"Elite\" e exiba as avaliações do conhecido site de recomendações de viagens."
 
-#: class/Common/Util.php:1369
+#: class/Common/Util.php:1504
 #, fuzzy
 msgid "Upgrade to Pro to display AliExpress reviews"
 msgstr "Atualize para a versão Pro e exibia mais avaliações"
 
-#: class/Common/Util.php:1370
+#: class/Common/Util.php:1505
 #, fuzzy
 msgid "Upgrade to our \"Plus\" tier to display product reviews from the global marketplace."
 msgstr "Atualize para o nosso nível \"Plus\" e exiba avaliações da conhecida plataforma de mídia social."
 
-#: class/Common/Util.php:1379
+#: class/Common/Util.php:1514
 msgid "Upgrade to Pro to get Carousel layout"
 msgstr "Atualize para a versão Pro e obtenha o layout carrossel"
 
-#: class/Common/Util.php:1380
+#: class/Common/Util.php:1515
 msgid "An eye-catching rotating slider of your videos to add extra content in minimal space on your website."
 msgstr "Um controle deslizante rotativo dos seus vídeos para adicionar mais conteúdo em um espaço pequeno no seu site."
 
-#: class/Common/Util.php:1389
+#: class/Common/Util.php:1524
 msgid "Upgrade to Pro to display more reviews"
 msgstr "Atualize para a versão Pro e exibia mais avaliações"
 
-#: class/Common/Util.php:1390
+#: class/Common/Util.php:1525
 msgid "More layout settings to customize the look and feel of your reviews even more."
 msgstr "Mais configurações de layout para personalizar ainda mais o estilo e a aparência de suas avaliações."
 
-#: class/Common/Util.php:1399
+#: class/Common/Util.php:1534
 msgid "Upgrade to Pro to display average rating"
 msgstr "Atualize para a versão Pro e exiba a classificação média"
 
-#: class/Common/Util.php:1400
+#: class/Common/Util.php:1535
 msgid "Boost social proof to make more sales conversions with the number of ratings and an average rating."
 msgstr "Impulsione a prova social para obter mais conversões de vendas com o número de classificações e uma classificação média."
 
-#: class/Common/Util.php:1409
+#: class/Common/Util.php:1544
 msgid "Upgrade to Pro to add load more functionality"
 msgstr "Atualize para a versão Pro e adicione mais funcionalidades"
 
-#: class/Common/Util.php:1410
+#: class/Common/Util.php:1545
 msgid "Overwhelm (in a good way) your visitors with additional reviews loaded on the page with a click."
 msgstr "Sobrecarregue (no bom sentido) seus visitantes com avaliações adicionais apresentadas na página com um clique."
 
-#: class/Common/Util.php:1419
+#: class/Common/Util.php:1554
 msgid "Upgrade to Pro to add images"
 msgstr "Atualize para a versão Pro e adicione imagens"
 
-#: class/Common/Util.php:1420
+#: class/Common/Util.php:1555
 msgid "Display images from Yelp and Tripadvisor reviews."
 msgstr "Exiba imagens de avaliações no Yelp e no TripAdvisor."
 
-#: class/Common/Util.php:1429
+#: class/Common/Util.php:1564
 msgid "Upgrade to Pro to display author images"
 msgstr "Atualize para a versão Pro e exiba imagens do autor"
 
-#: class/Common/Util.php:1430
+#: class/Common/Util.php:1565
 msgid "Build brand trust with positive reviews from real customers."
 msgstr "Construa a confiança da marca com avaliações positivas de clientes reais."
 
-#: class/Common/Util.php:1439
+#: class/Common/Util.php:1574
 msgid "Upgrade to Pro to filter your reviews"
 msgstr "Atualize para a versão Pro e filtre seus comentários"
 
-#: class/Common/Util.php:1440
+#: class/Common/Util.php:1575
 msgid "Show only the most positive reviews and build brand trust with review filtering."
 msgstr "Mostrar apenas as avaliações mais positivas e construa a confiança da marca com o filtro de avaliações."
 
-#: class/Common/Util.php:1449
+#: class/Common/Util.php:1584
 msgid "Upgrade to Pro to moderate your reviews"
 msgstr "Atualize para a versão Pro e modere suas avaliações"
 
-#: class/Common/Util.php:1450
+#: class/Common/Util.php:1585
 msgid "Take complete control of what reviews show in the feed using keyword filters and a visual moderation system."
 msgstr "Assuma o controle absoluto das avaliações exibidas no feed usando filtros de palavras-chave e um sistema de moderação visual."
 
-#: class/Common/Util.php:1459
+#: class/Common/Util.php:1594
 msgid "Upgrade to Pro to get one-click templates!"
 msgstr "Atualize para a versão Pro e acesse modelos com um clique!"
 
-#: class/Common/Util.php:1460
+#: class/Common/Util.php:1595
 msgid "Quickly create and preview new feeds with pre-configured options based on popular feed types."
 msgstr "Crie e visualize rapidamente novos feeds com opções pré-configuradas baseadas em tipos de feeds conhecidos."
 
-#: class/Common/Util.php:1469
+#: class/Common/Util.php:1604
 msgid "Upgrade to Pro for responsive layouts"
 msgstr "Atualize para a versão Pro e obtenha layouts responsivos"
 
-#: class/Common/Util.php:1470
+#: class/Common/Util.php:1605
 msgid "Take control of your feed layouts by customizing number of reviews & columns"
 msgstr "Assuma o controle dos layouts de feed personalizando o número de avaliações e colunas"
 
-#: class/Common/Util.php:1480
+#: class/Common/Util.php:1615
 #, fuzzy
 msgid "Upgrade to Pro for Review Alerts"
 msgstr "Atualize para a versão Pro e obtenha layouts responsivos"
 
-#: class/Common/Util.php:1481
+#: class/Common/Util.php:1616
 msgid "Display eye-catching review popups that cycle through your best reviews to boost social proof and conversions."
 msgstr ""
 
-#: class/Common/Util.php:1490
+#: class/Common/Util.php:1625
 #, fuzzy
 msgid "Upgrade to Pro for Recent Reviews popup"
 msgstr "Atualize para a versão Pro e obtenha layouts responsivos"
 
-#: class/Common/Util.php:1491
+#: class/Common/Util.php:1626
 msgid "Cycle through your individual reviews one by one to showcase real customer feedback and build trust."
 msgstr ""
 
-#: class/Common/Util.php:1500
+#: class/Common/Util.php:1635
 #, fuzzy
 msgid "Upgrade to Pro for more popup styles"
 msgstr "Atualize para a versão Pro e modere suas avaliações"
 
-#: class/Common/Util.php:1501
+#: class/Common/Util.php:1636
 msgid "Unlock V2 and V3 style variations for your notification popups with unique layouts and designs."
 msgstr ""
 
-#: class/Common/Util.php:1510
+#: class/Common/Util.php:1645
 #, fuzzy
 msgid "Upgrade to Pro for dark theme popups"
 msgstr "Atualize para a versão Pro e obtenha layouts responsivos"
 
-#: class/Common/Util.php:1511
+#: class/Common/Util.php:1646
 msgid "Match your site's dark mode with elegant dark-themed notification popups."
 msgstr ""
 
-#: class/Common/Util.php:1520
+#: class/Common/Util.php:1655
 #, fuzzy
 msgid "Upgrade to Pro for custom popup colors"
 msgstr "Atualize para a versão Pro e obtenha layouts responsivos"
 
-#: class/Common/Util.php:1521
+#: class/Common/Util.php:1656
 msgid "Customize your popup accent color to perfectly match your brand identity."
 msgstr ""
 
-#: class/Common/Util.php:1530
-#: class/Common/Util.php:1576
+#: class/Common/Util.php:1665
+#: class/Common/Util.php:1711
 #, fuzzy
 msgid "Upgrade to Pro Plus for multiple popups"
 msgstr "Atualize para a versão Pro e obtenha layouts responsivos"
 
-#: class/Common/Util.php:1531
-#: class/Common/Util.php:1577
+#: class/Common/Util.php:1666
+#: class/Common/Util.php:1712
 msgid "Create unlimited notification popups and display different popups on different pages."
 msgstr ""
 
-#: class/Common/Util.php:1540
+#: class/Common/Util.php:1675
 #, fuzzy
 msgid "Upgrade to Pro for page targeting"
 msgstr "Atualize para a versão Pro e exiba a classificação média"
 
-#: class/Common/Util.php:1541
-#: class/Common/Util.php:1586
+#: class/Common/Util.php:1676
+#: class/Common/Util.php:1721
 msgid "Control exactly where your notification popups appear with specific page targeting and exclusions."
 msgstr ""
 
-#: class/Common/Util.php:1550
-#: class/Common/Util.php:1594
+#: class/Common/Util.php:1685
+#: class/Common/Util.php:1729
 #, fuzzy
 msgid "Remove Smash Balloon Branding"
 msgstr "Smash Balloon"
 
-#: class/Common/Util.php:1551
-#: class/Common/Util.php:1595
+#: class/Common/Util.php:1686
+#: class/Common/Util.php:1730
 msgid "Present a clean, professional look by removing the 'Powered by' badge from your notification popups."
 msgstr ""
 
-#: class/Common/Util.php:1585
+#: class/Common/Util.php:1720
 #, fuzzy
 msgid "Upgrade to Pro Plus for page targeting"
 msgstr "Atualize para a versão Pro e exiba a classificação média"
 
-#: class/Common/Util.php:1620
+#: class/Common/Util.php:1755
 msgid "Display images"
 msgstr "Exibir imagens"
 
-#: class/Common/Util.php:1621
+#: class/Common/Util.php:1756
 msgid "With the Pro version enable images like avatars and review  photos"
 msgstr "A versão Pro permite imagens como avatares e fotos de avaliação"
 
-#: class/Common/Util.php:1626
+#: class/Common/Util.php:1761
 msgid "Get carousel layout"
 msgstr "Obtenha o layout carrossel"
 
-#: class/Common/Util.php:1627
+#: class/Common/Util.php:1762
 msgid "Show your reviews in a neat carousel with Review Feed Pro"
 msgstr "Mostre suas avaliações em um carrossel elegante com o Review Feed Pro"
 
-#: class/Common/Util.php:1632
+#: class/Common/Util.php:1767
 msgid "Change your feed style with one-click templates!"
 msgstr "Mude o estilo de seu feed com modelos prontos para uso com um clique!"
 
-#: class/Common/Util.php:1633
+#: class/Common/Util.php:1768
 msgid "Over 12 templates to choose from"
 msgstr "Mais de 12 modelos à sua escolha"
 
-#: class/Common/Util.php:1638
+#: class/Common/Util.php:1773
 msgid "Only show selected reviews with Moderation mode"
 msgstr "Mostre apenas avaliações selecionadas no modo Moderação"
 
-#: class/Common/Util.php:1639
+#: class/Common/Util.php:1774
 msgid "Hide or show only certain reviews"
 msgstr "Ocultar ou mostrar apenas avaliações específicas"
 
@@ -2921,26 +2950,26 @@ msgstr "Carregar mais"
 msgid "EDD Reviews"
 msgstr "Avaliações"
 
-#: class/Pro/Integrations/LicenseManagerService.php:273
+#: class/Pro/Integrations/LicenseManagerService.php:285
 msgid "Unauthorized"
 msgstr ""
 
-#: class/Pro/Integrations/LicenseManagerService.php:312
-#: class/Pro/Integrations/LicenseManagerService.php:408
+#: class/Pro/Integrations/LicenseManagerService.php:324
+#: class/Pro/Integrations/LicenseManagerService.php:420
 msgid "Authentication failed. Try reloading the page or reconnecting the site."
 msgstr ""
 
-#: class/Pro/Integrations/LicenseManagerService.php:320
-#: class/Pro/Integrations/LicenseManagerService.php:379
+#: class/Pro/Integrations/LicenseManagerService.php:332
+#: class/Pro/Integrations/LicenseManagerService.php:391
 msgid "Could not reach Reviews Feed servers. Check the site's outbound network connection and try again."
 msgstr ""
 
-#: class/Pro/Integrations/LicenseManagerService.php:354
+#: class/Pro/Integrations/LicenseManagerService.php:366
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Connection successful"
 msgstr "Conexão bem-sucedida"
 
-#: class/Pro/Integrations/LicenseManagerService.php:401
+#: class/Pro/Integrations/LicenseManagerService.php:413
 msgid "Site URL does not match the registered domain. If you migrated this site, reconnect it from the License Key panel."
 msgstr ""
 
@@ -2952,7 +2981,7 @@ msgstr ""
 msgid "Free"
 msgstr ""
 
-#: class/Pro/Integrations/Providers/WooCommerce.php:390
+#: class/Pro/Integrations/Providers/WooCommerce.php:409
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "WooCommerce Products"
 msgstr ""
@@ -3018,84 +3047,85 @@ msgid "To fix your feeds, reconnect all accounts that were in use on the Setting
 msgstr "Para corrigir seus feeds, reconecte todas as contas que estavam em uso na página Configurações."
 
 #. translators: %s: number of reviews just loaded. Announced to screen readers after Load More.
-#: class/sbr-functions.php:449
+#: class/sbr-functions.php:458
 #, php-format
 msgid "%s review loaded."
 msgstr ""
 
 #. translators: %s: number of reviews just loaded. Announced to screen readers after Load More.
-#: class/sbr-functions.php:451
+#: class/sbr-functions.php:460
 #, fuzzy,php-format
 msgid "%s reviews loaded."
 msgstr "Reviews Feed"
 
-#: class/sbr-functions.php:452
+#: class/sbr-functions.php:461
 msgid "All reviews shown."
 msgstr ""
 
-#: class/sbr-functions.php:453
+#: class/sbr-functions.php:462
 msgid "Review photo viewer"
 msgstr ""
 
-#: class/sbr-functions.php:454
+#: class/sbr-functions.php:463
 #, fuzzy
 msgid "Previous photo"
 msgstr "Mensagem anterior"
 
-#: class/sbr-functions.php:455
+#: class/sbr-functions.php:464
 msgid "Next photo"
 msgstr ""
 
-#: class/sbr-functions.php:456
+#: class/sbr-functions.php:465
 #, fuzzy
 msgid "Close photo viewer"
 msgstr "Fechar editor"
 
-#: class/sbr-functions.php:458
+#: class/sbr-functions.php:467
 #, fuzzy
 msgid "Previous"
 msgstr "Mensagem anterior"
 
-#: class/sbr-functions.php:459
+#: class/sbr-functions.php:468
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Next"
 msgstr "Seguinte"
 
-#: class/sbr-functions.php:460
+#: class/sbr-functions.php:469
 #, fuzzy
 msgid "Reviewer photo"
 msgstr "Parágrafo da avaliação"
 
-#: class/sbr-functions.php:857
+#: class/sbr-functions.php:866
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Support"
 msgstr "Suporte"
 
-#: class/sbr-functions.php:900
+#: class/sbr-functions.php:909
 msgid "<div class=\"sb-pro-upgradelink-bg\"></div><strong class=\"sb-pro-upgradelink\">Upgrade to Pro</strong>"
 msgstr "<div class=\"sb-pro-upgradelink-bg\"></div><strong class=\"sb-pro-upgradelink\">Atualizar para a versão Pro</strong>"
 
-#: class/sbr-functions.php:1072
+#: class/sbr-functions.php:1187
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Exceptional"
 msgstr ""
 
-#: class/sbr-functions.php:1075
+#: class/sbr-functions.php:1190
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Superb"
 msgstr ""
 
-#: class/sbr-functions.php:1078
+#: class/sbr-functions.php:1193
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Very good"
 msgstr ""
 
-#: class/sbr-functions.php:1081
+#: class/Pro/Integrations/Invitations/Form/BuyerPage.php:44
+#: class/sbr-functions.php:1196
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Good"
 msgstr ""
 
-#: class/sbr-functions.php:1084
+#: class/sbr-functions.php:1199
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Pleasant"
 msgstr ""
@@ -3130,6 +3160,7 @@ msgid "You do not have permission to install plugin updates"
 msgstr ""
 
 #: EDD_SL_Plugin_Updater.php:506
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Error"
 msgstr "Erro"
 
@@ -3155,7 +3186,7 @@ msgid "Powered by %s"
 msgstr ""
 
 #. translators: %s: review provider, e.g. Google
-#: templates/frontend/item.php:35
+#: templates/frontend/item.php:36
 #, fuzzy,php-format
 msgid "Review from %s"
 msgstr "Enviado de %s"
@@ -3191,36 +3222,36 @@ msgstr ""
 msgid "View review photo %d in a lightbox"
 msgstr ""
 
-#: templates/review-alerts/popup.php:72
+#: templates/review-alerts/popup.php:73
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Someone"
 msgstr ""
 
-#: templates/review-alerts/popup.php:103
+#: templates/review-alerts/popup.php:104
 msgid "Just now"
 msgstr ""
 
-#: templates/review-alerts/popup.php:136
+#: templates/review-alerts/popup.php:147
 msgid "Customer review notification"
 msgstr ""
 
-#: templates/review-alerts/popup.php:144
+#: templates/review-alerts/popup.php:155
 msgid "Dismiss review notification"
 msgstr ""
 
 #. translators: %s: number of reviews, formatted for the site's locale (e.g. 7,133)
-#: templates/review-alerts/popup.php:198
+#: templates/review-alerts/popup.php:209
 #, fuzzy,php-format
 msgid "%s Total Reviews"
 msgstr "Avaliações"
 
 #. translators: %s: number of reviews, formatted for the site's locale (e.g. 7,133)
-#: templates/review-alerts/popup.php:311
+#: templates/review-alerts/popup.php:322
 #, fuzzy,php-format
 msgid "View All %s Reviews"
 msgstr "Escrever uma avaliação"
 
-#: templates/review-alerts/popup.php:331
+#: templates/review-alerts/popup.php:342
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Powered by"
 msgstr ""
@@ -3438,6 +3469,7 @@ msgstr "Aplicar"
 msgid "Filters Applied"
 msgstr "Filtros aplicados"
 
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:150
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Cancel"
 msgstr "Cancelar"
@@ -3653,6 +3685,7 @@ msgstr ""
 msgid "Tag"
 msgstr "atrás"
 
+#: class/Common/Invitations/Privacy.php:195
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Review"
@@ -3852,6 +3885,7 @@ msgstr ""
 msgid "Enter the Trustpilot review page URL, not just the domain. Example: <a href=\"#\">https://www.trustpilot.com/review/www.example.com</a>"
 msgstr ""
 
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1391
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Enter a listing URL or ID first."
 msgstr ""
@@ -4110,10 +4144,6 @@ msgid "Due to API pricing by Google and Yelp, we update your sources once a week
 msgstr ""
 
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
-msgid "Due to API pricing by Google and Yelp, we can only fetch the latest 10 reviews in the free plan. To fetch more or fetch again, you can add an API key or upgrade your plan."
-msgstr ""
-
-#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Account added successfully"
 msgstr "Origem adicionada com sucesso"
@@ -4350,14 +4380,6 @@ msgid "Embed Feed"
 msgstr "Incorporar feed"
 
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
-msgid "Badge copied — paste it into your signature"
-msgstr ""
-
-#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
-msgid "Save first — the shortcode and links become available once this exists on the site."
-msgstr ""
-
-#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Post or a Page"
 msgstr "Adicionar a uma página"
@@ -4375,11 +4397,6 @@ msgstr "Crie um feed"
 #, fuzzy
 msgid "Add and Go to Page"
 msgstr "Adicionar à página"
-
-#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
-#, js-format
-msgid "Saved as a %s — nothing is public until you publish it."
-msgstr ""
 
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "draft"
@@ -4856,6 +4873,7 @@ msgstr "Duplicar"
 msgid "Feed Duplicated"
 msgstr "Feed duplicado"
 
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:148
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 #, fuzzy
 msgid "Delete feed"
@@ -6467,6 +6485,7 @@ msgstr ""
 msgid "Select all review alerts"
 msgstr ""
 
+#: class/Common/Invitations/Privacy.php:105
 #: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
 msgid "Status"
 msgstr ""
@@ -7226,9 +7245,2548 @@ msgid "Trust badge saved"
 msgstr ""
 
 #. Plugin Name of the plugin
+#: sb-reviews.php
 msgid "Smash Balloon Reviews Feed"
 msgstr ""
 
 #. Description of the plugin
+#: sb-reviews.php
 msgid "Reviews Feed allows you to display completely customizable Reviews feeds from many different providers."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Ability.php:92
+msgid "Only sources from providers available in this edition can be used; any other source id is rejected as `source_not_found`."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Ability.php:94
+msgid "Sources whose provider is not included in the current license tier are skipped and reported in `ignored`."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Ability.php:109
+msgid "A setting that is not in this schema may be a Pro-only feature: call describe-settings-schema (pro_only) or get-pro-features."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Create_Feed.php:34
+msgid "Create a Reviews Feed"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Create_Feed.php:35
+msgid "Creates a new feed from already-connected review sources (see list-sources), with optional quick settings. Returns the new feed id. Requires AI write access."
+msgstr ""
+
+#. translators: 1: template slug, 2: comma-separated setting keys
+#: class/Common/Abilities/Abilities/SBR_Create_Feed.php:249
+#, php-format
+msgid "Template \"%1$s\" applies its own values for: %2$s — the requested values for these keys were not used."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Describe_Settings_Schema.php:49
+msgid "Describe editable Reviews Feed settings"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Describe_Settings_Schema.php:50
+msgid "Returns the JSON Schema of the per-feed and global settings that can be read or updated through the Reviews Feed abilities, and whether write access is currently enabled."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Get_Feed.php:28
+msgid "Get a Reviews Feed"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Get_Feed.php:29
+msgid "Returns one feed's customer-configurable settings (layout, columns, header, sorting, filtering) and the ids of its attached sources. Use list-sources to resolve those ids to a provider and business/place name."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Get_Global_Settings.php:27
+msgid "Get Reviews Feed global settings"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Get_Global_Settings.php:28
+msgid "Returns the plugin-wide Reviews Feed settings (image optimization, script loading, review schema markup). Never returns provider API keys, source access tokens or license data."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Get_Pro_Features.php:31
+msgid "Get Reviews Feed Pro features"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Get_Pro_Features.php:32
+msgid "Lists what the Pro edition adds to this free plugin (for example the carousel layout, review filters and moderation), with the settings each feature unlocks and an upgrade link. Mention it to the user only when they ask for something the free edition cannot do, or ask what else the plugin can do."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_List_Feeds.php:38
+msgid "List Reviews Feeds"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_List_Feeds.php:39
+msgid "Lists the feeds created in the Feed Builder with their `id` (`feed_id` is a deprecated alias of it), name, status and how many sources are attached. 20 per page — check total_pages before assuming this is every feed. Newest-modified first; feeds created, deleted or saved while you page can shift the results, so re-check `total` after the last page."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_List_Sources.php:32
+msgid "Lists the review sources connected to this site (providers available in this edition only) — provider, business/place name, rating, review count, how many feeds use it. 20 per page; check `total` to know whether to page further. Never returns API keys or access tokens."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_List_Sources.php:34
+msgid "Lists the review sources (Google, Yelp, TripAdvisor, Facebook, WooCommerce, …) connected to this site — provider, business/place name, rating, review count, how many feeds use it. 20 per page; check `total` to know whether to page further. Never returns API keys or access tokens."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_List_Sources.php:38
+msgid "List connected review sources"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Request_Feed_Deletion.php:32
+msgid "Request deletion of a Reviews Feed"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Request_Feed_Deletion.php:33
+msgid "Starts deletion of ONE feed. Returns a wp-admin confirmation link; the feed is deleted only after the site admin opens the link in their browser and clicks Confirm. The link is single-use, expires in 15 minutes, and requesting another deletion replaces any pending one — only one feed can ever be awaiting confirmation."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Request_Feed_Deletion.php:103
+msgid "Nothing has been deleted yet. Ask the site admin to open the confirmation link in their browser and click \"Delete feed\"."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Set_Feed_Sources.php:31
+msgid "Set the sources a Reviews Feed shows"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Set_Feed_Sources.php:32
+msgid "Replaces a feed's source list with already-connected review sources (see list-sources; Reviews Feed has no agent-completable connect link for adding a NEW source — that always happens in wp-admin). Changes what the feed displays. Requires AI write access."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Set_Header_Button_Link.php:34
+msgid "Set where the header button links to"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Set_Header_Button_Link.php:35
+msgid "Sets the header \"Write a review\" button's destination: google (a connected Google source's review link) or external (a URL you provide via external_link). Requires AI write access."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Update_Feed_Settings.php:55
+msgid "Update a Reviews Feed"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Update_Feed_Settings.php:79
+msgid "Changes one or more settings of a feed (layout, columns, spacing, header, colors, sorting). Only the keys you pass are changed. Requires AI write access to be enabled in Reviews Feed → Settings → General. Returns updated and ignored keys."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Update_Feed_Settings.php:81
+msgid "Changes one or more settings of a feed (layout, columns, header, sorting, filtering). Only the keys you pass are changed. Requires AI write access to be enabled in Reviews Feed → Settings → General. Returns updated and ignored keys."
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Update_Global_Settings.php:33
+msgid "Update Reviews Feed global settings"
+msgstr ""
+
+#: class/Common/Abilities/Abilities/SBR_Update_Global_Settings.php:34
+msgid "Updates one or more plugin-wide Reviews Feed settings (image optimization, script loading, review schema markup). Requires AI write access to be enabled in Reviews Feed → Settings → General. Returns the keys that were updated and the keys that were ignored."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Abilities.php:91
+msgid "Read and update Reviews Feed settings."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:30
+msgid "You do not have permission to manage Reviews Feed settings."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:42
+msgid "AI write access is disabled. Enable \"MCP Write Access\" under Reviews Feed → Settings → General."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:57
+msgid "A valid feed_id is required."
+msgstr ""
+
+#. translators: %d: feed id
+#: class/Common/Abilities/SBR_Ability_Response.php:72
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:206
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:272
+#, php-format
+msgid "Feed %d was not found."
+msgstr ""
+
+#. translators: %d: number of additional, un-listed source ids
+#: class/Common/Abilities/SBR_Ability_Response.php:106
+#, php-format
+msgid " and %d more"
+msgstr ""
+
+#. translators: %s: comma-separated source ids (capped at 5, with a count of any remainder)
+#: class/Common/Abilities/SBR_Ability_Response.php:115
+#, php-format
+msgid "These sources were not found: %s. Use list-sources to see connected sources."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:129
+msgid "A feed needs at least one source. Pass connected source ids from list-sources."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:141
+msgid "None of the requested sources can be used (unavailable in the current license tier)."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:153
+msgid "This site already has the maximum number of feeds an AI assistant may create. Delete an existing feed first, or ask a site admin to raise the sbr_abilities_max_feeds filter."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:165
+msgid "link_to must be \"google\" or \"external\"."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:177
+msgid "external_link is required when link_to is \"external\"."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Ability_Response.php:189
+msgid "type (\"allow\" or \"block\") is required when enabling moderation."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:60
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:183
+msgid "AI write access has been disabled since this link was created."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:67
+msgid "This deletion link is invalid or has expired. Ask your AI assistant for a new one."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:79
+msgid "This feed no longer exists."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:104
+msgid "Confirm feed deletion"
+msgstr ""
+
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:120
+msgid "Delete this reviews feed?"
+msgstr ""
+
+#. translators: 1: feed name, 2: feed id
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:125
+#, php-format
+msgid "An AI assistant asked to delete the feed %1$s (ID %2$d). This removes the feed and its caches; connected review sources are not affected. This cannot be undone."
+msgstr ""
+
+#. translators: 1: shortcode, 2: opening anchor tag, 3: closing anchor tag
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:135
+#, php-format
+msgid "Shortcode: %1$s — %2$sreview this feed in the Feed Builder%3$s before deciding."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Delete_Confirmation.php:191
+msgid "This deletion link is invalid or has expired."
+msgstr ""
+
+#: class/Common/Abilities/SBR_Pro_Upsell.php:131
+msgid "The free edition shows up to 10 of the latest reviews for a single business (Google or Yelp). Showing more reviews, or reviews from more sources, needs Pro."
+msgstr ""
+
+#. translators: 1: Pro feature name, 2: upgrade URL
+#: class/Common/Abilities/SBR_Pro_Upsell.php:209
+#, php-format
+msgid "%1$s is a Pro feature. Upgrade: %2$s"
+msgstr ""
+
+#: class/Common/Abilities/SBR_State_Token.php:55
+msgid "Could not generate a secure token on this server."
+msgstr ""
+
+#: class/Common/Abilities/SBR_State_Token.php:132
+msgid "Another deletion request was created at the same time. Please try again."
+msgstr ""
+
+#. translators: 1: setting key, 2: stored value
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:141
+#, php-format
+msgid "%1$s is stored as \"%2$s\", a Reviews Feed Pro option. It is kept as stored, but this edition cannot set it and updates will not change it unless you choose a free value."
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:182
+msgid "The feed could not be created."
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:237
+msgid "The feed settings could not be updated."
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:296
+msgid "The feed sources could not be updated."
+msgstr ""
+
+#. translators: %d: feed id
+#: class/Common/Abilities/Services/SBR_Feed_Settings_Service.php:362
+#, php-format
+msgid "Feed %d has unreadable stored settings, so it was not changed. Open the feed in the Reviews Feed editor to repair it."
+msgstr ""
+
+#. translators: 1: setting key, 2: reason
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:940
+#, php-format
+msgid "Invalid value for %1$s: %2$s"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:959
+msgid "expected a boolean"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:963
+msgid "expected an integer"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:967
+#, php-format
+msgid "minimum is %d"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:970
+#, php-format
+msgid "maximum is %d"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:976
+msgid "expected an array"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:982
+msgid "expected a string"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1002
+#, php-format
+msgid "allowed values: %s"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1006
+msgid "expected a hex colour such as #ED4944"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1010
+#, php-format
+msgid "maximum length is %d characters"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1032
+msgid "array items must be integers"
+msgstr ""
+
+#. translators: %s: comma-separated list of allowed values
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1039
+#, php-format
+msgid "array items must be one of: %s"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1046
+msgid "array items must be strings"
+msgstr ""
+
+#. translators: %d: maximum length in characters
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1054
+#, php-format
+msgid "array item exceeds maximum length of %d characters"
+msgstr ""
+
+#: class/Common/Abilities/Services/SBR_Settings_Schema.php:1063
+#, php-format
+msgid "maximum %d items"
+msgstr ""
+
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:60
+msgid "You do not have permission to install plugins."
+msgstr ""
+
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:67
+msgid "Plugin installation is disabled on this site (file modifications are not allowed)."
+msgstr ""
+
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:81
+msgid "Only plugins from the WordPress.org plugin directory can be installed from here."
+msgstr ""
+
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:163
+msgid "You do not have permission to activate plugins."
+msgstr ""
+
+#: class/Common/Admin/SBR_Plugin_Insltaller.php:196
+msgid "You do not have permission to deactivate plugins."
+msgstr ""
+
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1396
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This TripAdvisor link is a member profile, not a business. Open the business on TripAdvisor and copy the URL of its own page."
+msgstr ""
+
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1405
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This TripAdvisor link is a category page (a destination or a list of places), not a single listing. Open the individual business and copy the URL of its own page."
+msgstr ""
+
+#: class/Common/Builder/SBR_Feed_Saver_Manager.php:1408
+msgid "We could not find a TripAdvisor location ID in that. Paste the listing URL (it contains \"-d\" followed by numbers) or the numeric location ID."
+msgstr ""
+
+#: class/Common/Feed.php:1404
+msgid "Yelp stopped answering for this source because the free trial on your Yelp API key has ended. Upgrade your plan on Yelp, or add a key from a Yelp account with an active plan under Settings, Manage API Keys."
+msgstr ""
+
+#: class/Common/Feed.php:1405
+msgid "Yelp no longer accepts your Yelp API key. Create a new key on Yelp and add it under Settings, Manage API Keys."
+msgstr ""
+
+#: class/Common/Feed.php:1435
+msgid "This source has reached the number of reviews the plugin can fetch on your current plan, so new reviews can't be fetched for it right now."
+msgstr ""
+
+#. translators: %s: error code returned by the reviews server
+#: class/Common/Feed.php:1442
+#, php-format
+msgid "The reviews server couldn't fetch reviews for this source (%s)."
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:66
+#: class/Common/Invitations/InvitationsUpsell.php:181
+#: class/Common/Invitations/InvitationsUpsell.php:251
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:58
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:69
+#: class/Pro/Integrations/Invitations/Form/InvitationForm.php:46
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Review Invitations"
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:181
+msgid "ELITE"
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:196
+msgid "Upgrade to Pro Elite"
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:206
+msgid "Activate your license"
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:210
+msgid "Your Reviews Feed Pro license is not active. Review Invitations works with an active Elite license."
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:216
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Upgrade to Elite"
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:253
+msgid "Review Invitations cannot be displayed in this build."
+msgstr ""
+
+#: class/Common/Invitations/InvitationsUpsell.php:254
+msgid "The screen is part of the Smash Balloon customizer package, and the copy loaded on this site does not include it yet. Invitations already scheduled keep sending. Updating all Smash Balloon plugins to their latest versions restores this screen."
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:41
+#: class/Common/Invitations/Privacy.php:58
+msgid "Reviews Feed review invitations"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:97
+#: class/Common/Invitations/Privacy.php:166
+#: class/Common/Invitations/Privacy.php:191
+#: class/Pro/Integrations/Invitations/Form/FormCollection.php:93
+#: class/Pro/Integrations/Invitations/Form/FormCollection.php:155
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Review invitations"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:100
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Order"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:102
+msgid "All products in the order"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:106
+msgid "Scheduled for (UTC)"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:107
+msgid "Sent at (UTC)"
+msgstr ""
+
+#. translators: %s: order number.
+#: class/Common/Invitations/Privacy.php:126
+#, php-format
+msgid "Easy Digital Downloads order #%s"
+msgstr ""
+
+#. translators: %s: order number.
+#: class/Common/Invitations/Privacy.php:126
+#, php-format
+msgid "WooCommerce order #%s"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:143
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:524
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sending"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:144
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:525
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sent"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:145
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:526
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Not sent"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:146
+msgid "Not sent: unsubscribed"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:147
+msgid "Could not be sent"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:148
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:529
+msgid "Cancelled"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:169
+msgid "Unsubscribed from review invitations"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:194
+msgid "Review title"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:197
+msgid "Name shown"
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:227
+msgid "The unsubscribe from review invitations was kept, as a one-way code of the email address, so it is never emailed again."
+msgstr ""
+
+#: class/Common/Invitations/Privacy.php:241
+msgid "Review text left through a review invitation was kept, without the email address or its avatar."
+msgstr ""
+
+#. translators: 1: installed variant name, 2: license variant name
+#: class/Common/Services/VariantMismatchNotice.php:127
+#, php-format
+msgid "You have the %1$s variant installed but your license is for %2$s. To unlock the features your license includes, download the matching plugin variant from your account dashboard and replace this build."
+msgstr ""
+
+#: class/Common/Services/VariantMismatchNotice.php:134
+msgid "Open account dashboard →"
+msgstr ""
+
+#. translators: %d: EDD product ID (numeric)
+#: class/Common/Services/VariantMismatchNotice.php:175
+#, php-format
+msgid "product ID %d"
+msgstr ""
+
+#: class/Common/Settings/SBR_Settings_Builder.php:105
+msgid "Installing…"
+msgstr ""
+
+#: class/Common/Settings/SBR_Settings_Builder.php:106
+msgid "Activating…"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_Debug_Tab.php:79
+msgid "Data Sharing"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_Debug_Tab.php:97
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:223
+msgid "Data sharing"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_Debug_Tab.php:102
+msgid "In-Plugin Notifications"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:127
+msgid "AI Agents"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:145
+msgid "MCP Write Access"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:146
+msgid "This will allow your AI agent to make changes to Reviews Feed."
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:250
+msgid "Do more with AI on Pro"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:255
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:294
+#, php-format
+msgid "Manage Reviews Feed from your favorite AI agent.<br>Works through <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WPVibe</a>, a free plugin you install once."
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:298
+msgid "Works with ChatGPT, Cursor and Claude"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:314
+msgid "WPVibe is connected to Reviews Feed."
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:316
+msgid "Manage Reviews Feed from your favorite AI agent.<br>Connect Claude, ChatGPT, Cursor or any MCP client in WPVibe."
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:319
+msgid "Open WPVibe"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:323
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:330
+msgid "Use Reviews Feed with Claude, ChatGPT and more."
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:325
+msgid "Activate WPVibe"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:326
+msgid "Activate WPVibe from the Plugins screen"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:332
+msgid "Install WPVibe for free"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:333
+msgid "Install WPVibe from WordPress.org"
+msgstr ""
+
+#. translators: %s: URL to the Plugins screen
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:343
+#, php-format
+msgid "Couldn't complete the request. %s instead."
+msgstr ""
+
+#. translators: %s: URL to the Plugins screen
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:343
+msgid "Use the Plugins screen"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:365
+msgid "To keep your Smash Balloon plugins secure and up to date, we collect limited, anonymised usage data. We never collect your feed content or your visitors’ personal information. We’ll also send you occasional in-plugin notifications about updates, fixes, and new features."
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:367
+msgid "What data is collected?"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:368
+msgid "Terms & Conditions"
+msgstr ""
+
+#: class/Common/Settings/Tabs/SBR_General_Tab.php:369
+msgid "Privacy"
+msgstr ""
+
+#. translators: 1: comma-separated source names, 2: how many more sources
+#. translators: 1: first product's name, 2: how many more products the order has.
+#: class/Common/Util.php:406
+#: class/Pro/Integrations/Invitations/InvitationSender.php:662
+#, php-format
+msgid "%1$s and %2$d more"
+msgid_plural "%1$s and %2$d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: class/Common/Util.php:411
+msgid "Some sources could not fetch new reviews."
+msgstr ""
+
+#. translators: %s: comma-separated source names
+#: class/Common/Util.php:414
+#, php-format
+msgid "Affected: %s. The plugin or item these sources read reviews from isn't available. Reviews already saved still show in your feeds."
+msgstr ""
+
+#: class/Pro/Abilities/SBR_Set_Moderation.php:41
+msgid "Set Reviews Feed Moderation Mode"
+msgstr ""
+
+#: class/Pro/Abilities/SBR_Set_Moderation.php:42
+msgid "Enables or disables Moderation Mode and sets its allow/block list. type is required when enabled is true. allow_list/block_list REPLACE the stored list entirely; omit the one that does not apply to type. Requires AI write access."
+msgstr ""
+
+#: class/Pro/Abilities/SBR_Set_Moderation.php:112
+msgid "allow_list / block_list were ignored because moderation is disabled (enabled: false). Enable moderation in the same call to set the lists."
+msgstr ""
+
+#: class/Pro/Abilities/SBR_Set_Moderation.php:150
+msgid "Moderation is enabled with an empty allow list — every review will be hidden until allow_list has at least one review id."
+msgstr ""
+
+#: class/Pro/Integrations/Forms/FormsManager.php:159
+msgid "This form belongs to Review Invitations. To save its reviews somewhere else, change the collection in Review Invitations → Settings."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:74
+msgid "Review Invitations need an active Elite licence."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:126
+msgid "Nothing to save."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:171
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce orders"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:172
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce guests"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:173
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Easy Digital Downloads orders"
+msgstr ""
+
+#. translators: %s: "WooCommerce orders" or "Easy Digital Downloads orders".
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:200
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, php-format,js-format
+msgid "Choose a platform buyers can review on for %s, or pick another destination."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:297
+msgid "This invitation no longer exists."
+msgstr ""
+
+#. translators: %s: email subject.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:386
+#, php-format
+msgid "[Test] %s"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:394
+msgid "The site could not send the email."
+msgstr ""
+
+#. translators: %s: email address.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:400
+#, php-format
+msgid "Test email sent to %s."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:421
+msgid "Nothing to change."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsAjax.php:539
+msgid "That invitation can no longer be changed."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/BuyerPage.php:113
+msgid "Alex Morgan"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:463
+msgid "The buyer did not opt in to review invitations."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:464
+msgid "The order was refunded or cancelled."
+msgstr ""
+
+#. translators: %d: number of days.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:466
+#, php-format
+msgid "The buyer was already invited recently. Each buyer is invited once every %d day."
+msgid_plural "The buyer was already invited recently. Each buyer is invited once every %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:467
+msgid "WooCommerce’s review email is turned on. This was not sent to avoid asking them twice."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:468
+msgid "Review invitations are not sent for subscription renewals."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:469
+msgid "The selected listing can’t accept reviews."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:470
+msgid "Reviews are closed on this product, so there was nowhere to send the buyer. Open reviews on the product to invite its next buyers."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:471
+msgid "The product was deleted or unpublished before the email went out, so there was no page to send the buyer to."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:472
+msgid "The order was deleted before the email went out."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:473
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The buyer has opted out of review invitation emails."
+msgstr ""
+
+#. translators: %d: number of days.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:475
+#, php-format
+msgid "It was due more than %d days ago, while invitations were off, so it was skipped."
+msgstr ""
+
+#. translators: %d: number of days.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:477
+#, php-format
+msgid "It was still waiting %d days after the order, so it was cleared. Buyer details are kept no longer than that."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:489
+msgid "Ready"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:490
+msgid "No review form to send to"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:491
+msgid "This source has no review link"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:492
+msgid "Not supported for invitations"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:493
+msgid "WooCommerce’s review email is on"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:494
+msgid "Reviews are closed on this product"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:495
+msgid "The order has no product to review"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:496
+msgid "The product was removed"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:497
+msgid "The order was deleted"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:498
+msgid "The review form has no collection yet"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:499
+msgid "The chosen source was removed"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:500
+msgid "Did not opt in at checkout"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:501
+msgid "Order refunded or cancelled"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:502
+msgid "Subscription renewal"
+msgstr ""
+
+#. translators: %d: number of days.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:504
+#, php-format
+msgid "Invited in the last %d day"
+msgid_plural "Invited in the last %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:505
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:527
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Unsubscribed"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:506
+msgid "Invalid email address"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:507
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Site couldn’t send the email"
+msgstr ""
+
+#. translators: %d: number of days.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:509
+#, php-format
+msgid "Skipped: more than %d days late, after invitations were off"
+msgstr ""
+
+#. translators: %d: number of days.
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:511
+#, php-format
+msgid "Cleared: still waiting after %d days"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:513
+msgid "The site stopped before this send finished"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Admin/InvitationsBuilder.php:528
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Failed"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Consent.php:72
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Email me a short request to review my purchase"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/BuyerPage.php:42
+msgid "Poor"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/BuyerPage.php:43
+msgid "Fair"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/BuyerPage.php:45
+msgid "Great"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/BuyerPage.php:46
+msgid "Excellent"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/FormCollection.php:30
+#: class/Pro/Integrations/Invitations/Form/InvitationForm.php:62
+msgid "Review invitation form"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:156
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:673
+msgid "Your product"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:172
+msgid "Preview only — this form cannot be submitted."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:217
+msgid "This page expired. Please submit again."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:236
+msgid "Too many attempts. Please try again in an hour."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:246
+msgid "We could not save your review. Please try again."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:292
+msgid "Choose a rating."
+msgstr ""
+
+#. translators: %d: minimum number of characters.
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:297
+#, php-format
+msgid "Write at least %d characters."
+msgstr ""
+
+#. translators: %d: maximum number of characters.
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:300
+#, php-format
+msgid "Keep it under %d characters."
+msgstr ""
+
+#. translators: %d: maximum number of characters.
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:305
+#, php-format
+msgid "Keep the title under %d characters."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:309
+msgid "Add the name to show with your review."
+msgstr ""
+
+#. translators: %d: maximum number of characters.
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:312
+#, php-format
+msgid "Keep the name under %d characters."
+msgstr ""
+
+#. translators: %s: date the order was placed, e.g. 14 October.
+#: class/Pro/Integrations/Invitations/Form/ReviewFormEndpoint.php:692
+#, php-format
+msgid "Ordered %s"
+msgstr ""
+
+#. translators: %s: product name, or "X and 2 more".
+#: class/Pro/Integrations/Invitations/InvitationSender.php:593
+#, php-format
+msgid "How was your %s? Tap a star to rate it."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/InvitationSender.php:594
+msgid "How was your order? Tap a star to rate it."
+msgstr ""
+
+#. translators: %s: customer's name.
+#: class/Pro/Integrations/Invitations/InvitationSender.php:681
+#, php-format
+msgid "Thanks, %s!"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/InvitationSender.php:682
+msgid "Thanks for your order!"
+msgstr ""
+
+#. translators: %s: "Ethiopia Guji and 2 more".
+#: class/Pro/Integrations/Invitations/InvitationSender.php:740
+#, php-format
+msgid "How was your %s?"
+msgstr ""
+
+#. translators: %s: site name.
+#: class/Pro/Integrations/Invitations/InvitationSender.php:768
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, php-format,js-format
+msgid "How was your order from %s?"
+msgstr ""
+
+#. translators: Keep {name} exactly as is; it becomes the buyer's first name.
+#: class/Pro/Integrations/Invitations/InvitationSender.php:771
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Thanks, {name}!"
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/InvitationSender.php:772
+msgid "If you have a minute, a short review would help other people decide. It only takes a moment."
+msgstr ""
+
+#: class/Pro/Integrations/Invitations/InvitationSender.php:773
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Leave a review"
+msgstr ""
+
+#. translators: %s: site name.
+#: class/Pro/Integrations/Invitations/InvitationSender.php:914
+#: templates/invitation-email.php:166
+#, php-format
+msgid "You’re getting this because you ordered from %s."
+msgstr ""
+
+#. translators: %s: site name.
+#: class/Pro/Integrations/Invitations/InvitationSender.php:915
+#: templates/invitation-email.php:166
+msgid "Unsubscribe from review invitations"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:22
+msgid "Stop review invitations?"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:23
+msgid "You will no longer get emails asking you to review your purchases from this store."
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:25
+msgid "We couldn’t unsubscribe you"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:26
+msgid "Something went wrong on our side and nothing was changed. Please open the link again in a few minutes."
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:28
+msgid "This is the unsubscribe page"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:29
+msgid "You opened it from a test email, so nothing was changed. In a real invitation, this link lets the buyer stop review emails from your store."
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:31
+msgid "This link is incomplete"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:32
+msgid "Nothing was changed. Open the unsubscribe link from your email again, making sure the whole link is used."
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:34
+msgid "You’re unsubscribed"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:35
+msgid "You won’t get any more review invitations from this store. Order and shipping emails still arrive as usual."
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:61
+msgid "Unsubscribe"
+msgstr ""
+
+#: templates/frontend/invitation-unsubscribe.php:62
+msgid "Keep getting them"
+msgstr ""
+
+#. translators: %s: buyer's first name.
+#: templates/frontend/review-form.php:33
+#, php-format
+msgid "Thank you, %s"
+msgstr ""
+
+#. translators: %s: buyer's first name.
+#: templates/frontend/review-form.php:33
+msgid "Thank you!"
+msgstr ""
+
+#. translators: %s: buyer's first name.
+#: templates/frontend/review-form.php:33
+msgid "Your review was sent. It will appear once the store has had a look at it."
+msgstr ""
+
+#: templates/frontend/review-form.php:34
+msgid "Already reviewed"
+msgstr ""
+
+#: templates/frontend/review-form.php:34
+msgid "This link has already been used to leave a review. Thank you!"
+msgstr ""
+
+#: templates/frontend/review-form.php:35
+msgid "This link has expired"
+msgstr ""
+
+#: templates/frontend/review-form.php:35
+msgid "Review links stay open for a limited time. Contact the store if you would still like to leave a review."
+msgstr ""
+
+#: templates/frontend/review-form.php:36
+msgid "Link not found"
+msgstr ""
+
+#: templates/frontend/review-form.php:36
+msgid "This review link is not valid. Check that the whole link from your email was opened."
+msgstr ""
+
+#: templates/frontend/review-form.php:37
+msgid "Reviews are paused"
+msgstr ""
+
+#: templates/frontend/review-form.php:37
+msgid "This store is not collecting reviews right now. Your link still works, so please try again later."
+msgstr ""
+
+#: templates/frontend/review-form.php:39
+msgid "This link can’t take a review"
+msgstr ""
+
+#: templates/frontend/review-form.php:39
+msgid "This review link can no longer be used. Contact the store if you would still like to leave a review."
+msgstr ""
+
+#: templates/frontend/review-form.php:42
+msgid "How was your order?"
+msgstr ""
+
+#: templates/frontend/review-form.php:42
+msgid "How was your purchase?"
+msgstr ""
+
+#. translators: %d: rating, 1-5.
+#: templates/frontend/review-form.php:66
+#, php-format
+msgid "You rated it %d out of 5"
+msgstr ""
+
+#: templates/frontend/review-form.php:73
+msgid "Back to the store"
+msgstr ""
+
+#: templates/frontend/review-form.php:84
+#, php-format
+msgid "%1$d of %2$d items"
+msgstr ""
+
+#: templates/frontend/review-form.php:105
+msgid "Reviewing:"
+msgstr ""
+
+#: templates/frontend/review-form.php:106
+msgid "Change item"
+msgstr ""
+
+#: templates/frontend/review-form.php:111
+msgid "Which item are you reviewing?"
+msgstr ""
+
+#: templates/frontend/review-form.php:134
+msgid "Product name and image"
+msgstr ""
+
+#: templates/frontend/review-form.php:144
+msgid "Your review helps other people decide. It takes about a minute."
+msgstr ""
+
+#: templates/frontend/review-form.php:158
+msgid "Your rating"
+msgstr ""
+
+#. translators: 1: number of stars, 1-5; 2: its word, e.g. Excellent.
+#: templates/frontend/review-form.php:167
+#, php-format
+msgid "%1$d star, %2$s"
+msgid_plural "%1$d stars, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/frontend/review-form.php:177
+msgid "Tap a star"
+msgstr ""
+
+#: templates/frontend/review-form.php:189
+msgid "Sum it up in a few words"
+msgstr ""
+
+#: templates/frontend/review-form.php:190
+msgid "Your review"
+msgstr ""
+
+#: templates/frontend/review-form.php:190
+msgid "What did you like or not like?"
+msgstr ""
+
+#: templates/frontend/review-form.php:191
+msgid "Name shown with your review"
+msgstr ""
+
+#: templates/frontend/review-form.php:207
+msgid "(optional)"
+msgstr ""
+
+#: templates/frontend/review-form.php:222
+msgid "Leave this empty"
+msgstr ""
+
+#: templates/frontend/review-form.php:226
+msgid "Submit review"
+msgstr ""
+
+#: templates/frontend/review-form.php:227
+msgid "Your email address is never shown with your review."
+msgstr ""
+
+#. translators: 1: rating, 1-5; 2: its word, e.g. Excellent.
+#: templates/invitation-email.php:141
+#, php-format
+msgid "%1$d out of 5: %2$s"
+msgstr ""
+
+#. translators: %d: number of stars.
+#: templates/invitation-email.php:141
+#, php-format
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/invitation-email.php:147
+msgid "Tap a star to rate"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "New reviews couldn't be fetched"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "No reviews to show yet"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This feed appears on your site as soon as it has reviews."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This TripAdvisor URL is for a tour or experience (Viator), which isn't available through TripAdvisor's public API. Please paste a URL for a <strong>hotel</strong>, <strong>restaurant</strong>, or <strong>attraction</strong> instead. Example: <a href=\"https://www.tripadvisor.com/Hotel_Review-g60763-d93437-Reviews-Hotel_Plaza_Athenee-New_York_City_New_York.html\" target=\"_blank\" rel=\"noopener noreferrer\">Hotel_Review-…</a>"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We could not find a TripAdvisor location ID in that. Paste the listing URL (it contains \"-d\" followed by numbers) or the numeric location ID. Example: <a href=\"#\">https://www.tripadvisor.com/Attraction_Review-g123456-d1234567-Reviews-Business_Name.html</a>"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%s (upgrade required)"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Due to API pricing by Google and Yelp, the free plan fetches up to your 10 latest reviews. To keep adding new reviews as they come in, add an API key or upgrade your plan."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Badge copied. Paste it into your signature"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Save first. The shortcode and links become available once this exists on the site."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Saved as a %s. Nothing is public until you publish it."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "The Embed Feed modal needs WordPress 5.8 or newer. Use this shortcode instead: %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We couldn't check where this feed is used."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "It may still be placed on pages. You will lose all feed settings."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Couldn't check"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The check did not finish. Reload to try again."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This license was not active on this site, so there was nothing to deactivate. You can activate it again below."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The reviews stored for this source will be deleted with it."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We couldn't check where this trust badge is used. It may still be placed on pages, and anywhere it is will stop showing a badge. This action cannot be undone."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We couldn't check where some of these trust badges are used. They may still be placed on pages, and anywhere they are will stop showing a badge. This action cannot be undone."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Could not reach your site. Check your connection and try again."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your session expired. Reload the page and try again."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Easy Digital Downloads"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Pick your stores, choose the day to send, the invitation email goes out and the buyer leaves a five-star review."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Elite feature"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Turn every order into a review"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Email buyers a few days after their order is completed and ask them to review what they bought. Reviews land on your product pages, a review collection or Google."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your Reviews Feed Pro license isn’t active."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Review Invitations works with an active Elite license."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Lite Feed users get 50% OFF"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "With Review Invitations you get"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sent at the right time"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Waits until the order is completed, then emails after the delay you choose, so buyers have had time to use what they bought."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Reviews where you want them"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Send buyers to the product page, a moderated review form, or a platform like Google."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Respectful by default"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "An optional opt-in box at checkout, an unsubscribe link in every email, and no repeat emails within 30 days."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Held while WooCommerce’s own review email is on"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invites when an order is marked Completed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invites when a payment is Complete"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Installed, not active"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Not installed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Needs a change"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce already emails buyers for a review."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Open WooCommerce emails"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "To avoid two emails per order, WooCommerce orders get no invitation while that email is on. Turn it off in WooCommerce, or carry on and invite EDD buyers only."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "I’ve turned it off, check again"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "No supported store found."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "You do not have any supported stores installed or activated."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Select at least one store to continue"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Can’t link straight to a review"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "None connected yet"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Listing removed, choose another"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Review form"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your listings"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Product page"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Reviews are off in WooCommerce"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Download page"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Needs the EDD Reviews add-on"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Collection removed, choose another"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "“%s” already exists, so it’s picked."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "New “%s” collection created successfully."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Save reviews to"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "New collection name"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Collection name"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Create collection"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Collection"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "New collection…"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This collection was deleted, so form invitations are on hold. Choose a collection and save."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Please add a name."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Invite %s buyers"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%1$s isn’t active, so its buyers get no invitations. Its scheduled invitations wait, and send once it’s active again."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Go to Plugins"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Where %1$s %2$s review"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "guests"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "buyers"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Buyers review you on your public listing. Helps local search."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "A custom form that saves to a review collection."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Buyers review the product they bought, right there."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your site only lets logged-in users comment, so guests can’t review on the product page."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Settings → Discussion"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your store only lets verified owners review, and WooCommerce can’t confirm a guest bought the product, so guests can’t use the product page."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce → Settings → Products"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Logged-in users"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "All buyers"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Product reviews are turned off in WooCommerce. Turn them on in WooCommerce → Settings → Products to use the product page."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Guests"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce orders aren’t getting invitations."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce’s own review request email is on, so buyers would be asked twice. Turn it off in WooCommerce → Settings → Emails."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "No Google, Yelp or Facebook listing yet."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Go to All Feeds"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Listings come from the sources in your feeds. Add one to a feed, and it shows up here to pick."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Connect a store to send invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations go out after WooCommerce or Easy Digital Downloads orders. Activate one of them, and your settings will be here when you come back."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Same day"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d days later"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "When should we send the email?"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sent after"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Counted from when the order is marked Completed. If it’s refunded or cancelled before the email goes out, the email is withdrawn; partial refunds still get one. If the site can’t send it within 14 days of the planned date, it isn’t sent."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "a successful order"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid ", at most"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "A buyer who orders again within 30 days won’t get a second email."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "once a month per buyer"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "When to send"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Days later"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Ask buyers to opt in at checkout"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Adds an opt-in checkbox to your checkout. Only buyers who"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Orders placed before you turn this on have no tick, so they won’t be invited."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "tick it"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "get"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "With this off, every buyer with a successful order gets one. Every email has an unsubscribe link either way."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "the email"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Checkbox text"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Fix 1 field before saving."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Fix %d fields before saving."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "It’s under Sent from."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Both are under Sent from."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We had trouble activating Invitations."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We have saved your progress. Please try again and if the error persists, contact support."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The email"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "What it says"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Subject"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "{name} becomes the buyer’s first name."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sent from"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "From name"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "From email"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Enter a full email address, like %s."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Replies go to"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Same as From email"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Enter a full email address, or leave it empty."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Send a test"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Send to"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sending…"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Send test"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Test sent."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Check %s, and its spam folder if it isn’t there in a minute."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The test couldn’t be sent."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your site couldn’t send the email, so buyers wouldn’t get theirs either. An SMTP plugin usually fixes this."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The preview couldn’t load."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Try again"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This is the last version that loaded, so it may not match your edits."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Nothing has loaded yet. Try again in a moment."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Email preview"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Loading preview…"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The review form"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Look"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Form look"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "System"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Preview in a new tab"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Review form preview"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Setup steps"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Store"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Destination"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Choose your stores"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations go out for orders from the stores you tick."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Pick where reviews go"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Set a place for each kind of buyer."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Set when the email sends"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Counted from when an order is completed."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Check the email and form"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Change the words or the look, or keep the defaults."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "We couldn’t confirm the save. Reload the page to see whether invitations are on, then try again."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Finish, turn on later"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Turn on invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Stores"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Email & form"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Saving…"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Has a field that won’t save"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Unsaved changes"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "These settings can’t be changed while your Elite licence has expired."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Renew it to edit them. Your settings are kept as they are."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce buyers now go to the review form."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Product reviews are turned off in WooCommerce, so buyers can’t review on the product page. Save to set up where their reviews go."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce guests now go to the review form."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your store started blocking guest reviews on product pages, so guests have their own card below. Choose where their reviews are saved, then save."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Pick another place for reviews."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The listing picked can’t take reviews any more, so nothing could be sent there."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Details removed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Platform (removed)"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Cancelled by you"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Not tracked"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Reviewed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "No review yet"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Order completed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%s · invitation created"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Scheduled to send"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Sent to %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Send failed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Skipped"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Refunded or cancelled since"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Deleted since"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Completed %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Scheduled · sends %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "On the day the order was completed."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d day after the order was completed."
+msgid_plural "%d days after the order was completed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sending now"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "It’s with your site’s mailer and will go out in a moment."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Sent · %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "No review yet."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Failed · %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Site couldn’t send the email. An SMTP plugin usually fixes this; send yourself a test from Settings to check."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "This invitation was cancelled by you."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Invitation for %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%s left a review"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "It waits in its collection until you approve it, unless the collection auto-approves."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "View in Collections"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Buyer"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Preview shows the current wording"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "History"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "View order"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Cancel invitation"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Send now"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Nothing scheduled yet"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "When an order is completed, its invitation shows up here with the day it will send."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Nothing sent yet"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sent invitations show up here, along with any reviews they bring in."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Nothing skipped"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations that aren’t sent, for example when a buyer opts out, show up here with the reason."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Nothing failed"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "If your site can’t send an invitation, it shows up here so you can retry it."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitation cancelled."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitation sent."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Already being sent — it will show as Sent in a moment."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Queued. It goes out once invitations are turned on."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Queued. It goes out with the next send."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Couldn’t send the invitation. %s."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Couldn’t send the invitation. Your site couldn’t send the email."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Cancel this invitation?"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%s will not be emailed for this order."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Keep it"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Sends"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Why"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "When"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Send now, order %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "View invitation"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "View invitation, %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "More actions"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "More actions, %s"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "View review"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Select all"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Search %s invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Renew licence"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Paused"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Email buyers after their order is completed and ask them for a review."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Pause invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your Elite licence has expired, so invitations are paused."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your history and settings are kept."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d scheduled invitation won’t send until you renew. Your history and settings are kept."
+msgid_plural "%d scheduled invitations won’t send until you renew. Your history and settings are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations are paused."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d scheduled invitation will wait until you turn them on."
+msgid_plural "%d scheduled invitations will wait until you turn them on."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Orders completed while they’re paused don’t get an invitation."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "WooCommerce isn’t active."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Its %d scheduled invitation waits, and sends once it’s active again. New WooCommerce orders aren’t invited until then."
+msgid_plural "Its %d scheduled invitations wait, and send once it’s active again. New WooCommerce orders aren’t invited until then."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Your site couldn’t send %d email."
+msgid_plural "Your site couldn’t send %d emails."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Check your mail setup (an SMTP plugin usually fixes this). You can retry them once your Elite licence is active again."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Check your mail setup (an SMTP plugin usually fixes this), then retry."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Search buyer, email or order"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d invitation"
+msgid_plural "%d invitations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d selected"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Bulk action"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d invitation cancelled."
+msgid_plural "%d invitations cancelled."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d invitation queued. It goes out with the next send."
+msgid_plural "%d invitations queued. They go out with the next send."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d invitation queued. It goes out once invitations are turned on."
+msgid_plural "%d invitations queued. They go out once invitations are turned on."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d was already sent or cancelled."
+msgid_plural "%d were already sent or cancelled."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Nothing changed. These invitations were already sent or cancelled."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Cancel %d invitation?"
+msgid_plural "Cancel %d invitations?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%1$s and %2$s won’t be emailed for these orders."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "%d buyer won’t be emailed for this order."
+msgid_plural "%d buyers won’t be emailed for these orders."
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Cancel %d invitation"
+msgid_plural "Cancel %d invitations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Keep them"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Clear selection"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Loading invitations…"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Couldn’t load these invitations."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "No invitations match “%s”"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Check the spelling, or search by the buyer’s name, email or order number."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Clear search"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Settings saved."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Saved, but an email address could not be used, so the site default applies. Check From email and Replies go to."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Set up Invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations are on."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Setup saved. Invitations stay off until you turn them on."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Continue setup"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Set up invitations"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Leave without saving?"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+#, js-format
+msgid "Your change to %s hasn’t been saved and will be lost."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Your changes haven’t been saved and will be lost."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Leave without saving"
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Keep editing"
+msgstr ""
+
+#. translators: %s: "Cobalt Mug and 2 more".
+#: class/Pro/Integrations/Invitations/InvitationSender.php:591
+#, php-format
+msgid "How was your %s? Pick one to review."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations already scheduled keep their destination and still send. Your changes apply to orders completed from now on; to stop one, cancel it in Activity."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Reviews left on the review form go to the collection you pick here, including from links already sent."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations already scheduled keep their send date. The new timing applies to orders completed from now on."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "The opt-in applies to checkouts from now on. Invitations already scheduled still send."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Invitations not sent yet go out with the new wording."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Every review link, including ones already sent, opens the form in its new look."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "No review yet. One the buyer leaves on the page with this email address shows up here."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Reviews left on Google or another listing aren’t tracked here."
+msgstr ""
+
+#: vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js:2
+msgid "Waiting for your approval in Comments before it shows on the page."
 msgstr ""

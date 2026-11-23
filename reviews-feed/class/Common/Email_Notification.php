@@ -46,8 +46,13 @@ class Email_Notification
 		$educator = new SBR_Education();
 		$dyk_message = $educator->dyk_display();
 
+		// SBR_PLUGIN_DIR, not SBR_PLUGIN_URL: the latter is plugin_dir_url() and
+		// PHP's allow_url_include is off by default, so the include returned false
+		// and wp_mail() sent an empty body. `include`, not `include_once`: the
+		// template is rendered into an output buffer, so a second send in the same
+		// request would otherwise buffer nothing.
 		ob_start();
-		include_once SBR_PLUGIN_URL . '/templates/email.php';
+		include SBR_PLUGIN_DIR . 'templates/email.php';
 		$email_body = ob_get_contents();
 		ob_get_clean();
 

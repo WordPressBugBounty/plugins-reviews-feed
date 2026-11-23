@@ -63,3 +63,14 @@
     vertical-align: middle;
     line-height: 1;
 }
+
+/* SBR-157: "Review Invitations" is long enough that its ELITE badge wrapped to a line of its own. */
+#adminmenu a:has(> .sb-men-pro-tight) {
+    white-space: nowrap;
+}
+
+.sb-men-pro.sb-men-pro-tight {
+    margin-left: 2px;
+    padding: 0 3px;
+    font-size: 8px;
+}

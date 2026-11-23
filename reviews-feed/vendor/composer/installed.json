@@ -225,13 +225,13 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:awesomemotive\/sb-customizer.git",
-                "reference": "7ddedeba23ad817aa1e4c01af6e10f287bdd9c38"
+                "reference": "d48462a20d908acdcbc5662e685497581ba678d2"
             },
             "require": {
                 "smashballoon\/framework": "dev-master",
                 "smashballoon\/stubs": "dev-master"
             },
-            "time": "2026-11-12T12:23:04+00:00",
+            "time": "2026-11-17T12:23:19+00:00",
             "type": "library",
             "installation-source": "source",
             "autoload": {

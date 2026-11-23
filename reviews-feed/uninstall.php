@@ -23,6 +23,8 @@ $cron_keys = array(
 	'sbr_feed_update',
 	'sbr_usage_tracking_cron',
 	'sbr_smash_usage_tracking_cron',
+	'sbr_review_invitations_sweep',
+	'sbr_review_invitations_prune',
 );
 foreach ($cron_keys as $key) {
 	wp_clear_scheduled_hook($key);
@@ -52,12 +54,19 @@ if (! $preserve_settings) {
 		'sbr_smash_usage_events',
 		'sbr_smash_usage_active_dates',
 		'sbr_smash_usage_session_durations',
+		'sbr_invitations_settings',
+		'sbr_invitations_schema',
+		'sbr_invitations_tables_created',
+		'sbr_invitations_sweep_lock',
+		'sbr_invitations_optout_key',
 		// RemoteRequest::GAP_OPTION; a leftover `closed` entry stops a re-added place from getting its fill.
 		'sbr_google_gap_fill',
 	);
 	foreach ($wp_options_keys as $key) {
 		delete_option($key);
 	}
+	delete_transient('sbr_invitations_schema_retry');
+	delete_transient('sbr_invitations_retention_checked');
 
 	// user roles
 	global $wp_roles;
@@ -73,6 +82,8 @@ if (! $preserve_settings) {
 		'sbr_posts',
 		'sbr_reviews_posts',
 		'sbr_sources',
+		'sbr_review_invitations',
+		'sbr_review_invitation_optouts',
 	);
 	foreach ($table_keys as $key) {
 		$table_name = $wpdb->prefix . $key;
@@ -107,3 +118,33 @@ if (! $preserve_settings) {
 // delete_option_sbr_settings, which re-creates the epoch. Runtime state, so removed
 // even when settings are preserved (the tokens it guards are already gone).
 delete_option('sb_abilities_sbr_gate_epoch');
+
+// Review invitations hold buyers' names and email addresses (SBR-157). On a network every site has its own
+// tables and options, and this file runs once, for the current site: the other sites' invitation data is
+// removed here too, each honouring its own "preserve settings". Last, so a timeout on a large network
+// can't stop the current site's cleanup above.
+if (function_exists('is_multisite') && is_multisite() && function_exists('get_sites')) {
+	$sbr_current_site    = get_current_blog_id();
+	$sbr_settings_option = 'sbr_settings';
+	foreach ((array) get_sites(array( 'fields' => 'ids', 'number' => 0 )) as $sbr_site_id) {
+		if ((int) $sbr_site_id === (int) $sbr_current_site) {
+			continue;
+		}
+		switch_to_blog((int) $sbr_site_id);
+		wp_clear_scheduled_hook('sbr_review_invitations_sweep');
+		wp_clear_scheduled_hook('sbr_review_invitations_prune');
+		$sbr_site_settings = get_option($sbr_settings_option, array());
+		if (! is_array($sbr_site_settings) || empty($sbr_site_settings['preserve_settings'])) {
+			foreach (array( 'sbr_invitations_settings', 'sbr_invitations_schema', 'sbr_invitations_tables_created', 'sbr_invitations_sweep_lock', 'sbr_invitations_optout_key' ) as $sbr_option) {
+				delete_option($sbr_option);
+			}
+			delete_transient('sbr_invitations_schema_retry');
+			delete_transient('sbr_invitations_retention_checked');
+			foreach (array( 'sbr_review_invitations', 'sbr_review_invitation_optouts' ) as $sbr_table) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix and a literal.
+				$wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . $sbr_table);
+			}
+		}
+		restore_current_blog();
+	}
+}

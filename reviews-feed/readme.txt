@@ -3,7 +3,7 @@ Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Tags: google reviews, reviews widget, trustpilot, tripadvisor, testimonials
 Requires at least: 4.1
 Tested up to: 7.1
-Stable tag: 2.18.0
+Stable tag: 2.19.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -179,6 +179,9 @@ Only if you switch on Usage Tracking under Settings → Advanced. It's off by de
 10. Your reviews look right on every screen, desktop and phone.
 
 == Changelog ==
+= 2.19.0 =
+* New: Get more reviews from the people who actually bought from you. On WooCommerce and Easy Digital Downloads stores, the Reviews Feed menu now shows Review Invitations, a Pro Elite plan feature that emails each buyer after their order and asks them to leave a review. [See Review Invitations](https://smashballoon.com/pricing/reviews-feed/?utm_source=changelog&utm_medium=reviewinvitations&utm_campaign=reviews-free-readme)
+
 = 2.18.0 =
 * New: The Embed Feed window has a "Create Page and Go" option. It creates a new page and opens it in the block editor with your feed already added.
 * Fix: "Add and Go to Page" in the Embed Feed window now opens the block editor with your feed already added, instead of an empty page. The page's existing content stays.

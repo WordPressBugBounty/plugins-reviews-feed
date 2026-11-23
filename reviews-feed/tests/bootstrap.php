@@ -89,6 +89,18 @@ if (!defined('SBR_SOURCES_TABLE')) {
 	define('SBR_SOURCES_TABLE', 'sbr_sources');
 }
 
+// Review invitation tables (SBR-157) — mirror the runtime defines in
+// sb-reviews-pro.php so the repository's queries resolve here too.
+if (!defined('SBR_INVITATIONS_TABLE')) {
+	define('SBR_INVITATIONS_TABLE', 'sbr_review_invitations');
+}
+if (!defined('SBR_FORM_SUBMISSIONS')) {
+	define('SBR_FORM_SUBMISSIONS', 'sbr_form_submissions');
+}
+if (!defined('SBR_INVITATION_OPTOUTS_TABLE')) {
+	define('SBR_INVITATION_OPTOUTS_TABLE', 'sbr_review_invitation_optouts');
+}
+
 // Usage-tracking API base — mirrors the runtime define (plugin bootstrap.php)
 // so Config::get_api_url() validation tests exercise the real fallback value.
 if (!defined('SBR_SMASH_USAGE_TRACKING_API_URL')) {
@@ -221,6 +233,93 @@ if (!function_exists('esc_attr')) {
 	function esc_attr($text)
 	{
 		return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+	}
+}
+
+if (!function_exists('is_email')) {
+	function is_email($email)
+	{
+		return filter_var((string) $email, FILTER_VALIDATE_EMAIL) ? $email : false;
+	}
+}
+
+if (!function_exists('add_query_arg')) {
+	/**
+	 * The ($args_array, $url) and ($key, $value, $url) forms, as production code uses both
+	 * (ReviewFormEndpoint::url()). The two-argument key form reads the current URL in WP,
+	 * which a test has no request for, so it is refused rather than guessed at.
+	 *
+	 * @param array<string, scalar>|string $args
+	 * @param string                       $url_or_value
+	 * @param string                       $url
+	 *
+	 * @return string
+	 */
+	function add_query_arg($args, $url_or_value = '', $url = null)
+	{
+		if (! is_array($args)) {
+			if ($url === null) {
+				throw new \LogicException('add_query_arg($key, $value) without a URL is not shimmed.');
+			}
+			$args = array( (string) $args => $url_or_value );
+		} else {
+			$url = $url_or_value;
+		}
+		$sep = strpos((string) $url, '?') === false ? '?' : '&';
+		// Like core's build_query(): values go in as given, never encoded (callers encode).
+		$pairs = array();
+		foreach ($args as $key => $value) {
+			$pairs[] = $key . '=' . $value;
+		}
+
+		return $url . $sep . implode('&', $pairs);
+	}
+}
+
+if (!function_exists('wp_mail')) {
+	/**
+	 * Records instead of sending. Tests read $GLOBALS['sbr_test_mail_log'] and
+	 * must reset it themselves — it is process-wide state, so a test that sets
+	 * it restores it in tearDown.
+	 *
+	 * @param string|string[]       $to
+	 * @param string                $subject
+	 * @param string                $message
+	 * @param string|string[]       $headers
+	 *
+	 * @return bool
+	 */
+	function wp_mail($to, $subject, $message, $headers = '', $attachments = array())
+	{
+		if (! isset($GLOBALS['sbr_test_mail_log']) || ! is_array($GLOBALS['sbr_test_mail_log'])) {
+			$GLOBALS['sbr_test_mail_log'] = array();
+		}
+		$GLOBALS['sbr_test_mail_log'][] = compact('to', 'subject', 'message', 'headers', 'attachments');
+
+		// Lets a test look at the hooks wired while the mail is "sending", or make it throw.
+		if (isset($GLOBALS['sbr_test_mail_spy']) && is_callable($GLOBALS['sbr_test_mail_spy'])) {
+			return (bool) call_user_func($GLOBALS['sbr_test_mail_spy']);
+		}
+
+		return true;
+	}
+}
+
+if (!function_exists('wp_specialchars_decode')) {
+	/**
+	 * templates/email.php runs the blog name through this before escaping it.
+	 * WP's default quote style is ENT_NOQUOTES, so quotes stay encoded — the
+	 * default matters, because the template relies on esc_html() to re-encode
+	 * whatever comes back.
+	 *
+	 * @param string $text
+	 * @param int    $quote_style
+	 *
+	 * @return string
+	 */
+	function wp_specialchars_decode($text, $quote_style = ENT_NOQUOTES)
+	{
+		return htmlspecialchars_decode((string) $text, $quote_style);
 	}
 }
 
@@ -513,6 +612,25 @@ if (!function_exists('delete_option')) {
 	}
 }
 
+// SBR-157: the invitation email takes the site's scheme for its images (link-template.php set_url_scheme()).
+if (!function_exists('set_url_scheme')) {
+	function set_url_scheme($url, $scheme = null)
+	{
+		$url = trim((string) $url);
+		if (strpos($url, '//') === 0) {
+			$url = 'http:' . $url;
+		}
+		if ($scheme === 'relative') {
+			return (string) preg_replace('#^\w+://[^/]*#', '', $url);
+		}
+		if (! in_array($scheme, array( 'http', 'https' ), true)) {
+			$scheme = ( $GLOBALS['sbr_test_is_ssl'] ?? false ) ? 'https' : 'http';
+		}
+
+		return (string) preg_replace('#^\w+://#', $scheme . '://', $url);
+	}
+}
+
 if (!function_exists('home_url')) {
 	// Core signature: home_url($path = '', $scheme = null).
 	// SmashUsageTracking::send_checkin() and RegisterSite::register() call the short form.
@@ -594,6 +712,18 @@ if (!function_exists('add_action')) {
 		// Recorded so tests can assert hook wiring (e.g. SMASH-1130 usage
 		// tracking cron); otherwise a no-op.
 		$GLOBALS['sbr_test_actions'][$hook][] = ['callback' => $callback, 'priority' => $priority];
+	}
+}
+if (!function_exists('remove_action')) {
+	function remove_action($hook, $callback, $priority = 10)
+	{
+		foreach ($GLOBALS['sbr_test_actions'][$hook] ?? array() as $i => $action) {
+			if ($action['callback'] === $callback && $action['priority'] === $priority) {
+				unset($GLOBALS['sbr_test_actions'][$hook][$i]);
+			}
+		}
+
+		return true;
 	}
 }
 if (!function_exists('add_filter')) {
@@ -969,6 +1099,17 @@ if (!function_exists('wp_send_json_success')) {
 if (!function_exists('wp_schedule_single_event')) {
 	function wp_schedule_single_event($timestamp, $hook, $args = [])
 	{
+		// Recorded for tests that assert a one-off event; returns true as before.
+		$GLOBALS['wp_single_events_mock'][] = ['timestamp' => $timestamp, 'hook' => $hook, 'args' => $args];
+		// A test sets false to play core refusing a duplicate, or null for WP < 5.1's success.
+		return array_key_exists('wp_single_event_returns', $GLOBALS) ? $GLOBALS['wp_single_event_returns'] : true;
+	}
+}
+
+if (!function_exists('spawn_cron')) {
+	function spawn_cron($gmt_time = 0)
+	{
+		$GLOBALS['wp_spawn_cron_calls'] = ($GLOBALS['wp_spawn_cron_calls'] ?? 0) + 1;
 		return true;
 	}
 }
@@ -1164,6 +1305,9 @@ if (!function_exists('wp_is_post_autosave')) {
 if (!function_exists('_prime_post_caches')) {
 	function _prime_post_caches($ids, $update_term_cache = true, $update_meta_cache = true)
 	{
+		// Recorded so a test can see one priming call cover a page of rows.
+		$GLOBALS['sbr_test_primed'][] = array_values((array) $ids);
+
 		return null;
 	}
 }
@@ -1435,5 +1579,67 @@ if (!function_exists('admin_url')) {
 	function admin_url($path = '', $scheme = 'admin')
 	{
 		return 'https://example.test/wp-admin/' . ltrim((string) $path, '/');
+	}
+}
+
+// SBR-157 — the invitation opt-out signs with wp_salt('auth').
+if (!function_exists('wp_salt')) {
+	function wp_salt($scheme = 'auth')
+	{
+		return 'sbr-test-salt-' . $scheme;
+	}
+}
+
+// SBR-157 — WordPress returns '' for anything it cannot turn into an address.
+if (!function_exists('sanitize_email')) {
+	function sanitize_email($email)
+	{
+		$clean = (string) filter_var(trim((string) $email), FILTER_SANITIZE_EMAIL);
+
+		return filter_var($clean, FILTER_VALIDATE_EMAIL) ? $clean : '';
+	}
+}
+
+// SBR-157 — invitation targets build download/product links from the post id.
+if (!function_exists('get_permalink')) {
+	function get_permalink($post = 0)
+	{
+		return 'https://shop.example/?p=' . (int) $post;
+	}
+}
+
+if (!function_exists('wp_cache_delete')) {
+	function wp_cache_delete($key, $group = '')
+	{
+		return true;
+	}
+}
+
+// Review Invitations schema routine (SBR-157): the tests assert what run() checks after dbDelta, not dbDelta itself.
+if (!function_exists('dbDelta')) {
+	function dbDelta($queries = '', $execute = true)
+	{
+		return array();
+	}
+}
+
+// Review Invitations (SBR-157): where a request runs, controllable per test.
+if (!function_exists('is_admin')) {
+	function is_admin()
+	{
+		return !empty($GLOBALS['sbr_test_is_admin']);
+	}
+}
+if (!function_exists('wp_doing_cron')) {
+	function wp_doing_cron()
+	{
+		return !empty($GLOBALS['sbr_test_doing_cron']);
+	}
+}
+if (!function_exists('wp_verify_nonce')) {
+	// Review Invitations form (SBR-157): a test sets $GLOBALS['sbr_test_nonce_valid'] = false to refuse.
+	function wp_verify_nonce($nonce, $action = -1)
+	{
+		return ( $GLOBALS['sbr_test_nonce_valid'] ?? true ) ? 1 : false;
 	}
 }

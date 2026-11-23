@@ -1,0 +1,417 @@
+<svg viewBox="0 0 390 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pick your stores, choose the day to send, the invitation email goes out and the buyer leaves a five-star review.">
+<!-- Copied from the design prototype (review-feed-invitations, screens/_shared/hero-anim.svg). Hero animation for the Review Invitations empty and locked screens. Final pick from animations/
+     (“When · Calendar”, animations/v3-t2.html). Pure CSS, 10 s loop; reduced motion shows the review card. -->
+<style>
+	:root {
+		--card: #ffffff; --ink: #101828; --muted: #6a7282; --accent: #0068a0; --accent-soft: #e2f5ff; --deep: #004d77; --star: #f0b100;
+		/* card surfaces blended toward the gray-200 stage, as in .rp-blank-note[data-pos] */
+		--f1: #fafbfb; --f2: #f5f6f7; --f3: #f2f3f5;
+		--ease-out: cubic-bezier(.22, .61, .36, 1);
+		--ease-io: cubic-bezier(.45, .05, .55, .95);
+		--ease-exit: cubic-bezier(.5, 0, .7, .45);
+	}
+	text { font-family: InterVariable, Inter, ui-sans-serif, system-ui, sans-serif; }
+
+	/* Every animated element runs on the same 10 s clock */
+	.a { animation-duration: 10s; animation-iteration-count: infinite; animation-fill-mode: both; }
+
+	/* The whole deck floats very gently (two breaths per loop) */
+	.float { animation: float 5s var(--ease-io) infinite; }
+	@keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+
+	/* Cards and ghosts scale from the card's bottom centre (bottom-anchored like the hero stack) */
+	.card, .ghost { transform-origin: 195px 180px; }
+
+	/* ── Ghosts: the two cards always peeking behind. At each rise they shift up one slot. ── */
+	.g1 { animation-name: g1t, g1f; animation-timing-function: var(--ease-out); }
+	.g2 { animation-name: g2t, g2f, g2o; animation-timing-function: var(--ease-out); }
+	@keyframes g1t {
+		0%, 22.99% { transform: translate(0px, 9px) rotate(0deg) scale(.95); }
+		23% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		29%, 45.99% { transform: translate(0px, 9px) rotate(0deg) scale(.95); }
+		46% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		52%, 65.99% { transform: translate(0px, 9px) rotate(0deg) scale(.95); }
+		66% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		72%, 93.99% { transform: translate(0px, 9px) rotate(0deg) scale(.95); }
+		94% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		100% { transform: translate(0px, 9px) rotate(0deg) scale(.95); }
+	}
+	@keyframes g1f {
+		0%, 22.99% { fill: var(--f1); } 23% { fill: var(--f2); } 29%, 45.99% { fill: var(--f1); } 46% { fill: var(--f2); }
+		52%, 65.99% { fill: var(--f1); } 66% { fill: var(--f2); } 72%, 93.99% { fill: var(--f1); } 94% { fill: var(--f2); } 100% { fill: var(--f1); }
+	}
+	@keyframes g2t {
+		0%, 22.99% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		23% { transform: translate(0px, 24px) rotate(0deg) scale(.85); }
+		29%, 45.99% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		46% { transform: translate(0px, 24px) rotate(0deg) scale(.85); }
+		52%, 65.99% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		66% { transform: translate(0px, 24px) rotate(0deg) scale(.85); }
+		72%, 93.99% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+		94% { transform: translate(0px, 24px) rotate(0deg) scale(.85); }
+		100% { transform: translate(0px, 18px) rotate(0deg) scale(.9); }
+	}
+	@keyframes g2f {
+		0%, 22.99% { fill: var(--f2); } 23% { fill: var(--f3); } 29%, 45.99% { fill: var(--f2); } 46% { fill: var(--f3); }
+		52%, 65.99% { fill: var(--f2); } 66% { fill: var(--f3); } 72%, 93.99% { fill: var(--f2); } 94% { fill: var(--f3); } 100% { fill: var(--f2); }
+	}
+	@keyframes g2o {
+		0%, 22.99% { opacity: 1; } 23% { opacity: 0; } 29%, 45.99% { opacity: 1; } 46% { opacity: 0; }
+		52%, 65.99% { opacity: 1; } 66% { opacity: 0; } 72%, 93.99% { opacity: 1; } 94% { opacity: 0; } 100% { opacity: 1; }
+	}
+
+	/* ── Cards. Timeline (10 s): A front 0–2.5 s, B rises 2.6–3.2, C rises 4.6–5.2,
+	 *    D (review) rises 6.6–7.2 and holds to 9.3, A2 (copy of A) rises 9.4–10.0 = frame 0. ── */
+	.cA { animation-name: cAt, cAo; }
+	@keyframes cAt {
+		0%, 22% { transform: translate(0px, 0px) rotate(0deg) scale(1); animation-timing-function: var(--ease-exit); }
+		28%, 100% { transform: translate(30px, -195px) rotate(-6deg) scale(1); }
+	}
+	@keyframes cAo { 0%, 22.5% { opacity: 1; filter: blur(0px); } 27.5%, 100% { opacity: 0; filter: blur(2px); } }
+
+	.cB { animation-name: cBt, cBo; }
+	.cB .bg { animation-name: cBf; }
+	.cB .in { animation-name: cBi; }
+	@keyframes cBt {
+		0%, 23% { transform: translate(0px, 9px) rotate(0deg) scale(.95); animation-timing-function: var(--ease-out); }
+		29%, 45% { transform: translate(0px, 0px) rotate(0deg) scale(1); animation-timing-function: var(--ease-exit); }
+		51%, 100% { transform: translate(30px, -195px) rotate(-6deg) scale(1); }
+	}
+	@keyframes cBo { 0%, 22.9% { opacity: 0; filter: blur(0px); } 23%, 45.5% { opacity: 1; filter: blur(0px); } 50.5%, 100% { opacity: 0; filter: blur(2px); } }
+	@keyframes cBf { 0%, 23% { fill: var(--f1); } 29%, 100% { fill: var(--card); } }
+	@keyframes cBi { 0%, 25% { opacity: 0; } 29%, 100% { opacity: 1; } }
+
+	.cC { animation-name: cCt, cCo; }
+	.cC .bg { animation-name: cCf; }
+	.cC .in { animation-name: cCi; }
+	@keyframes cCt {
+		0%, 46% { transform: translate(0px, 9px) rotate(0deg) scale(.95); animation-timing-function: var(--ease-out); }
+		52%, 66% { transform: translate(0px, 0px) rotate(0deg) scale(1); animation-timing-function: var(--ease-exit); }
+		72%, 100% { transform: translate(30px, -195px) rotate(-6deg) scale(1); }
+	}
+	@keyframes cCo { 0%, 45.9% { opacity: 0; filter: blur(0px); } 46%, 66.5% { opacity: 1; filter: blur(0px); } 71.5%, 100% { opacity: 0; filter: blur(2px); } }
+	@keyframes cCf { 0%, 46% { fill: var(--f1); } 52%, 100% { fill: var(--card); } }
+	@keyframes cCi { 0%, 48% { opacity: 0; } 52%, 100% { opacity: 1; } }
+
+	.cD { animation-name: cDt, cDo; }
+	.cD .bg { animation-name: cDf; }
+	.cD .in { animation-name: cDi; }
+	@keyframes cDt {
+		0%, 66% { transform: translate(0px, 9px) rotate(0deg) scale(.95); animation-timing-function: var(--ease-out); }
+		72%, 93% { transform: translate(0px, 0px) rotate(0deg) scale(1); animation-timing-function: var(--ease-exit); }
+		99%, 100% { transform: translate(30px, -195px) rotate(-6deg) scale(1); }
+	}
+	@keyframes cDo { 0%, 65.9% { opacity: 0; filter: blur(0px); } 66%, 93.5% { opacity: 1; filter: blur(0px); } 98.5%, 100% { opacity: 0; filter: blur(2px); } }
+	@keyframes cDf { 0%, 66% { fill: var(--f1); } 72%, 100% { fill: var(--card); } }
+	@keyframes cDi { 0%, 68% { opacity: 0; } 72%, 100% { opacity: 1; } }
+
+	.cA2 { animation-name: cA2t, cA2o; }
+	.cA2 .bg { animation-name: cA2f; }
+	.cA2 .in { animation-name: cA2i; }
+	@keyframes cA2t {
+		0%, 94% { transform: translate(0px, 9px) rotate(0deg) scale(.95); animation-timing-function: var(--ease-out); }
+		100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+	}
+	@keyframes cA2o { 0%, 93.9% { opacity: 0; } 94%, 100% { opacity: 1; } }
+	@keyframes cA2f { 0%, 94% { fill: var(--f1); } 100% { fill: var(--card); } }
+	@keyframes cA2i { 0%, 96% { opacity: 0; } 100% { opacity: 1; } }
+
+	/* ── Card A: store chips get picked (clicks at 1.2 s and 2.0 s) ── */
+	.chipW { animation-name: chipW; }
+	.chipE { animation-name: chipE; }
+	@keyframes chipW { 0%, 10.74% { fill: #f3f4f6; stroke: rgba(0,104,160,0); } 11.88%, 100% { fill: var(--card); stroke: var(--accent); } }
+	@keyframes chipE { 0%, 17.78% { fill: #f3f4f6; stroke: rgba(0,104,160,0); } 18.92%, 100% { fill: var(--card); stroke: var(--accent); } }
+	.badge { transform-box: fill-box; transform-origin: center; }
+	.badgeW { animation-name: badgeW; }
+	.badgeE { animation-name: badgeE; }
+	@keyframes badgeW { 0%, 10.91% { opacity: 0; transform: scale(.3); animation-timing-function: var(--ease-out); } 12.32%, 100% { opacity: 1; transform: scale(1); } }
+	@keyframes badgeE { 0%, 17.95% { opacity: 0; transform: scale(.3); animation-timing-function: var(--ease-out); } 19.36%, 100% { opacity: 1; transform: scale(1); } }
+
+	/* ── Card B: the hand clicks Fri 17 (3.8 s); the range sweeps Tue → Fri. Everything resets at 5.2 s,
+	 *    after the card has left (hidden from 5.1 s), so 0% and 100% match. ── */
+	.range { animation-name: range; }
+	@keyframes range {
+		0%, 35.3% { clip-path: inset(0px 126px 0px 0px round 11px); animation-timing-function: var(--ease-out); }
+		37.8%, 51.5% { clip-path: inset(0px 0px 0px 0px round 11px); }
+		52%, 100% { clip-path: inset(0px 126px 0px 0px round 11px); }
+	}
+	.pick { transform-box: fill-box; transform-origin: center; animation-name: pick; }
+	@keyframes pick {
+		0%, 35.2% { opacity: 0; transform: scale(.86); animation-timing-function: var(--ease-out); }
+		36.6%, 51.5% { opacity: 1; transform: scale(1); }
+		52%, 100% { opacity: 0; transform: scale(.86); }
+	}
+	.friN { animation-name: friN; }
+	@keyframes friN { 0%, 35.2% { fill: #101828; } 36.4%, 51.5% { fill: var(--accent); } 52%, 100% { fill: #101828; } }
+	.mail { transform-box: fill-box; transform-origin: 50% 100%; animation-name: mail; }
+	@keyframes mail {
+		0%, 36.4% { opacity: 0; transform: translateY(3px) scale(.3); animation-timing-function: var(--ease-out); }
+		38%, 51.5% { opacity: 1; transform: translateY(0px) scale(1); }
+		52%, 100% { opacity: 0; transform: translateY(3px) scale(.3); }
+	}
+	.chosen { animation-name: chosen; }
+	@keyframes chosen {
+		0%, 37% { opacity: 0; transform: translateX(4px); animation-timing-function: var(--ease-out); }
+		39%, 51.5% { opacity: 1; transform: translateX(0px); }
+		52%, 100% { opacity: 0; transform: translateX(4px); }
+	}
+
+	/* ── Card C: the invitation is sent (5.6 s) ── */
+	.when { animation-name: when; }
+	@keyframes when { 0%, 55% { opacity: 1; } 56.5%, 100% { opacity: 0; } }
+	.stamp { transform-box: fill-box; transform-origin: center; animation-name: stamp; }
+	@keyframes stamp {
+		0%, 55.5% { opacity: 0; transform: scale(1.25); animation-timing-function: var(--ease-out); }
+		57.5%, 100% { opacity: 1; transform: scale(1); }
+	}
+	.env { transform-box: fill-box; transform-origin: center; animation-name: env; }
+	@keyframes env {
+		0%, 56% { transform: scale(1); animation-timing-function: var(--ease-out); }
+		57.5% { transform: scale(1.18); animation-timing-function: var(--ease-io); }
+		60%, 100% { transform: scale(1); }
+	}
+	/* The buyer clicks "Leave a review" (6.2 s) */
+	.btnR { animation-name: btnR; }
+	@keyframes btnR { 0%, 61.8% { fill: #f3f4f6; } 62.3%, 63.5% { fill: #e5e7eb; } 65.5%, 100% { fill: #f3f4f6; } }
+	.ring { transform-box: fill-box; transform-origin: center; animation-name: ring; }
+	@keyframes ring {
+		0%, 56% { opacity: 0; transform: scale(.6); }
+		56.2% { opacity: .5; transform: scale(.7); animation-timing-function: var(--ease-out); }
+		62%, 100% { opacity: 0; transform: scale(2); }
+	}
+
+	/* ── Card D: stars pop in one by one ── */
+	.star { transform-box: fill-box; transform-origin: center; animation-name: star; animation-delay: calc(var(--i) * .07s); }
+	@keyframes star {
+		0%, 73% { opacity: 0; transform: scale(.4); animation-timing-function: var(--ease-out); }
+		75%, 100% { opacity: 1; transform: scale(1); }
+	}
+
+	/* ── Cursor ── */
+	.cursor { animation-name: curT, curO; animation-timing-function: var(--ease-io); }
+	@keyframes curT {
+		0%, 2.64% { transform: translate(334px, 262px); }
+		8.8%, 11.44% { transform: translate(107px, 147px); }
+		16.72%, 21.12% { transform: translate(258px, 147px); }
+		32%, 37% { transform: translate(237px, 157px); }
+		47%, 53% { transform: translate(352px, 252px); }
+		60%, 63% { transform: translate(99px, 157px); }
+		70%, 100% { transform: translate(352px, 252px); }
+	}
+	@keyframes curO { 0%, 1.76% { opacity: 0; } 3.96%, 39% { opacity: 1; } 46%, 53% { opacity: 0; } 55.5%, 64% { opacity: 1; } 67.5%, 100% { opacity: 0; } }
+	.press { animation-name: press; }
+	@keyframes press {
+		0%, 10.03% { transform: scale(1); } 10.56% { transform: scale(.86); } 11.44%, 17.07% { transform: scale(1); }
+		17.6% { transform: scale(.86); } 18.48%, 34.4% { transform: scale(1); } 35% { transform: scale(.86); } 36%, 61.4% { transform: scale(1); }
+		62% { transform: scale(.86); } 63%, 100% { transform: scale(1); }
+	}
+	.arrow { animation-name: arrow; }
+	.hand { animation-name: hand; }
+	@keyframes arrow { 0%, 7.83% { opacity: 1; } 8.36%, 20.15% { opacity: 0; } 20.68%, 30.9% { opacity: 1; } 31.5%, 37.4% { opacity: 0; } 38%, 58.4% { opacity: 1; } 59%, 64.4% { opacity: 0; } 65%, 100% { opacity: 1; } }
+	@keyframes hand { 0%, 7.83% { opacity: 0; } 8.36%, 20.15% { opacity: 1; } 20.68%, 30.9% { opacity: 0; } 31.5%, 37.4% { opacity: 1; } 38%, 58.4% { opacity: 0; } 59%, 64.4% { opacity: 1; } 65%, 100% { opacity: 0; } }
+
+	/* Click ripples, centred on the hotspot */
+	.ripple { transform-box: fill-box; transform-origin: center; }
+	.r1 { animation-name: r1; } .r2 { animation-name: r2; } .r3 { animation-name: r3; } .r4 { animation-name: r4; }
+	@keyframes r1 { 0%, 10.56% { opacity: 0; transform: scale(.25); } 10.65% { opacity: .32; transform: scale(.3); animation-timing-function: var(--ease-out); } 14.52%, 100% { opacity: 0; transform: scale(1); } }
+	@keyframes r2 { 0%, 17.6% { opacity: 0; transform: scale(.25); } 17.69% { opacity: .32; transform: scale(.3); animation-timing-function: var(--ease-out); } 21.56%, 100% { opacity: 0; transform: scale(1); } }
+	@keyframes r4 { 0%, 62% { opacity: 0; transform: scale(.25); } 62.1% { opacity: .32; transform: scale(.3); animation-timing-function: var(--ease-out); } 66.5%, 100% { opacity: 0; transform: scale(1); } }
+	@keyframes r3 { 0%, 35% { opacity: 0; transform: scale(.25); } 35.1% { opacity: .32; transform: scale(.3); animation-timing-function: var(--ease-out); } 39.5%, 100% { opacity: 0; transform: scale(1); } }
+
+	/* Embedded as hero-anim.svg#bare (the empty state, which has no panel behind it):
+	 * no dots, and the cards fade out softly toward the top edge instead of being cut off. */
+	#bare:target ~ .dots { display: none; }
+	#bare:target ~ .float { mask: url(#edgeFade); }
+
+	/* ── Carousel dots: the active one follows the front card, switching mid-rise ── */
+	.dot { fill-opacity: .16; }
+	.d1 { animation-name: d1; } .d2 { animation-name: d2; } .d3 { animation-name: d3; } .d4 { animation-name: d4; }
+	@keyframes d1 { 0%, 23% { fill-opacity: .55; } 26%, 94% { fill-opacity: .16; } 97%, 100% { fill-opacity: .55; } }
+	@keyframes d2 { 0%, 23% { fill-opacity: .16; } 26%, 46% { fill-opacity: .55; } 49%, 100% { fill-opacity: .16; } }
+	@keyframes d3 { 0%, 46% { fill-opacity: .16; } 49%, 66% { fill-opacity: .55; } 69%, 100% { fill-opacity: .16; } }
+	@keyframes d4 { 0%, 66% { fill-opacity: .16; } 69%, 94% { fill-opacity: .55; } 97%, 100% { fill-opacity: .16; } }
+
+	/* Reduced motion: no movement, just the "review arrived" frame */
+	@media (prefers-reduced-motion: reduce) {
+		* { animation: none !important; }
+		.cA, .cB, .cC, .cA2, .cursor, .ripple { opacity: 0 !important; }
+		.cD { opacity: 1 !important; transform: none !important; }
+		.cD .bg { fill: var(--card) !important; }
+		.cD .in, .star { opacity: 1 !important; transform: none !important; }
+		.d4 { fill-opacity: .55; }
+		.g1 { transform: translate(0px, 9px) scale(.95) !important; fill: var(--f1) !important; }
+		.g2 { transform: translate(0px, 18px) scale(.9) !important; fill: var(--f2) !important; opacity: 1 !important; }
+	}
+</style>
+	<defs>
+		<filter id="sh" x="-20%" y="-30%" width="140%" height="190%" color-interpolation-filters="sRGB">
+			<feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#004d77" flood-opacity=".13"/>
+		</filter>
+		<filter id="kn" x="-50%" y="-50%" width="200%" height="200%">
+			<feDropShadow dx="0" dy=".6" stdDeviation=".7" flood-color="#101828" flood-opacity=".25"/>
+		</filter>
+		<filter id="cs" x="-50%" y="-50%" width="200%" height="200%">
+			<feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#101828" flood-opacity=".22"/>
+		</filter>
+		<clipPath id="avClip"><circle cx="40" cy="50" r="20"/></clipPath>
+		<path id="starP" d="M6 1.25l1.45 2.95 3.25.45-2.35 2.3.55 3.25L6 8.65 3.1 10.2l.55-3.25L1.3 4.65l3.25-.45z"/>
+		<path id="checkP" d="M-2.6 0l1.8 1.8 3.4-3.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+		<linearGradient id="edgeGrad" x1="0" y1="0" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#fff" stop-opacity="0"/>
+			<stop offset=".25" stop-color="#fff" stop-opacity="1"/>
+		</linearGradient>
+		<mask id="edgeFade" maskUnits="userSpaceOnUse" x="0" y="-20" width="390" height="320"><rect x="0" y="-20" width="390" height="320" fill="url(#edgeGrad)"/></mask>
+	</defs>
+	<g id="bare"/>
+
+	<g class="float">
+		<!-- Ghost cards peeking behind the front card (content hidden, surface blended toward the stage) -->
+		<rect class="ghost g2 a" x="30" y="80" width="330" height="100" rx="14" fill="#f5f6f7" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+		<rect class="ghost g1 a" x="30" y="80" width="330" height="100" rx="14" fill="#fafbfb" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+
+		<!-- A2: identical copy of "Pick stores" that refills the deck at the end of the loop (bottom of the paint order) -->
+		<g class="card cA2 a">
+			<g transform="translate(30 80)">
+				<rect class="bg a" width="330" height="100" rx="14" fill="#ffffff" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+				<g class="in a">
+					<text x="18" y="31" font-size="12" font-weight="600" fill="#101828">Pick your stores</text>
+					<rect x="18" y="48" width="124" height="32" rx="9" fill="#f3f4f6" stroke="rgba(0,104,160,0)"/>
+					<image href="img/woocommerce-mark.svg" x="30" y="56" width="16" height="16"/>
+					<text x="54" y="67.5" font-size="10" font-weight="500" fill="#101828">WooCommerce</text>
+					<rect x="150" y="48" width="162" height="32" rx="9" fill="#f3f4f6" stroke="rgba(0,104,160,0)"/>
+					<image href="img/edd-mark.svg" x="162" y="56" width="16" height="16"/>
+					<text x="186" y="67.5" font-size="10" font-weight="500" fill="#101828">Easy Digital Downloads</text>
+				</g>
+			</g>
+		</g>
+
+		<!-- D: Jiwon's review, like the static hero's front card -->
+		<g class="card cD a">
+			<g transform="translate(30 80)">
+				<rect class="bg a" width="330" height="100" rx="14" fill="#ffffff" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+				<g class="in a">
+					<circle cx="40" cy="50" r="20" fill="#e2f5ff"/>
+					<!-- Initials, not the prototype's photo (avatar-jiwon.jpg): its licence is unknown, so it does not ship. -->
+					<text x="40" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#004d77">J</text>
+					<g fill="#f0b100" stroke="#f0b100" stroke-width=".9" stroke-linejoin="round">
+						<g transform="translate(72 20) scale(1.5)"><use class="star a" style="--i:0" href="#starP"/></g>
+						<g transform="translate(90 20) scale(1.5)"><use class="star a" style="--i:1" href="#starP"/></g>
+						<g transform="translate(108 20) scale(1.5)"><use class="star a" style="--i:2" href="#starP"/></g>
+						<g transform="translate(126 20) scale(1.5)"><use class="star a" style="--i:3" href="#starP"/></g>
+						<g transform="translate(144 20) scale(1.5)"><use class="star a" style="--i:4" href="#starP"/></g>
+					</g>
+					<text x="74" y="56" font-size="12.5" fill="#6a7282"><tspan font-weight="600" fill="#101828">Jiwon K.</tspan> left a review</text>
+					<text x="74" y="74" font-size="11.5" fill="#6a7282">“Already ordered again”</text>
+				</g>
+			</g>
+		</g>
+
+		<!-- C: the invitation email -->
+		<g class="card cC a">
+			<g transform="translate(30 80)">
+				<rect class="bg a" width="330" height="100" rx="14" fill="#ffffff" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+				<g class="in a">
+					<circle class="ring a" cx="26" cy="26" r="9" fill="none" stroke="#0068a0" stroke-width="1.2"/>
+					<!-- Material Icons "forward_to_inbox", 16px -->
+					<g class="env a">
+						<path transform="translate(18 18) scale(.6667)" fill="#0068a0" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h9v-2H4V8l8 5 8-5v5h2V6c0-1.1-.9-2-2-2zm-8 7L4 6h16l-8 5zm7 4l4 4-4 4v-3h-4v-2h4v-3z"/>
+					</g>
+					<text x="42" y="29.5" font-size="10" fill="#6a7282">Invitation to <tspan fill="#101828" font-weight="500">Jiwon K.</tspan></text>
+					<text class="when a" x="312" y="29.5" font-size="10" fill="#6a7282" text-anchor="end">In 3 days</text>
+					<g class="stamp a">
+						<rect x="263" y="17.5" width="49" height="17" rx="8.5" fill="#e2f5ff"/>
+						<path d="M271 26.1l2 2 3.8-4" fill="none" stroke="#0068a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+						<text x="280" y="29.5" font-size="10" font-weight="600" fill="#004d77">Sent</text>
+					</g>
+					<text x="18" y="54" font-size="13" font-weight="600" fill="#101828">How was your Ethiopia Guji?</text>
+					<rect class="btnR a" x="18" y="64" width="100" height="22" rx="6" fill="#f3f4f6"/>
+					<text x="68" y="78.5" font-size="10" font-weight="600" fill="#101828" text-anchor="middle">Leave a review</text>
+				</g>
+			</g>
+		</g>
+
+		<!-- B: when to send -->
+		<g class="card cB a">
+			<g transform="translate(30 80)">
+				<rect class="bg a" width="330" height="100" rx="14" fill="#ffffff" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+				<g class="in a">
+					<text x="18" y="31" font-size="12" font-weight="600" fill="#101828">When to send</text>
+					<text class="chosen a" x="312" y="31" font-size="10" fill="#6a7282" text-anchor="end">3 days after delivery</text>
+					<!-- Week strip: seven cells on a 42px pitch (centres 39…291); no boxes, only soft highlights -->
+					<!-- Range Tue → Fri: clipped to the Tue cell (the delivery day) until Fri is picked -->
+					<rect class="range a" x="63" y="55" width="162" height="34" rx="11" fill="#e2f5ff"/>
+					<rect class="pick a" x="189.5" y="55.5" width="35" height="33" rx="10.5" fill="#ffffff" stroke="#0068a0" stroke-width="1.2"/>
+					<!-- Material Icons "local_shipping", 12px, above Tue -->
+					<path transform="translate(75 40) scale(.5)" fill="#0068a0" d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+					<!-- Material Icons "mail", 12px, pops above Fri -->
+					<g class="mail a">
+						<path transform="translate(201 40) scale(.5)" fill="#0068a0" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+					</g>
+					<g font-size="9" fill="#6a7282" text-anchor="middle">
+						<text x="39" y="68">Mon</text>
+						<text x="81" y="68" fill="#004d77">Tue</text>
+						<text x="123" y="68">Wed</text>
+						<text x="165" y="68">Thu</text>
+						<text x="207" y="68">Fri</text>
+						<text x="249" y="68">Sat</text>
+						<text x="291" y="68">Sun</text>
+					</g>
+					<g font-size="11.5" font-weight="500" fill="#101828" text-anchor="middle">
+						<text x="39" y="82.5">13</text>
+						<text x="81" y="82.5" font-weight="600" fill="#004d77">14</text>
+						<text x="123" y="82.5">15</text>
+						<text x="165" y="82.5">16</text>
+						<text class="friN a" x="207" y="82.5" font-weight="600">17</text>
+						<text x="249" y="82.5">18</text>
+						<text x="291" y="82.5">19</text>
+					</g>
+				</g>
+			</g>
+		</g>
+
+		<!-- A: pick stores (front card at frame 0) -->
+		<g class="card cA a">
+			<g transform="translate(30 80)">
+				<rect width="330" height="100" rx="14" fill="#ffffff" stroke="rgba(16,24,40,.06)" filter="url(#sh)"/>
+				<text x="18" y="31" font-size="12" font-weight="600" fill="#101828">Pick your stores</text>
+				<rect class="chipW a" x="18" y="48" width="124" height="32" rx="9" fill="#f3f4f6" stroke="rgba(0,104,160,0)"/>
+				<image href="img/woocommerce-mark.svg" x="30" y="56" width="16" height="16"/>
+				<text x="54" y="67.5" font-size="10" font-weight="500" fill="#101828">WooCommerce</text>
+				<rect class="chipE a" x="150" y="48" width="162" height="32" rx="9" fill="#f3f4f6" stroke="rgba(0,104,160,0)"/>
+				<image href="img/edd-mark.svg" x="162" y="56" width="16" height="16"/>
+				<text x="186" y="67.5" font-size="10" font-weight="500" fill="#101828">Easy Digital Downloads</text>
+				<g transform="translate(140 49)"><g class="badge badgeW a"><circle r="6" fill="#0068a0" stroke="#ffffff" stroke-width="1.5"/><use href="#checkP"/></g></g>
+				<g transform="translate(310 49)"><g class="badge badgeE a"><circle r="6" fill="#0068a0" stroke="#ffffff" stroke-width="1.5"/><use href="#checkP"/></g></g>
+			</g>
+		</g>
+
+		<!-- Click ripples -->
+		<circle class="ripple r1 a" cx="107" cy="147" r="15" fill="#0068a0"/>
+		<circle class="ripple r2 a" cx="258" cy="147" r="15" fill="#0068a0"/>
+		<circle class="ripple r3 a" cx="237" cy="157" r="15" fill="#0068a0"/>
+		<circle class="ripple r4 a" cx="99" cy="157" r="15" fill="#0068a0"/>
+
+		<!-- Cursor: hotspot at the group's origin -->
+		<g class="cursor a">
+			<g class="press a">
+				<g class="arrow a" filter="url(#cs)">
+					<path d="M0 0V15.2l3.9-3.6 2.6 5.9 2.4-1.1-2.6-5.7h5.3z" fill="#101828" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+				</g>
+				<g class="hand a" filter="url(#cs)">
+					<g transform="translate(-6 -0.5)">
+						<path d="M6 .5c1.1 0 2 .9 2 2v5.7c.3-.2.7-.3 1.1-.3.8 0 1.5.5 1.8 1.2.3-.2.7-.3 1.1-.3.9 0 1.6.6 1.9 1.4.2-.1.5-.1.7-.1 1.1 0 2 .9 2 2V16c0 3-2.4 5.5-5.5 5.5H9.6c-1.7 0-3.3-.8-4.3-2.2L1.4 14c-.6-.8-.4-1.9.4-2.5.7-.5 1.7-.4 2.3.2l-.1.3V2.5c0-1.1.9-2 2-2z" fill="#ffffff" stroke="#101828" stroke-width="1.2" stroke-linejoin="round"/>
+						<path d="M8 8.4v4M11 9.3v3.1M14 10.3v2.1" stroke="#101828" stroke-width="1" stroke-linecap="round"/>
+					</g>
+				</g>
+			</g>
+		</g>
+	</g>
+
+	<!-- Carousel dots, one per card; outside the float so they hold still -->
+	<g class="dots" fill="#101828">
+		<circle class="dot d1 a" cx="177" cy="226" r="3"/>
+		<circle class="dot d2 a" cx="189" cy="226" r="3"/>
+		<circle class="dot d3 a" cx="201" cy="226" r="3"/>
+		<circle class="dot d4 a" cx="213" cy="226" r="3"/>
+	</g>
+</svg>

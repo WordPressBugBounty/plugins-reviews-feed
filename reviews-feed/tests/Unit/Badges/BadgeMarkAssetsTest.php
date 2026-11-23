@@ -295,10 +295,18 @@ class BadgeMarkAssetsTest extends TestCase
 				// input, so a hash comparison would fail on every machine but the
 				// one that generated the file. The aspect ratio is what a changed
 				// SVG actually moves.
-				$committed = @getimagesize($path);
-				$rendered  = @getimagesizefromstring((string) $fresh['png']);
+				// Trimmed the way build/generate-badge-marks.php trims before it writes,
+				// or an icon with a transparent margin (aliexpress: 128x128 → 99x79)
+				// reads as drift when it is the same artwork.
+				$trimmed = new \Imagick();
+				$trimmed->readImageBlob((string) $fresh['png']);
+				$trimmed->trimImage(0);
+				$trimmed->setImagePage(0, 0, 0, 0);
 
-				if (! is_array($committed) || ! is_array($rendered)) {
+				$committed = @getimagesize($path);
+				$rendered  = array( $trimmed->getImageWidth(), $trimmed->getImageHeight() );
+
+				if (! is_array($committed)) {
 					continue;
 				}
 

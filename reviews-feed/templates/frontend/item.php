@@ -20,7 +20,8 @@ $item_classes = $this->item_classes($post);
 // class/Pro/Integrations/Providers/EDD.php:500,683) shows the EDD icon.
 // Without this discriminator, removing 'edd' from $no_icon would visually
 // regress existing form-collected EDD reviews in wp_sbr_reviews_posts.
-$no_icon = ['wpforms', 'formidable', 'edd'];
+// 'sbr' is the first-party review invitation form (SBR-157), form-only like wpforms.
+$no_icon = ['wpforms', 'formidable', 'edd', 'sbr'];
 $provider_name = $post['provider']['name'] ?? '';
 $is_edd_source = $provider_name === 'edd' && ! empty($post['business']['id'] ?? null);
 $show_icon = $provider_name !== '' && $provider_name !== 'none'

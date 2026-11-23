@@ -118,6 +118,17 @@ if (!defined('POSTS_TABLE_NAME')) {
 if (!defined('SBR_POSTS_TABLE')) {
 	define('SBR_POSTS_TABLE', 'sbr_reviews_posts');
 }
+// Review invitations' tables and the form submissions they write to (SBR-157): Pro creates them, but Free
+// still erases, exports and prunes what a downgraded store kept (Common\Invitations\Privacy).
+if (!defined('SBR_FORM_SUBMISSIONS')) {
+	define('SBR_FORM_SUBMISSIONS', 'sbr_form_submissions');
+}
+if (!defined('SBR_INVITATIONS_TABLE')) {
+	define('SBR_INVITATIONS_TABLE', 'sbr_review_invitations');
+}
+if (!defined('SBR_INVITATION_OPTOUTS_TABLE')) {
+	define('SBR_INVITATION_OPTOUTS_TABLE', 'sbr_review_invitation_optouts');
+}
 
 //Menu Slug
 if (!defined('SBR_CUSTOMIZER_MENU_SLUG')) {
@@ -153,8 +164,8 @@ $serviceContainerClass = SmashBalloon\Reviews\Common\Util::sbr_is_pro() ? \Smash
 $commonServiceContainer = \SmashBalloon\Reviews\Common\Container::get_instance()->get($serviceContainerClass)->register();
 
 // Initialize the About Us page.
-if ( class_exists( '\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages\AboutUs\AboutUsManager' ) ) {
-	$sbr_about_plugin_file = defined( 'SBR_PRO' ) && SBR_PRO
+if (class_exists('\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages\AboutUs\AboutUsManager')) {
+	$sbr_about_plugin_file = defined('SBR_PRO') && SBR_PRO
 		? SBR_PLUGIN_DIR . 'sb-reviews-pro.php'
 		: SBR_PLUGIN_DIR . 'sb-reviews.php';
 
@@ -167,7 +178,7 @@ if ( class_exists( '\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages
 			'menu_parent'    => 'sbr',
 			'page_slug'      => 'sbr-about',
 			'menu_position'  => 4,
-			'is_pro'         => defined( 'SBR_PRO' ) && SBR_PRO,
+			'is_pro'         => defined('SBR_PRO') && SBR_PRO,
 		)
 	);
 }
@@ -179,6 +190,10 @@ register_deactivation_hook(
 	$sbr_main_plugin_file,
 	function () {
 		wp_clear_scheduled_hook(\SmashBalloon\Reviews\Common\UsageTracking\Config::CRON_HOOK);
+		// Review invitations' sweep and prune (InvitationsManager::SWEEP_HOOK / PRUNE_HOOK): Pro schedules them
+		// again on its next load, so nothing is left queued with no listener after deactivating or switching to Free.
+		wp_clear_scheduled_hook('sbr_review_invitations_sweep');
+		wp_clear_scheduled_hook('sbr_review_invitations_prune');
 	}
 );
 
@@ -201,8 +216,8 @@ if (class_exists('\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages\F
 }
 
 // Initialize the WP-compliance Consent package.
-if ( class_exists( '\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages\Consent\ConsentManager' ) ) {
-	$sbr_pro = ( class_exists( '\SmashBalloon\Reviews\Common\Util' ) && \SmashBalloon\Reviews\Common\Util::sbr_is_pro() );
+if (class_exists('\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages\Consent\ConsentManager')) {
+	$sbr_pro = ( class_exists('\SmashBalloon\Reviews\Common\Util') && \SmashBalloon\Reviews\Common\Util::sbr_is_pro() );
 	\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages\Consent\ConsentManager::init(
 		array(
 			'plugin_slug'         => 'reviews-feed',
@@ -219,12 +234,12 @@ if ( class_exists( '\SmashBalloon\Reviews\Vendor\Smashballoon\Framework\Packages
 			// Settings save, so the toggle alone is not proof. A stored site token
 			// is: only the 2.11.0+ tracker stores one, and only while enabled.
 			'legacy_optin'        => static function () {
-				$settings = get_option( 'sbr_settings', array() );
-				if ( ! is_array( $settings ) || empty( $settings['usagetracking'] ) ) {
+				$settings = get_option('sbr_settings', array());
+				if (! is_array($settings) || empty($settings['usagetracking'])) {
 					return false;
 				}
-				$token = get_option( \SmashBalloon\Reviews\Common\UsageTracking\Config::OPTION_SITE_TOKEN, '' );
-				return is_string( $token ) && '' !== $token;
+				$token = get_option(\SmashBalloon\Reviews\Common\UsageTracking\Config::OPTION_SITE_TOKEN, '');
+				return is_string($token) && '' !== $token;
 			},
 		)
 	);

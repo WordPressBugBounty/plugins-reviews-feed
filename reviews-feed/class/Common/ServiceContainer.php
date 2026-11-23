@@ -5,6 +5,9 @@ namespace SmashBalloon\Reviews\Common;
 use SmashBalloon\Reviews\Common\Admin\Blocks\SB_Recommended_Blocks;
 use SmashBalloon\Reviews\Common\Badges\SBR_Badge_Service;
 use SmashBalloon\Reviews\Common\Badges\SBR_Trust_Badge_Builder;
+use SmashBalloon\Reviews\Common\Invitations\InvitationsRetention;
+use SmashBalloon\Reviews\Common\Invitations\InvitationsUpsell;
+use SmashBalloon\Reviews\Common\Invitations\Privacy;
 use SmashBalloon\Reviews\Common\Admin\MenuService;
 use SmashBalloon\Reviews\Common\Admin\SBR_Admin_Notice;
 use SmashBalloon\Reviews\Common\Admin\SBR_Collections_Builder;
@@ -102,6 +105,11 @@ class ServiceContainer extends ServiceProvider
 		// and the first native WP_Widget. Purely additive; registers new rails only.
 		SBR_Badge_Service::class,
 		SBR_Trust_Badge_Builder::class,
+		// SBR-157 — Review Invitations' ELITE menu item and locked screen in Free (Pro: InvitationsBuilder).
+		InvitationsUpsell::class,
+		// SBR-157 — personal-data export/erase for invitation data (both editions), and its retention on Free.
+		Privacy::class,
+		InvitationsRetention::class,
 		// SBR-577 — WordPress Abilities API integration (AgDR-0503, AgDR-9005).
 		// Edition-filtered: the free build exposes the free subset only.
 		SBR_Abilities::class,

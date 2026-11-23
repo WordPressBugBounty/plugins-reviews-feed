@@ -224,9 +224,11 @@ class SBR_Trust_Badge_Builder
 	 * not put a warning over a screen that works — the browser fetches the
 	 * bundle by URL, which can succeed where a filesystem read does not.
 	 *
+	 * @param string $marker Screen key to look for; Review Invitations passes its own.
+	 *
 	 * @return bool
 	 */
-	public static function bundle_has_screens()
+	public static function bundle_has_screens($marker = self::SCREEN_LIST)
 	{
 		$path = self::bundle_path();
 
@@ -243,14 +245,14 @@ class SBR_Trust_Badge_Builder
 
 		// Keyed on the build itself, so a rebuilt bundle is re-probed instead of
 		// answering from a stale cache.
-		$cache_key = 'sbr_tb_bundle_screens_' . md5($path . '|' . $size . '|' . $mtime);
+		$cache_key = 'sbr_tb_bundle_screens_' . md5($path . '|' . $size . '|' . $mtime . ( $marker === self::SCREEN_LIST ? '' : '|' . $marker ));
 		$cached    = get_transient($cache_key);
 
 		if ('yes' === $cached || 'no' === $cached) {
 			return 'yes' === $cached;
 		}
 
-		$found = self::file_contains($path, self::SCREEN_LIST);
+		$found = self::file_contains($path, (string) $marker);
 
 		set_transient($cache_key, $found ? 'yes' : 'no', WEEK_IN_SECONDS);
 

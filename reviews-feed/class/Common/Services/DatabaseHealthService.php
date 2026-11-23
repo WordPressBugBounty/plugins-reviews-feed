@@ -8,6 +8,7 @@ use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\LanguageCacheUpgradeRo
 use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\V1Routine;
 use SmashBalloon\Reviews\Common\Util;
 use SmashBalloon\Reviews\Pro\Services\Upgrade\Routines\FormSubmissionsRoutine;
+use SmashBalloon\Reviews\Pro\Services\Upgrade\Routines\InvitationsTableRoutine;
 use Smashballoon\Stubs\Services\ServiceProvider;
 
 /**
@@ -82,6 +83,12 @@ class DatabaseHealthService extends ServiceProvider
 				$forms->run();
 			}
 		}
+
+		// After the submissions table, which the invitations routine reads to continue its ids.
+		if (Util::sbr_is_pro() && class_exists(InvitationsTableRoutine::class)) {
+			$invitations = $container->get(InvitationsTableRoutine::class);
+			( $invitations instanceof InvitationsTableRoutine ? $invitations : new InvitationsTableRoutine() )->run();
+		}
 	}
 
 	/**
@@ -96,6 +103,11 @@ class DatabaseHealthService extends ServiceProvider
 		$required = [ SBR_FEEDS_TABLE, SBR_FEED_CACHES_TABLE, SBR_SOURCES_TABLE, SBR_POSTS_TABLE, SBR_FEED_LOCATOR ];
 		if (Util::sbr_is_pro() && defined('SBR_FORM_SUBMISSIONS')) {
 			$required[] = SBR_FORM_SUBMISSIONS;
+		}
+		// Review invitations (SBR-157): its routine stops for good once its schema version is stored.
+		if (Util::sbr_is_pro() && defined('SBR_INVITATIONS_TABLE') && defined('SBR_INVITATION_OPTOUTS_TABLE')) {
+			$required[] = SBR_INVITATIONS_TABLE;
+			$required[] = SBR_INVITATION_OPTOUTS_TABLE;
 		}
 
 		$missing = [];
