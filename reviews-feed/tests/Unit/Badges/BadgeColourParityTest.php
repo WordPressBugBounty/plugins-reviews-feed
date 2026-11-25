@@ -3,6 +3,7 @@
 namespace SmashBalloon\Reviews\Tests\Unit\Badges;
 
 use PHPUnit\Framework\TestCase;
+use SmashBalloon\Reviews\Common\Badges\SBR_Badge_Image;
 
 /**
  * The badge's oklch values live in three languages and must agree (SBR-163).
@@ -20,8 +21,11 @@ use PHPUnit\Framework\TestCase;
  * had drifted, silently, with nothing to catch it.
  *
  * So the fix is not deduplication — it is impossible across PHP, CSS and JS —
- * it is making the next drift fail here. Values are read out of the files
- * rather than restated, so this test cannot pass while they disagree.
+ * it is making the next drift fail here. The CSS and JS sides are assets and are
+ * read as files (the artefact is the subject there). The PHP side is CALLED since
+ * SMASH-2074: palette() is asked for each colour at several hues and compared with
+ * oklch_to_hex() of the stylesheet's own numbers, so a rewritten expression that
+ * still yields the right colour passes and a drifted one fails.
  */
 class BadgeColourParityTest extends TestCase
 {
@@ -37,16 +41,56 @@ class BadgeColourParityTest extends TestCase
 		return (string) file_get_contents($path);
 	}
 
+	/** Hues spread round the wheel, so one coincidental hex cannot pass a drift. */
+	const HUES = array( 0, 37, 120, 200, 250, 330 );
+
 	/**
+	 * The palette the emailed PNG paints with.
+	 *
+	 * @param string $theme      Theme.
+	 * @param int    $tint_hue   Tint hue.
+	 * @param int    $accent_hue Accent hue, or -1.
+	 *
+	 * @return array<string, string>
+	 */
+	protected function palette($theme, $tint_hue, $accent_hue = -1)
+	{
+		$method = new \ReflectionMethod(SBR_Badge_Image::class, 'palette');
+		$method->setAccessible(true);
+
+		return (array) $method->invoke(null, $theme, $tint_hue, $accent_hue);
+	}
+
+	/**
+	 * The hex the stylesheet's oklch() resolves to, by the same conversion.
+	 *
+	 * @param string $l Lightness, as written in the CSS.
+	 * @param string $c Chroma, as written in the CSS.
+	 * @param int    $h Hue.
+	 *
 	 * @return string
 	 */
-	protected function php_source()
+	protected function hex($l, $c, $h)
 	{
-		$path = dirname(__DIR__, 3) . '/class/Common/Badges/SBR_Badge_Image.php';
+		$method = new \ReflectionMethod(SBR_Badge_Image::class, 'oklch_to_hex');
+		$method->setAccessible(true);
 
-		$this->assertFileExists($path);
+		return (string) $method->invoke(null, (float) $l, (float) $c, $h);
+	}
 
-		return (string) file_get_contents($path);
+	/**
+	 * A CSS value the test needs, failing with a message rather than a warning.
+	 *
+	 * @param array<string, array{0: string, 1: string}> $css      Parsed declarations.
+	 * @param string                                     $property Custom property.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	protected function declared(array $css, $property)
+	{
+		$this->assertArrayHasKey($property, $css, "{$property} no longer derives from oklch in the stylesheet");
+
+		return $css[ $property ];
 	}
 
 	/**
@@ -104,7 +148,6 @@ class BadgeColourParityTest extends TestCase
 	public function test_every_tinted_value_matches_the_stylesheet()
 	{
 		$css = $this->css_oklch($this->css());
-		$php = $this->php_source();
 
 		$roles = array(
 			'--sbr-tbb-surface'   => 'surface',
@@ -115,13 +158,15 @@ class BadgeColourParityTest extends TestCase
 		);
 
 		foreach ($roles as $property => $role) {
-			list( $l, $c ) = $css[$property];
+			list( $l, $c ) = $this->declared($css, $property);
 
-			$this->assertMatchesRegularExpression(
-				'/oklch_to_hex\(\s*' . preg_quote($l, '/') . '\s*,\s*' . preg_quote($c, '/') . '\s*,\s*\$tint_hue\s*\)/',
-				$php,
-				"the emailed PNG must derive '{$role}' at the same lightness/chroma the page does ({$property}: {$l} {$c})"
-			);
+			foreach (self::HUES as $hue) {
+				$this->assertSame(
+					$this->hex($l, $c, $hue),
+					$this->palette('tinted', $hue)[ $role ],
+					"the emailed PNG must derive '{$role}' at the same lightness/chroma the page does ({$property}: {$l} {$c}, hue {$hue})"
+				);
+			}
 		}
 	}
 
@@ -144,7 +189,6 @@ class BadgeColourParityTest extends TestCase
 	public function test_the_tinted_star_fill_is_declared_and_matches_php()
 	{
 		$css = $this->css();
-		$php = $this->php_source();
 
 		// The tinted block must declare it, or the cascade silently reaches gold.
 		$this->assertMatchesRegularExpression(
@@ -161,12 +205,14 @@ class BadgeColourParityTest extends TestCase
 			'tinted stars are white on the page, as they are in the PNG'
 		);
 
-		$this->assertMatchesRegularExpression(
-			"/'star'\s*=>\s*'#ffffff'/",
-			$php,
-			'SBR_Badge_Image must still paint tinted stars white, or the page and the '
-			. 'emailed image disagree again'
-		);
+		foreach (self::HUES as $hue) {
+			$this->assertSame(
+				'#ffffff',
+				$this->palette('tinted', $hue, $hue)['star'],
+				'SBR_Badge_Image must still paint tinted stars white, accent or not, or the page and the '
+				. 'emailed image disagree again'
+			);
+		}
 	}
 
 	/**
@@ -199,7 +245,6 @@ class BadgeColourParityTest extends TestCase
 	public function test_the_accent_star_matches_per_theme()
 	{
 		$css = $this->css();
-		$php = $this->php_source();
 
 		preg_match('/has-accent\[data-theme=light\][^}]*oklch\(\s*([0-9.]+)\s+([0-9.]+)\s/i', $css, $light);
 		preg_match('/has-accent\[data-theme=dark\][^}]*oklch\(\s*([0-9.]+)\s+([0-9.]+)\s/i', $css, $dark);
@@ -207,17 +252,19 @@ class BadgeColourParityTest extends TestCase
 		$this->assertNotEmpty($light, 'the light accent must still derive from oklch in CSS');
 		$this->assertNotEmpty($dark, 'the dark accent must still derive from oklch in CSS');
 
-		$this->assertMatchesRegularExpression(
-			'/oklch_to_hex\(\s*' . preg_quote($light[1], '/') . '\s*,\s*' . preg_quote($light[2], '/') . '\s*,\s*\$accent_hue\s*\)/',
-			$php,
-			'light-theme accent star: PHP and CSS must agree'
-		);
+		foreach (self::HUES as $hue) {
+			$this->assertSame(
+				$this->hex($light[1], $light[2], $hue),
+				$this->palette('light', 250, $hue)['star'],
+				"light-theme accent star at hue {$hue}: PHP and CSS must agree"
+			);
 
-		$this->assertMatchesRegularExpression(
-			'/oklch_to_hex\(\s*' . preg_quote($dark[1], '/') . '\s*,\s*' . preg_quote($dark[2], '/') . '\s*,\s*\$accent_hue\s*\)/',
-			$php,
-			'dark-theme accent star: PHP and CSS must agree'
-		);
+			$this->assertSame(
+				$this->hex($dark[1], $dark[2], $hue),
+				$this->palette('dark', 250, $hue)['star'],
+				"dark-theme accent star at hue {$hue}: PHP and CSS must agree"
+			);
+		}
 	}
 
 	/**
@@ -251,8 +298,7 @@ class BadgeColourParityTest extends TestCase
 			'BADGE_ACCENT is the lightness/chroma the sidebar swatch paints; it must be the one the badge paints'
 		);
 
-		$tinted = $this->css_oklch($css);
-		list( $l, $c ) = $tinted['--sbr-tbb-surface'];
+		list( $l, $c ) = $this->declared($this->css_oklch($css), '--sbr-tbb-surface');
 
 		$this->assertMatchesRegularExpression(
 			'/BADGE_TINT\s*=\s*\{\s*l:\s*' . preg_quote($l, '/') . '\s*,\s*c:\s*' . preg_quote($c, '/') . '\s*\}/',

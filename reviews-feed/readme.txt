@@ -3,7 +3,7 @@ Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Tags: google reviews, reviews widget, trustpilot, tripadvisor, testimonials
 Requires at least: 4.1
 Tested up to: 7.1
-Stable tag: 2.19.0
+Stable tag: 2.19.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -179,6 +179,20 @@ Only if you switch on Usage Tracking under Settings → Advanced. It's off by de
 10. Your reviews look right on every screen, desktop and phone.
 
 == Changelog ==
+= 2.19.1 =
+* Fix: Rich snippets leave out a review that has no reviewer name, or a name of 100 characters or more, so Google Search Console no longer reports "Missing field 'author'". These reviews still show in your feed.
+* Fix: Add Source shows every error and its progress inside the window, instead of behind it or not at all.
+* Fix: Feeds placed with SiteOrigin Page Builder, Beaver Builder or Bricks are now counted under "Used in" on All Feeds.
+* Fix: When your session on an admin page has expired, saves and other actions say so, instead of showing a success message for something that didn't happen.
+* Fix: Clicking Embed in the feed editor no longer replaces the "Shortcode copied" message.
+* Fix: When creating a feed fails, you now see an error instead of being sent to an editor with no feed.
+* Fix: System Info on the Support page shows the plugin's version number on the "Plugin Version" line, instead of "sbr".
+* Fix: In the feed editor, the Load More button's background color is labeled "Background" instead of "Text".
+* Fix: When Google refuses a source you add, Add Source now says why (for example the daily quota or a place that no longer exists), instead of "Unknown reason".
+* Fix: Plugin security hardening.
+* Tweak: The feed editor is faster for feeds with several sources, because each source's latest answer is reused for a few minutes instead of being fetched again.
+* Tweak: After a plugin update, the feed editor loads the new scripts even when a caching service had stored the old ones.
+
 = 2.19.0 =
 * New: Get more reviews from the people who actually bought from you. On WooCommerce and Easy Digital Downloads stores, the Reviews Feed menu now shows Review Invitations, a Pro Elite plan feature that emails each buyer after their order and asks them to leave a review. [See Review Invitations](https://smashballoon.com/pricing/reviews-feed/?utm_source=changelog&utm_medium=reviewinvitations&utm_campaign=reviews-free-readme)
 

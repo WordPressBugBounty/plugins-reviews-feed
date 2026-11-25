@@ -639,14 +639,9 @@ class DisplayElements {
 	 * duplicate id resolves to the first occurrence. Identical today, wrong the
 	 * moment one copy's artwork is edited, and invalid markup regardless.
 	 *
-	 * Prefix-agnostic on purpose. The first version rewrote only `sbr-mono-`
-	 * (masks) and then only `fl-` (lockups), and the review found a third family
-	 * it therefore missed: the provider icons carry exporter ids
-	 * (`clip0_5673_10737`, `pattern0_5673_10731`, `Layer_x0020_1`, `Page-1`) in
-	 * eight of the fifteen files, six of them REFERENCED by `url(#…)` — which is
-	 * how the embedded bitmaps in the AliExpress and Formidable marks are drawn.
-	 * Matching the id syntax instead of a naming convention cannot miss the next
-	 * family.
+	 * Prefix-agnostic on purpose: the referenced ids include exporter names
+	 * (`clip0_…`, `pattern0_…`), and the files carry no others
+	 * (BadgeIconSetInvariantsTest).
 	 *
 	 * References are rewritten with the definitions, so a clip-path or pattern
 	 * still resolves inside its own copy.
@@ -862,14 +857,8 @@ class DisplayElements {
 
 		$svg = self::read_icon_file('assets/icons/' . $provider . '-lockup.svg');
 
-		// Same problem the mono icons have, from a different source: these files
-		// keep their exporter ids. Measured across the set — edd-lockup REFERENCES
-		// its clip-path id, and booking (29), yelp (7) and aliexpress (1) carry ids
-		// nothing points at. Two badges for the same provider on one page, or a
-		// badge plus the block editor's preview of it, emit each id twice, and a
-		// duplicate id resolves to the first occurrence — identical today, wrong
-		// the moment one copy's artwork is edited. The unreferenced ones are just
-		// invalid markup, which is reason enough on a public page.
+		// edd-lockup clips through an id, so two copies on one page (or a badge
+		// plus its block-editor preview) would emit it twice and resolve to the first.
 		return self::uniquify_ids($svg, 'lockup');
 	}
 

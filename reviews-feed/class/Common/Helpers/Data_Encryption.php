@@ -105,7 +105,13 @@ class Data_Encryption
 
 		$method = 'aes-256-ctr';
 		$ivlen  = openssl_cipher_iv_length($method);
-		$iv     = substr($raw_value, 0, $ivlen);
+
+		// Not base64, or plain text that happens to be ("Awesome service") and decodes no longer than the IV: openssl would warn.
+		if (false === $raw_value || strlen($raw_value) <= $ivlen) {
+			return false;
+		}
+
+		$iv = substr($raw_value, 0, $ivlen);
 
 		$raw_value = substr($raw_value, $ivlen);
 

@@ -161,51 +161,16 @@ class SBR_Trust_Badge_Builder
 	/**
 	 * Filesystem path of the bundle the browser will actually load.
 	 *
-	 * It has to be derived from `SB_CUSTOMIZER_ASSETS`, the same constant the
-	 * enqueue uses, and NOT from `SBR_PLUGIN_DIR`. bootstrap.php:50 defines that
-	 * constant behind `if (! defined(...))`, and the free plugin's
-	 * bootstrap.php:46 defines it identically — so whichever Smash Balloon
-	 * plugin loads first owns it, and it can point at that plugin's own vendor
-	 * copy. Probing our own directory in that case reads a bundle nobody loads
-	 * and answers "supported" while the browser gets a marker-less one, which is
-	 * the silent blank screen this guard exists to prevent.
+	 * It has to follow `SB_CUSTOMIZER_ASSETS`, the constant the enqueue uses, and
+	 * NOT `SBR_PLUGIN_DIR`: whichever Smash Balloon plugin loads first owns that
+	 * constant, and probing our own copy then reads a bundle nobody loads.
+	 * Util::customizer_asset_path() does the mapping, for the ?ver= too.
 	 *
 	 * @return string Path, or '' when the URL cannot be mapped to one.
 	 */
 	private static function bundle_path()
 	{
-		$suffix = '/build/static/js/main.js';
-
-		if (! defined('SB_CUSTOMIZER_ASSETS')) {
-			// Nothing enqueued it yet (unit tests, direct calls): our own copy is
-			// the one this build would use.
-			return SBR_PLUGIN_DIR . 'vendor/smashballoon/customizer/sb-common/sb-customizer' . $suffix;
-		}
-
-		$url = SB_CUSTOMIZER_ASSETS . $suffix;
-
-		if (! defined('WP_CONTENT_URL') || ! defined('WP_CONTENT_DIR')) {
-			return '';
-		}
-
-		// Compare scheme-less: the constant is built by plugin_dir_url(), which
-		// follows the request, so http/https can differ from WP_CONTENT_URL.
-		// Cast the result: preg_replace() is string|null, and a null here would
-		// reach strpos()/substr() below.
-		$strip = function ($value) {
-			return (string) preg_replace('#^https?://#', '', (string) $value);
-		};
-
-		$base = $strip(WP_CONTENT_URL);
-		$here = $strip($url);
-
-		if ('' === $base || 0 !== strpos($here, $base)) {
-			// Assets served from somewhere we cannot map (a CDN, a relocated
-			// content dir). Unknown, not absent — bundle_has_screens() fails open.
-			return '';
-		}
-
-		return rtrim(WP_CONTENT_DIR, '/') . substr($here, strlen($base));
+		return Util::customizer_asset_path('build/static/js/main.js');
 	}
 
 	/**
@@ -518,13 +483,13 @@ class SBR_Trust_Badge_Builder
 		// Below Pro Plus the page is a static PHP wall — no React screen exists
 		// for it, so loading the bundle would ship a megabyte of app to render
 		// nothing. Only the stylesheet it borrows its classes from. Same posture
-		// as SBR_ReviewAlert_Builder::enqueue_admin_scripts():142-153.
+		// as SBR_ReviewAlert_Builder::enqueue_admin_scripts():147-156.
 		if (! $this->licensed) {
 			wp_enqueue_style(
 				'sb-customizer-style',
 				SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css',
 				array(),
-				Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/css/main.css')
+				Util::customizer_asset_version('build/static/css/main.css')
 			);
 
 			// BOTH sheets. `sbr_badges` carries .sbr-tb-splash, the panel; the badge
@@ -561,6 +526,8 @@ class SBR_Trust_Badge_Builder
 			'isPro'         => Util::sbr_is_pro(),
 			'isProPlus'     => Util::sbr_is_pro_plus(),
 			'providers'     => Util::get_providers(),
+			// Every platform's name, disabled and form platforms included.
+			'providerLabels' => Util::get_provider_labels(),
 			'pluginStatus'  => ( new AuthorizationStatusCheck() )->get_statuses(),
 			'apiKeys'       => get_option('sbr_apikeys', array()),
 			'apiKeyLimits'  => get_option('sbr_apikeys_limit', array()),
@@ -693,36 +660,13 @@ class SBR_Trust_Badge_Builder
 		 */
 		$data = apply_filters('sbr_trust_badge_builder_data', $data);
 
-		// Enqueue the shared customizer bundle exactly the way Review Alerts does
-		// (SBR_ReviewAlert_Builder::enqueue_admin_scripts): same handle, same deps,
-		// same dev-server switch. Versioned by the FILE via Util::asset_version() —
-		// SBRVER busts only on a release, which is why two QA builds of one version
-		// served the same cached bundle for thirty days. Localising without enqueuing
-		// first is a silent no-op — the handle has to exist.
-		$js_file = SB_CUSTOMIZER_ASSETS . '/build/static/js/main.js';
-
-		if (! SB_Utils::is_production()) {
-			$js_file = 'http://localhost:3000/static/js/main.js';
-		} else {
-			wp_enqueue_style(
-				'sb-customizer-style',
-				SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css',
-				array(),
-				Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/css/main.css')
-			);
-		}
-
-		wp_enqueue_script(
-			'sb-customizer-app',
-			$js_file,
-			array( 'wp-i18n', 'wp-api-fetch', 'jquery' ),
-			Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js'),
-			true
-		);
+		// The shared customizer bundle, enqueued the way Review Alerts does. Localising
+		// without enqueuing first is a silent no-op — the handle has to exist.
+		Util::enqueue_customizer_app();
 
 		// Handle and global name are the ones Review Alerts already uses —
-		// verified, not assumed: SBR_ReviewAlert_Builder.php:198-210 enqueues
-		// 'sb-customizer-app' and localises it as 'sb_customizer'. The React side
+		// Util::enqueue_customizer_app() enqueues 'sb-customizer-app', and Review
+		// Alerts localises it as 'sb_customizer' too. The React side
 		// reads `window.sb_customizer` (SbUtils.js:93) and aliases it locally as
 		// `sbCustomizer` (HomeScreen.js:16) — one global, two names in the source.
 		wp_localize_script('sb-customizer-app', 'sb_customizer', $data);
@@ -753,20 +697,31 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$id     = isset($_POST['id']) && is_scalar($_POST['id']) ? absint($_POST['id']) : 0;
-		$remove = ! empty($_POST['remove']);
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->email_embed_response($_POST));
+	}
+
+	/**
+	 * What ajax_email_embed() answers, for a request that has already passed guard().
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function email_embed_response(array $request)
+	{
+		$id     = isset($request['id']) && is_scalar($request['id']) ? absint($request['id']) : 0;
+		$remove = ! empty($request['remove']);
 
 		$done = $remove
 			? SBR_Trust_Badge_Store::clear_email_embed($id)
 			: SBR_Trust_Badge_Store::record_email_embed($id);
 
 		if (! $done) {
-			wp_send_json_error(array( 'message' => __('Could not update the email embed.', 'reviews-feed') ), 400);
+			return self::failure(__('Could not update the email embed.', 'reviews-feed'), 400);
 		}
 
-		wp_send_json_success(
+		return self::success(
 			array(
 				'id'        => $id,
 				'instances' => SBR_Trust_Badge_Store::get_instances($id),
@@ -952,17 +907,13 @@ class SBR_Trust_Badge_Builder
 
 			// Display NAMES, not slugs. The design sketches a slug->name map in
 			// the list's own JS; sending the resolved label instead keeps the
-			// only such map in Util::get_providers(), where the rest of the
+			// only such map in Util::get_provider_labels(), where the rest of the
 			// plugin reads it — one place for "WordPress.org" not to become
-			// "Wordpress". Unknown slugs pass through as themselves rather than
-			// vanishing, so a new provider degrades to a raw slug in one cell
-			// instead of an empty sub-line.
+			// "Wordpress". An unknown slug reads as itself, capitalised, rather
+			// than vanishing, so a new provider shows in one cell instead of an
+			// empty sub-line.
 			$list['items'][ $index ]['providers'] = array_map(
-				static function ($slug) {
-					$label = SBR_Badge_Renderer::provider_label((string) $slug);
-
-					return $label !== '' ? $label : (string) $slug;
-				},
+				array( SBR_Badge_Renderer::class, 'provider_label_or_slug' ),
 				SBR_Badge_Renderer::providers_for_sources($sources)
 			);
 		}
@@ -989,8 +940,9 @@ class SBR_Trust_Badge_Builder
 
 		// Note for the handlers: the nonce IS verified, on the first line above.
 		// Because that happens in a helper rather than inline, WPCS cannot see it
-		// and flags every $_POST read in the four routes, which is why each one
-		// carries a phpcs:disable referring back here.
+		// and flags the $_POST each route hands its *_response() method, which is
+		// why each one carries a phpcs:ignore referring back here. The
+		// *_response() methods do no check of their own: call them only after this.
 
 		// Tier is enforced HERE, not only by hiding the screen. `sbr-admin`
 		// nonces are minted by every other admin page, so without this a Lite or
@@ -1004,6 +956,52 @@ class SBR_Trust_Badge_Builder
 	}
 
 	/**
+	 * Send a route's answer and stop. The one place the handlers meet wp_send_json_*().
+	 *
+	 * @param array{success: bool, data: mixed, status: int|null} $response From a *_response() method.
+	 *
+	 * @return void Dies, through wp_send_json_*().
+	 */
+	private static function respond(array $response)
+	{
+		// if/else, not a fall-through: should a wp_die_ajax_handler ever return, a success still sends one body.
+		if ($response['success']) {
+			wp_send_json_success($response['data']);
+		} else {
+			wp_send_json_error($response['data'], $response['status']);
+		}
+	}
+
+	/**
+	 * @param mixed $data Payload.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	private static function success($data)
+	{
+		return array(
+			'success' => true,
+			'data'    => $data,
+			'status'  => null,
+		);
+	}
+
+	/**
+	 * @param string $message Shown to the author.
+	 * @param int    $status  HTTP status.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	private static function failure($message, $status)
+	{
+		return array(
+			'success' => false,
+			'data'    => array( 'message' => $message ),
+			'status'  => (int) $status,
+		);
+	}
+
+	/**
 	 * List badges.
 	 *
 	 * @return void
@@ -1012,14 +1010,25 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$page   = isset($_POST['page']) && is_numeric($_POST['page']) ? max(1, (int) $_POST['page']) : 1;
-		$search = isset($_POST['search']) && is_scalar($_POST['search'])
-			? sanitize_text_field(wp_unslash((string) $_POST['search']))
-			: '';
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->list_response($_POST));
+	}
 
-		wp_send_json_success(
+	/**
+	 * What ajax_list() answers, for a request that has already passed guard().
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function list_response(array $request)
+	{
+		$page   = isset($request['page']) && is_numeric($request['page']) ? max(1, (int) $request['page']) : 1;
+		$search = isset($request['search']) && is_scalar($request['search'])
+			? sanitize_text_field(wp_unslash((string) $request['search']))
+			: '';
+
+		return self::success(
 			self::with_instances(
 				SBR_Trust_Badge_Store::list_badges(
 					array(
@@ -1041,10 +1050,22 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$id   = isset($_POST['id']) && is_scalar($_POST['id']) ? absint($_POST['id']) : 0;
-		$name = isset($_POST['name']) && is_scalar($_POST['name'])
-			? sanitize_text_field(wp_unslash((string) $_POST['name']))
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->save_response($_POST));
+	}
+
+	/**
+	 * What ajax_save() answers, for a request that has already passed guard().
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function save_response(array $request)
+	{
+		$id   = isset($request['id']) && is_scalar($request['id']) ? absint($request['id']) : 0;
+		$name = isset($request['name']) && is_scalar($request['name'])
+			? sanitize_text_field(wp_unslash((string) $request['name']))
 			: '';
 
 		// Settings arrive as a JSON string so nested values survive PHP's form
@@ -1055,20 +1076,19 @@ class SBR_Trust_Badge_Builder
 		// a rename-only save — or one truncated in transit — reset every choice
 		// on an existing badge to its default. Review Alerts' own save answers
 		// 400 in the same situation.
-		$raw = isset($_POST['settings']) && is_scalar($_POST['settings'])
-			? wp_unslash((string) $_POST['settings'])
+		$raw = isset($request['settings']) && is_scalar($request['settings'])
+			? wp_unslash((string) $request['settings'])
 			: '';
 
 		if (! is_string($raw) || $raw === '') {
-			wp_send_json_error(array( 'message' => __('Missing badge settings.', 'reviews-feed') ), 400);
+			return self::failure(__('Missing badge settings.', 'reviews-feed'), 400);
 		}
 
 		$settings = json_decode($raw, true);
 
 		if (! is_array($settings)) {
-			wp_send_json_error(array( 'message' => __('Badge settings could not be read.', 'reviews-feed') ), 400);
+			return self::failure(__('Badge settings could not be read.', 'reviews-feed'), 400);
 		}
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$saved = SBR_Trust_Badge_Store::save(
 			array(
@@ -1081,7 +1101,7 @@ class SBR_Trust_Badge_Builder
 		);
 
 		if ($saved === null) {
-			wp_send_json_error(array( 'message' => __('Could not save this badge.', 'reviews-feed') ), 400);
+			return self::failure(__('Could not save this badge.', 'reviews-feed'), 400);
 		}
 
 		$badge = SBR_Trust_Badge_Store::get($saved);
@@ -1092,20 +1112,36 @@ class SBR_Trust_Badge_Builder
 		// The page-load copy would hand the author stale numbers to paste. Existing keys
 		// are untouched.
 		if (is_array($badge)) {
-			$snippet = SBR_Badge_Image::snippet($saved, $badge['settings']);
-
-			$badge['emailSnippet'] = $snippet;
-			// And the URL, for the same reason one step further back: the page-load
-			// payload only carries `imageURL` when an EXISTING badge was loaded, so a
-			// badge created in this editor had none at all and the email step offered
-			// an empty image. The URL is derived from the id, which a new badge only
-			// gets here — and gated on the snippet for the reason given at the
-			// page-load site.
-			$badge['imageURL']     = $snippet === '' ? '' : SBR_Badge_Image::url($saved);
-			$badge['emailBlocked'] = self::email_blocked_reason($snippet);
+			$badge = array_merge($badge, $this->email_fields($saved, $badge['settings']));
 		}
 
-		wp_send_json_success($badge);
+		return self::success($badge);
+	}
+
+	/**
+	 * The email step's fields for a badge, keyed as the editor reads them.
+	 *
+	 * The URL is in here for the same reason as the snippet, one step further
+	 * back: the page-load payload only carries `imageURL` when an EXISTING badge
+	 * was loaded, so a badge created in this editor had none and the email step
+	 * offered an empty image. It is gated on the snippet for the reason given at
+	 * the page-load site. A seam so a test can drive save_response() without
+	 * rasterising.
+	 *
+	 * @param int                  $badge_id The SAVED id; a new badge posts 0.
+	 * @param array<string, mixed> $settings Sanitised badge settings.
+	 *
+	 * @return array{emailSnippet: string, imageURL: string, emailBlocked: string}
+	 */
+	protected function email_fields($badge_id, $settings)
+	{
+		$snippet = SBR_Badge_Image::snippet($badge_id, $settings);
+
+		return array(
+			'emailSnippet' => $snippet,
+			'imageURL'     => $snippet === '' ? '' : SBR_Badge_Image::url($badge_id),
+			'emailBlocked' => self::email_blocked_reason($snippet),
+		);
 	}
 
 	/**
@@ -1149,21 +1185,32 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->create_page_response($_POST));
+	}
+
+	/**
+	 * What ajax_create_page() answers, for a request that has already passed guard().
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function create_page_response(array $request)
+	{
 		// guard() covers our own capability; publishing a page is a different one, and
 		// an editor role can hold ours without holding this.
 		if (! current_user_can('publish_pages')) {
-			wp_send_json_error(array( 'message' => __('You do not have permission to create pages.', 'reviews-feed') ), 403);
+			return self::failure(__('You do not have permission to create pages.', 'reviews-feed'), 403);
 		}
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$badge_id = isset($_POST['id']) && is_numeric($_POST['id']) ? max(0, (int) $_POST['id']) : 0;
-		$title    = isset($_POST['title']) && is_scalar($_POST['title'])
-			? sanitize_text_field(wp_unslash((string) $_POST['title']))
+		$badge_id = isset($request['id']) && is_numeric($request['id']) ? max(0, (int) $request['id']) : 0;
+		$title    = isset($request['title']) && is_scalar($request['title'])
+			? sanitize_text_field(wp_unslash((string) $request['title']))
 			: '';
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		if (SBR_Trust_Badge_Store::get($badge_id) === null) {
-			wp_send_json_error(array( 'message' => __('That badge no longer exists.', 'reviews-feed') ), 400);
+			return self::failure(__('That badge no longer exists.', 'reviews-feed'), 400);
 		}
 
 		if ($title === '') {
@@ -1186,7 +1233,7 @@ class SBR_Trust_Badge_Builder
 		);
 
 		if (is_wp_error($page_id) || ! $page_id) {
-			wp_send_json_error(array( 'message' => __('The page could not be created.', 'reviews-feed') ), 400);
+			return self::failure(__('The page could not be created.', 'reviews-feed'), 400);
 		}
 
 		// get_edit_post_link() is preferred — WPML appends the language to it, so the
@@ -1195,7 +1242,7 @@ class SBR_Trust_Badge_Builder
 		// whatever comes back, so it must never be empty.
 		$edit_url = get_edit_post_link((int) $page_id, 'raw');
 
-		wp_send_json_success(
+		return self::success(
 			array(
 				'id'      => (int) $page_id,
 				'editURL' => ! empty($edit_url)
@@ -1224,16 +1271,27 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$raw = isset($_POST['settings']) && is_scalar($_POST['settings'])
-			? wp_unslash((string) $_POST['settings'])
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->preview_response($_POST));
+	}
+
+	/**
+	 * What ajax_preview() answers, for a request that has already passed guard().
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function preview_response(array $request)
+	{
+		$raw = isset($request['settings']) && is_scalar($request['settings'])
+			? wp_unslash((string) $request['settings'])
 			: '';
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$settings = json_decode($raw, true);
 
 		if (! is_array($settings)) {
-			wp_send_json_error(array( 'message' => __('Badge settings could not be read.', 'reviews-feed') ), 400);
+			return self::failure(__('Badge settings could not be read.', 'reviews-feed'), 400);
 		}
 
 		// Through the store's own sanitiser, so the preview is bound by exactly
@@ -1241,7 +1299,7 @@ class SBR_Trust_Badge_Builder
 		// preview as though it had been accepted.
 		$settings = SBR_Trust_Badge_Store::sanitize_settings($settings);
 
-		wp_send_json_success(
+		return self::success(
 			array(
 				// Editor preview — see feed_for_badge().
 				'html'  => self::render_saved($settings, true),
@@ -1892,15 +1950,29 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- guard() checks the nonce; parse_delete_ids() sanitises.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->delete_response_for($_POST));
+	}
+
+	/**
+	 * What ajax_delete() answers, for a request that has already passed guard().
+	 *
+	 * Not `delete_response()`: that name is the payload builder below, and it is public.
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function delete_response_for(array $request)
+	{
+		// parse_delete_ids() sanitises; see its docblock.
 		$ids = self::parse_delete_ids(
-			isset($_POST['ids']) ? wp_unslash($_POST['ids']) : '',
-			isset($_POST['id']) ? wp_unslash($_POST['id']) : null
+			isset($request['ids']) ? wp_unslash($request['ids']) : '',
+			isset($request['id']) ? wp_unslash($request['id']) : null
 		);
-		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if (! $ids) {
-			wp_send_json_error(array( 'message' => __('No badges selected.', 'reviews-feed') ), 400);
+			return self::failure(__('No badges selected.', 'reviews-feed'), 400);
 		}
 
 		$deleted = array();
@@ -1912,7 +1984,7 @@ class SBR_Trust_Badge_Builder
 		}
 
 		if (! $deleted) {
-			wp_send_json_error(array( 'message' => __('Could not delete this badge.', 'reviews-feed') ), 400);
+			return self::failure(__('Could not delete this badge.', 'reviews-feed'), 400);
 		}
 
 		// The refreshed list, as the alerts route returns — so the screen shows
@@ -1920,12 +1992,10 @@ class SBR_Trust_Badge_Builder
 		// `page` with every request, so deleting from page two answers with page two
 		// rather than swapping the grid back to page one. `search` is still unsent;
 		// absent, it reads as no filter.
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$page   = isset($_POST['page']) && is_numeric($_POST['page']) ? max(1, (int) $_POST['page']) : 1;
-		$search = isset($_POST['search']) && is_scalar($_POST['search'])
-			? sanitize_text_field(wp_unslash((string) $_POST['search']))
+		$page   = isset($request['page']) && is_numeric($request['page']) ? max(1, (int) $request['page']) : 1;
+		$search = isset($request['search']) && is_scalar($request['search'])
+			? sanitize_text_field(wp_unslash((string) $request['search']))
 			: '';
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$list = self::with_instances(
 			SBR_Trust_Badge_Store::list_badges(
@@ -1937,7 +2007,7 @@ class SBR_Trust_Badge_Builder
 			)
 		);
 
-		wp_send_json_success(self::delete_response($deleted, $list));
+		return self::success(self::delete_response($deleted, $list));
 	}
 
 	/**
@@ -1949,15 +2019,26 @@ class SBR_Trust_Badge_Builder
 	{
 		$this->guard();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- see guard().
-		$id  = isset($_POST['id']) && is_scalar($_POST['id']) ? absint($_POST['id']) : 0;
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see guard().
+		self::respond($this->duplicate_response($_POST));
+	}
+
+	/**
+	 * What ajax_duplicate() answers, for a request that has already passed guard().
+	 *
+	 * @param array<string, mixed> $request The posted fields, as WordPress slashed them.
+	 *
+	 * @return array{success: bool, data: mixed, status: int|null}
+	 */
+	public function duplicate_response(array $request)
+	{
+		$id  = isset($request['id']) && is_scalar($request['id']) ? absint($request['id']) : 0;
 		$new = SBR_Trust_Badge_Store::duplicate($id);
 
 		if ($new === null) {
-			wp_send_json_error(array( 'message' => __('Could not duplicate this badge.', 'reviews-feed') ), 400);
+			return self::failure(__('Could not duplicate this badge.', 'reviews-feed'), 400);
 		}
 
-		wp_send_json_success(SBR_Trust_Badge_Store::get($new));
+		return self::success(SBR_Trust_Badge_Store::get($new));
 	}
 }

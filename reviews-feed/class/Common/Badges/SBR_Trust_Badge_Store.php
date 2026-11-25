@@ -773,6 +773,39 @@ class SBR_Trust_Badge_Store
 	}
 
 	/**
+	 * Post meta keys searched for builder-placed badges.
+	 *
+	 * Public so the meta-write invalidation in sbr-functions.php flushes on exactly these keys.
+	 *
+	 * @return string[]
+	 *
+	 * @since X.X
+	 */
+	public static function instance_meta_keys()
+	{
+		/**
+		 * Filters the post meta keys searched for builder-placed badges.
+		 *
+		 * @since X.X Defaults to the active builders' keys (DB::active_builder_meta_keys()), not `_elementor_data` alone (SMASH-2298).
+		 *
+		 * @param string[] $meta_keys
+		 */
+		$meta_keys = apply_filters('sbr_badge_instance_meta_keys', DB::active_builder_meta_keys());
+
+		// A non-array has always meant "no builder scan".
+		if (! is_array($meta_keys)) {
+			return array();
+		}
+
+		return array_values(array_unique(array_filter(
+			$meta_keys,
+			static function ($key) {
+				return is_string($key) && $key !== '';
+			}
+		)));
+	}
+
+	/**
 	 * Every badge id the store knows about.
 	 *
 	 * @return array<int, int>
@@ -932,7 +965,7 @@ class SBR_Trust_Badge_Store
 				// the 20,000-row ceiling with 40 badges that is 800,000 parses of the
 				// same strings on one cold request, which would have made the cache fill
 				// the new timeout. The id-bearing tests below are cheap by comparison.
-				$blocks = ( strpos($content, 'wp:sbr/trust-badge') !== false && function_exists('parse_blocks') )
+				$blocks = ( self::content_has_badge_block($content) && function_exists('parse_blocks') )
 					? parse_blocks($content)
 					: null;
 
@@ -1117,7 +1150,8 @@ class SBR_Trust_Badge_Store
 	 */
 	public static function instance_map_cache_key()
 	{
-		return self::INSTANCE_MAP_CACHE_KEY . '_v' . self::instance_map_version();
+		// The scanned key set changes when a builder is activated by any route, with no flush; see DB::get_all_feed_shortcode_locations().
+		return self::INSTANCE_MAP_CACHE_KEY . '_v' . self::instance_map_version() . '_k' . substr(md5(implode(',', self::instance_meta_keys())), 0, 8);
 	}
 
 	/**
@@ -1282,14 +1316,9 @@ class SBR_Trust_Badge_Store
 	 */
 	protected static function meta_candidates($id)
 	{
-		global $wpdb;
+		$builder_keys = self::instance_meta_keys();
 
-		$builder_keys = apply_filters(
-			'sbr_badge_instance_meta_keys',
-			array( '_elementor_data' )
-		);
-
-		if (! is_array($builder_keys) || $builder_keys === array()) {
+		if ($builder_keys === array()) {
 			return array();
 		}
 
@@ -1329,7 +1358,7 @@ class SBR_Trust_Badge_Store
 	/**
 	 * Whether a builder's stored blob places THIS badge.
 	 *
-	 * @param string $raw Raw meta value, usually JSON.
+	 * @param string $raw Raw meta value: JSON (Elementor) or PHP-serialized (SiteOrigin, Beaver, Bricks), read as text.
 	 * @param int    $id  Badge id.
 	 *
 	 * @return bool
@@ -1410,11 +1439,24 @@ class SBR_Trust_Badge_Store
 			return true;
 		}
 
-		if ((string) $content === '' || strpos((string) $content, 'wp:sbr/trust-badge') === false || ! function_exists('parse_blocks')) {
+		if (! self::content_has_badge_block((string) $content) || ! function_exists('parse_blocks')) {
 			return false;
 		}
 
 		return self::blocks_place_badge(parse_blocks($content), $id);
+	}
+
+	/**
+	 * Whether content holds a block blocks_place_badge() reads: ours, or SiteOrigin's Layout Block (SMASH-2298).
+	 *
+	 * @param string $content Post content.
+	 *
+	 * @return bool
+	 */
+	protected static function content_has_badge_block($content)
+	{
+		return strpos($content, 'wp:sbr/trust-badge') !== false
+			|| strpos($content, 'wp:' . DB::SITEORIGIN_LAYOUT_BLOCK) !== false;
 	}
 
 	/**
@@ -1468,6 +1510,15 @@ class SBR_Trust_Badge_Store
 
 			if ($name === 'sbr/trust-badge' && isset($attrs['id']) && (int) $attrs['id'] === $id) {
 				return true;
+			}
+
+			// Same reason as DB::feed_ids_in_blocks(): the attribute JSON hides the shortcode's quotes.
+			if ($name === DB::SITEORIGIN_LAYOUT_BLOCK && isset($attrs['panelsData'])) {
+				foreach (self::flatten_strings($attrs['panelsData']) as $candidate) {
+					if (self::content_shortcode_places_badge($candidate, $id)) {
+						return true;
+					}
+				}
 			}
 
 			if (! empty($block['innerBlocks']) && self::blocks_place_badge($block['innerBlocks'], $id)) {

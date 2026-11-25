@@ -43,8 +43,8 @@ class RemoteRequest
 	 * same memo key under this design.
 	 *
 	 * Lifetime: a single PHP request. Cleared automatically when PHP-FPM
-	 * recycles the worker. NOT persisted across requests — that's the
-	 * relay-side cache's job. Bounded at 64 keys (typical Pro fleet has
+	 * recycles the worker. Across requests, RelayResponseCache keeps clean
+	 * successes for a few minutes (SMASH-2663). Bounded at 64 keys (typical Pro fleet has
 	 * 1-30 sources per feed; we never need more than that in a single
 	 * request).
 	 *
@@ -120,20 +120,22 @@ class RemoteRequest
 			return self::$memo[$memo_key];
 		}
 
+		// SMASH-2663: the same lookup from an earlier PHP request (the builder re-fetches every source per action).
+		$slot   = $memo_key !== null && is_scalar($business) ? RelayResponseCache::slot($this->provider, (string) $business) : null;
+		$cached = $memo_key !== null ? RelayResponseCache::get($slot, $this->provider, $memo_key) : null;
+		if ($memo_key !== null && $cached !== null) {
+			$this->remember($memo_key, $cached);
+			return $cached;
+		}
+
 		$settings = new SettingsManagerService();
 		$relay = new SBRelay($settings);
 
 		$response = $relay->call($this->endpoint . '/' . $this->provider, $args, 'GET', true);
 
 		if ($memo_key !== null) {
-			// Defensive cap: if the memo grew past the bound (unlikely in
-			// practice — typical Pro feed has <30 sources × <2 endpoints =
-			// <60 keys per request), drop the oldest half to prevent
-			// unbounded growth in a long-running PHP-FPM worker.
-			if (count(self::$memo) >= self::MEMO_MAX_KEYS) {
-				self::$memo = array_slice(self::$memo, (int) (self::MEMO_MAX_KEYS / 2), null, true);
-			}
-			self::$memo[$memo_key] = $response;
+			$this->remember($memo_key, $response);
+			RelayResponseCache::put($slot, $this->provider, $memo_key, $this->endpoint, $response);
 		}
 
 		if (isset($args['since']) && is_scalar($this->args['account_id'] ?? null)) {
@@ -141,6 +143,20 @@ class RemoteRequest
 		}
 
 		return $response;
+	}
+
+	/**
+	 * Keep an answer in the per-request memo. Defensive cap: past the bound (a typical Pro feed has <30 sources ×
+	 * 2 endpoints), drop the oldest half so a long-running PHP-FPM worker can't grow it unbounded.
+	 *
+	 * @param mixed $response
+	 */
+	private function remember(string $memo_key, $response): void
+	{
+		if (count(self::$memo) >= self::MEMO_MAX_KEYS) {
+			self::$memo = array_slice(self::$memo, (int) (self::MEMO_MAX_KEYS / 2), null, true);
+		}
+		self::$memo[$memo_key] = $response;
 	}
 
 	/**
@@ -275,6 +291,7 @@ class RemoteRequest
 	public static function flush_memo(): void
 	{
 		self::$memo = [];
+		RelayResponseCache::reset_request_state();
 	}
 
 	/**

@@ -92,6 +92,14 @@ final class Smash1706TripAdvisorNonListingUrlTest extends TestCase
 			'bare id'                  => ['2422991', '2422991'],
 			// The extractor's legacy last-segment fallback, no -d token at all.
 			'numeric last segment'     => [$base . 'Attraction_Review/2422991', '2422991'],
+			// SMASH-2268 AC3: a trailing slash on a bare id is trimmed like whitespace.
+			'bare id, trailing /'      => ['2422991/', '2422991'],
+			'numeric segment, trailing /' => [$base . 'Attraction_Review/2422991/', '2422991'],
+			// Numeric last segment: sb-customizer #264 accepts these, so the server must too.
+			'bare id, leading and trailing /' => ['/2422991/', '2422991'],
+			'scheme-less numeric segment' => ['tripadvisor.com/Attraction_Review/2422991', '2422991'],
+			// "/members/" in a query string is not a member path.
+			'listing, members in query' => [$base . 'Hotel_Review-g60763-d93437-Reviews-X.html?from=/members/abc', '93437'],
 		];
 	}
 
@@ -124,13 +132,33 @@ final class Smash1706TripAdvisorNonListingUrlTest extends TestCase
 			'Hotels list'          => [$base . 'Hotels-g60763-New_York_City-Hotels.html', 'category page'],
 			'member profile'       => [$base . 'Profile/SomeTraveller', 'member profile'],
 			'profile, id-ish name' => [$base . 'Profile/Traveller-d2422991', 'member profile'],
+			// SMASH-2268: the legacy profile path, and its reviews tab.
+			'members profile'      => [$base . 'members/SomeTraveller', 'member profile'],
+			'members, id-ish name' => [$base . 'members/Traveller-d2422991', 'member profile'],
+			'members-reviews'      => ['https://www.tripadvisor.co.uk/members-reviews/Traveller-d2422991', 'member profile'],
+			'members-citypage'     => [$base . 'members-citypage/Traveller-d2422991', 'member profile'],
+			'members, query form'  => [$base . 'members?u=Traveller-d2422991', 'member profile'],
+			'members, uppercase'   => ['https://www.tripadvisor.de/MEMBERS/Traveller-d2422991?m=1', 'member profile'],
+			// No domain and no leading slash: the segment opens the input.
+			'members, path only'   => ['members/Traveller-d2422991', 'member profile'],
+			'Profile, path only'   => ['Profile/Traveller-d2422991', 'member profile'],
 			'empty'                => ['', 'Enter a listing URL or ID first.'],
 			'whitespace'           => ["   \t", 'Enter a listing URL or ID first.'],
 			'free text'            => ['my business', 'location ID'],
 			'site root'            => [$base, 'location ID'],
-			// get_place_id_tripadvisor() reads "http://2422991/" as an empty id.
-			'bare id, trailing /'  => ['2422991/', 'location ID'],
 		];
+	}
+
+	/**
+	 * SMASH-2268 AC2 — the fallback says what the client's notice says (AddSourceModal.js
+	 * `providerUrlIdNoticeList.tripadvisor`), example included, as plain text.
+	 */
+	public function test_the_fallback_refusal_matches_the_client_wording_as_plain_text(): void
+	{
+		$this->assertSame(
+			'We could not find a TripAdvisor location ID in that. Paste the listing URL (it contains "-d" followed by numbers) or the numeric location ID. Example: https://www.tripadvisor.com/Attraction_Review-g123456-d1234567-Reviews-Business_Name.html',
+			SBR_Feed_Saver_Manager::get_tripadvisor_input_error(esc_url_raw('best pizza'))
+		);
 	}
 
 	/**
@@ -182,6 +210,8 @@ final class Smash1706TripAdvisorNonListingUrlTest extends TestCase
 		return [
 			'geo page'  => ['https://www.tripadvisor.com/Tourism-g154948-Whistler_British_Columbia-Vacations.html'],
 			'profile'   => ['https://www.tripadvisor.com/Profile/SomeTraveller'],
+			// SMASH-2268: this handle used to reach the relay as place_id=2422991.
+			'members, id-ish handle' => ['https://www.tripadvisor.com/members/Traveller-d2422991'],
 			'free text' => ['my business'],
 			'empty'     => [''],
 		];
@@ -267,6 +297,7 @@ final class Smash1706TripAdvisorNonListingUrlTest extends TestCase
 			'bare id, trailing'    => ['2422991 '],
 			'bare id, tab/newline' => ["\t2422991\n"],
 			'url, trailing space'  => ['https://www.tripadvisor.com/Attraction_Review-g154948-d2422991 '],
+			'bare id, trailing /'  => ['2422991/'],
 		];
 	}
 

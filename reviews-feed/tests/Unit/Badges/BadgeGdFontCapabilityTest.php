@@ -120,46 +120,92 @@ class BadgeGdFontCapabilityTest extends TestCase
 	}
 
 	/**
-	 * available() must GATE on the font, not merely mention it.
-	 *
-	 * Asserted on the source, and only because the behavioural version cannot
-	 * fail on a machine that has a font: font() memoises its answer in a static,
-	 * so the fontless state cannot be induced here once anything has called it —
-	 * which makes the agreement test above a pass-by-absence on this machine and
-	 * a real check only on a host like the QA box.
-	 *
-	 * This half has teeth everywhere. Removing the font condition is a one-line
-	 * edit that turns an honest 503 into a badge with no numbers on it.
+	 * Skip unless this machine has the other two capabilities, so the font is
+	 * the only thing that can decide the answer.
 	 *
 	 * @return void
 	 */
-	public function test_available_gates_on_the_font()
+	private function requireGdWithFreetype()
 	{
-		$src = (string) file_get_contents(
-			dirname(__DIR__, 3) . '/class/Common/Badges/SBR_Badge_Gd.php'
+		if (! extension_loaded('gd') || ! function_exists('imagettftext') || ! function_exists('imagefilledpolygon')) {
+			$this->markTestSkipped('GD with FreeType is not loaded, so the font is not what decides available()');
+		}
+	}
+
+	/**
+	 * available() must GATE on the font: a host with GD and no font says no.
+	 *
+	 * Driven through the resolver seam (SMASH-2074). This used to be a source
+	 * scan, because font() memoises and the fontless state could not be induced
+	 * on a machine that has a font.
+	 *
+	 * @return void
+	 */
+	public function test_available_refuses_when_the_resolver_finds_no_font()
+	{
+		$this->requireGdWithFreetype();
+
+		$this->assertFalse(
+			SBR_Badge_Gd::available(
+				static function () {
+					return '';
+				}
+			),
+			'GD with no readable font cannot draw the badge text, so it must not be offered'
 		);
+	}
 
-		// The shared tokenised reader, not a character walk. This used to find the
-		// body with `strpos($src, '{')` and end it at the first "\n\t}" — the exact
-		// technique that gave a false pass elsewhere in this suite, and it would
-		// also have ended the body early at any nested closing brace indented one
-		// tab. Whitespace is squeezed on both sides too, so reformatting available()
-		// cannot fail this for a non-reason.
-		$body = \SbrPhpSource::method_body($src, 'available');
-
-		$this->assertNotSame('', $body, 'available() not found');
+	/**
+	 * ...and says yes when the resolver hands it a font.
+	 *
+	 * @return void
+	 */
+	public function test_available_accepts_the_font_the_resolver_finds()
+	{
+		$this->requireGdWithFreetype();
 
 		$this->assertTrue(
-			\SbrPhpSource::contains($body, 'font('),
-			'available() no longer consults font(), so a host with GD but no readable font '
-			. 'is told the badge can be drawn — and the email badge renders without its numbers'
+			SBR_Badge_Gd::available(
+				static function () {
+					return dirname(__DIR__, 3) . '/assets/fonts/LiberationSans-Regular.ttf';
+				}
+			),
+			'every capability is present, so the rung must be offered'
 		);
+	}
 
-		foreach (array( 'extension_loaded', 'imagettftext', 'imagefilledpolygon' ) as $capability) {
-			$this->assertTrue(
-				\SbrPhpSource::contains($body, $capability),
-				"available() must still check {$capability}"
+	/**
+	 * BC: no argument means today's lookup through font(), filter included.
+	 *
+	 * The `sbr_badge_gd_font` filter is pointed at a file that does not exist and
+	 * the memo is cleared, so font() answers '' and only a default that really
+	 * asks font() can say no. Comparing available() with available(font) could
+	 * not fail on a machine that has a font.
+	 *
+	 * @return void
+	 */
+	public function test_the_default_resolver_is_the_font_lookup()
+	{
+		$this->requireGdWithFreetype();
+
+		global $wp_filter_mock;
+		$had    = is_array($wp_filter_mock) && array_key_exists('sbr_badge_gd_font', $wp_filter_mock);
+		$before = $had ? $wp_filter_mock['sbr_badge_gd_font'] : null;
+
+		$this->forgetFont();
+		$wp_filter_mock['sbr_badge_gd_font'] = '/nonexistent/sbr-no-font.ttf';
+
+		try {
+			$this->assertFalse(
+				SBR_Badge_Gd::available(),
+				'with no argument available() must ask font(), which found no readable font here'
 			);
+		} finally {
+			if ($had) {
+				$wp_filter_mock['sbr_badge_gd_font'] = $before;
+			} else {
+				unset($wp_filter_mock['sbr_badge_gd_font']);
+			}
 		}
 	}
 

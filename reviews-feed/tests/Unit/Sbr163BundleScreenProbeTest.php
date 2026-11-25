@@ -37,6 +37,13 @@ class Sbr163BundleScreenProbeTest extends TestCase
 	private $temp_files = array();
 
 	/**
+	 * Stub content dir the render tests created, removed in tearDown.
+	 *
+	 * @var string
+	 */
+	private $temp_root = '';
+
+	/**
 	 * @return void
 	 */
 	protected function setUp(): void
@@ -70,6 +77,20 @@ class Sbr163BundleScreenProbeTest extends TestCase
 		}
 
 		$this->temp_files = array();
+
+		// The stub bundle's directories, deepest first, now that its file is gone.
+		if ('' !== $this->temp_root && is_dir($this->temp_root)) {
+			$dirs = new \RecursiveIteratorIterator(
+				new \RecursiveDirectoryIterator($this->temp_root, \FilesystemIterator::SKIP_DOTS),
+				\RecursiveIteratorIterator::CHILD_FIRST
+			);
+
+			foreach ($dirs as $dir) {
+				rmdir($dir->getPathname());
+			}
+
+			rmdir($this->temp_root);
+		}
 
 		parent::tearDown();
 	}
@@ -261,16 +282,24 @@ class Sbr163BundleScreenProbeTest extends TestCase
 	 */
 	private function render_with_probe_answering($supported)
 	{
+		// A stub bundle in a temp content dir, so this runs without a built vendor/
+		// (CI never builds it). Its contents are never read: the transient below answers.
+		$content_dir     = sys_get_temp_dir() . '/sbr-content-' . uniqid('', false);
+		$this->temp_root = $content_dir;
+		$assets          = '/plugins/sb-reviews/vendor/smashballoon/customizer/sb-common/sb-customizer';
+
+		define('WP_CONTENT_DIR', $content_dir);
+		define('WP_CONTENT_URL', 'https://example.test/wp-content');
+		define('SB_CUSTOMIZER_ASSETS', 'https://example.test/wp-content' . $assets);
+
 		$path_method = new ReflectionMethod(SBR_Trust_Badge_Builder::class, 'bundle_path');
 		$path_method->setAccessible(true);
 		$path = $path_method->invoke(null);
 
-		// Skipped rather than errored where vendor/ is not built: filesize() on a
-		// missing path warns, and phpunit.xml sets failOnWarning="true", so this
-		// would fail for the wrong reason on a fresh checkout or in CI.
-		if ('' === $path || ! is_readable($path)) {
-			$this->markTestSkipped('customizer bundle not present at ' . $path . ' — vendor/ not built');
-		}
+		$this->assertSame($content_dir . $assets . '/build/static/js/main.js', $path);
+		$this->assertTrue(mkdir(dirname($path), 0777, true), 'could not create the stub bundle directory');
+		file_put_contents($path, '/* stub bundle */');
+		$this->temp_files[] = $path;
 
 		// Drive the answer through the class's own cache rather than by touching
 		// the shipped bundle. Same key it computes, so no file is read.
@@ -294,6 +323,10 @@ class Sbr163BundleScreenProbeTest extends TestCase
 	 * The supported case still mounts the app and says nothing extra — the
 	 * guard must not become a warning over a screen that works.
 	 *
+	 * Separate process: the helper defines the content-dir constants.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
 	 * @return void
 	 */
 	public function test_a_supported_bundle_still_mounts_the_app()
@@ -308,6 +341,10 @@ class Sbr163BundleScreenProbeTest extends TestCase
 	 * The unsupported case replaces the mount with a visible message. Mounting
 	 * anyway is the original defect: a 0px container and total silence.
 	 *
+	 * Separate process: the helper defines the content-dir constants.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
 	 * @return void
 	 */
 	public function test_an_unsupported_bundle_explains_itself_instead_of_mounting()

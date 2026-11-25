@@ -132,8 +132,9 @@ class BadgeAssetVersionTest extends TestCase
 	}
 
 	/**
-	 * Every customizer-bundle enqueue must use it — one missed call site is a
-	 * screen that still serves a stale bundle.
+	 * Every customizer-bundle enqueue must use the customizer helper, for the
+	 * same file it enqueues — one missed call site is a screen that still serves
+	 * a stale bundle, or a miss nobody hears about (SMASH-2076).
 	 *
 	 * @return void
 	 */
@@ -142,6 +143,8 @@ class BadgeAssetVersionTest extends TestCase
 		$files = array(
 			'/class/Common/Badges/SBR_Trust_Badge_Builder.php',
 			'/class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php',
+			// Util::enqueue_customizer_app(), the bundle enqueue both builders share.
+			'/class/Common/Util.php',
 		);
 
 		$total = 0;
@@ -154,51 +157,61 @@ class BadgeAssetVersionTest extends TestCase
 			// file under test, which claims `Util::asset_version()` in prose. Counting
 			// code-only text removes the category instead of tightening the pattern
 			// a third time.
-			$src = $this->codeOnly((string) file_get_contents($path));
+			$src = \SbrPhpSource::code_only((string) file_get_contents($path));
 
-			// Count the customizer bundle enqueues, then require an asset_version()
-			// for each — a bare SBRVER or `false` beside one of these is the defect.
-			$bundles = preg_match_all('#SB_CUSTOMIZER_ASSETS \. \'/build/static/(js|css)/main\.(js|css)\'#', $src);
-			$versions = preg_match_all('/Util::asset_version\(/', $src);
+			// Per file type, so a stylesheet versioned by the script (or the reverse)
+			// is caught too.
+			foreach (array( 'css/main.css', 'js/main.js' ) as $asset) {
+				$quoted   = preg_quote($asset, '#');
+				$bundles  = preg_match_all('#SB_CUSTOMIZER_ASSETS \. \'/build/static/' . $quoted . '\'#', $src);
+				$versions = preg_match_all('#(?:Util|self)::customizer_asset_version\(\'build/static/' . $quoted . '\'\)#', $src);
 
-			$this->assertGreaterThan(0, $bundles, "no customizer bundle enqueue found in {$file}");
-			$this->assertSame(
-				$bundles,
-				$versions,
-				"every customizer bundle enqueue in {$file} must be versioned by the file"
-			);
+				$this->assertSame(
+					$bundles,
+					$versions,
+					"every {$asset} enqueue in {$file} must be versioned by Util::customizer_asset_version()"
+				);
 
-			$total += $versions;
+				$total += $versions;
+			}
 		}
 
-		$this->assertGreaterThanOrEqual(6, $total, 'expected at least six enqueue sites across the two builders');
+		// Two upsell stylesheets, plus the shared enqueue's stylesheet and script.
+		$this->assertGreaterThanOrEqual(4, $total, 'expected at least four customizer-bundle enqueue sites');
 	}
 
 	/**
-	 * Source with every comment removed, so a pattern cannot match prose.
+	 * Every builder mounts the app through the one shared enqueue, so the
+	 * dev-server switch lives in one place and its script is never versioned
+	 * against a build file it does not load (SMASH-2076).
 	 *
-	 * @param string $src PHP source.
-	 *
-	 * @return string
+	 * @return void
 	 */
-	private function codeOnly($src)
+	public function test_every_builder_enqueues_the_app_through_the_shared_helper()
 	{
-		$out = '';
+		foreach (array( '/class/Common/Badges/SBR_Trust_Badge_Builder.php', '/class/Common/ReviewAlerts/SBR_ReviewAlert_Builder.php', '/class/Common/Invitations/InvitationsUpsell.php' ) as $file) {
+			$src = \SbrPhpSource::code_only((string) file_get_contents(dirname(__DIR__, 3) . $file));
 
-		foreach (token_get_all($src) as $token) {
-			if (is_array($token)) {
-				if ($token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT) {
-					continue;
-				}
-
-				$out .= $token[1];
-				continue;
-			}
-
-			$out .= $token;
+			$this->assertSame(1, preg_match_all('#Util::enqueue_customizer_app\(\)#', $src), "{$file} must enqueue the app with Util::enqueue_customizer_app()");
+			$this->assertStringNotContainsString('localhost:3000', $src, "{$file} must not carry its own dev-server switch");
+			$this->assertSame(0, preg_match_all("#wp_enqueue_script\\(\\s*'sb-customizer-app'#", $src), "{$file} must not enqueue the app script itself");
 		}
+	}
 
-		return $out;
+	/**
+	 * The bundle's filesystem path is written in one place. A hand-written copy
+	 * anywhere else versions a file the browser may not load, and falls back to
+	 * SBRVER without a word when the vendored package moves.
+	 *
+	 * @return void
+	 */
+	public function test_the_customizer_bundle_path_is_not_written_out_by_hand()
+	{
+		$this->assertSame(
+			array(),
+			\SbrPhpSource::class_files_matching('#asset_version\(\s*\'vendor/smashballoon/customizer/#'),
+			'version the customizer bundle with Util::customizer_asset_version()'
+		);
 	}
 
 }

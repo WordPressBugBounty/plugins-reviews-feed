@@ -91,18 +91,33 @@ final class PhpSourceDetectionTest extends TestCase
 		$this->assertSame(array(), \SbrPhpSource::statements_reading($src, '$_POST'));
 	}
 
-	/** And it still finds the reads in the file the guard test scans. */
+	/**
+	 * And it still finds the reads in the badge builder. Its handlers read a
+	 * `$request` array since SMASH-2074, so that is the name to look for.
+	 */
 	public function test_it_finds_the_reads_in_the_badge_builder(): void
 	{
 		$src = (string) file_get_contents(
 			dirname(__DIR__, 2) . '/class/Common/Badges/SBR_Trust_Badge_Builder.php'
 		);
 
-		$reads = \SbrPhpSource::statements_reading($src, '$_POST');
+		$reads = \SbrPhpSource::statements_reading($src, '$request');
 
 		// A floor, not an exact count: the number moves whenever a handler is
 		// added, and pinning it would make this test a maintenance tax with no
 		// extra teeth.
 		$this->assertGreaterThan(8, count($reads), 'the detector found suspiciously few reads');
+	}
+
+	/** code_only() drops comments and docblocks, so quoted code cannot satisfy a scan. */
+	public function test_code_only_drops_comments_but_keeps_code(): void
+	{
+		$src = "<?php\n/** \$feed->hydrate_sources() */\n// \$feed->hydrate_sources();\n# \$x = 1;\n\$keep = 'a // not a comment';\n";
+
+		$out = \SbrPhpSource::code_only($src);
+
+		$this->assertStringNotContainsString('hydrate_sources', $out);
+		$this->assertStringNotContainsString('$x = 1', $out);
+		$this->assertStringContainsString("\$keep = 'a // not a comment';", $out, 'a // inside a string is code');
 	}
 }

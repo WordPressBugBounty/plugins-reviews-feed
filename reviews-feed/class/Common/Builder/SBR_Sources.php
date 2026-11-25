@@ -15,6 +15,7 @@ use SmashBalloon\Reviews\Common\Clear_Cache;
 use SmashBalloon\Reviews\Common\Customizer\DB;
 use SmashBalloon\Reviews\Common\Parser;
 use SmashBalloon\Reviews\Common\PostAggregator;
+use SmashBalloon\Reviews\Common\RelayResponseCache;
 
 class SBR_Sources{
 	/**
@@ -102,6 +103,12 @@ class SBR_Sources{
 			if (( is_object($source_data) || is_array($source_data) ) && ! isset($source_data['info'])) {
 				$source_data['info'] = sbr_json_encode($source_data);
 			}
+		}
+
+		// SMASH-2663: an added or edited source is fetched fresh, not from an earlier request's relay answer.
+		// Decoded like insert() stores account_id, which is what RemoteRequest keys on.
+		if (isset($source_data['provider']) && is_scalar($source_data['id'])) {
+			RelayResponseCache::forget_source($source_data['provider'], html_entity_decode((string) $source_data['id'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 		}
 
 		if (self::exists_in_database($source_data)) {

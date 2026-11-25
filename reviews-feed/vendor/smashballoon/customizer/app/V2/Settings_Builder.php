@@ -71,11 +71,11 @@ class Settings_Builder extends ServiceProvider
         if (!\Smashballoon\Customizer\V2\SB_Utils::is_production()) {
             $settings_js_file = "http://localhost:3000/static/js/main.js";
         } else {
-            wp_enqueue_style('sb-customizer-style', SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css', \false, \false);
+            wp_enqueue_style('sb-customizer-style', SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css', \false, \Smashballoon\Customizer\V2\SB_Utils::asset_version('build/static/css/main.css'));
         }
         $settings_data = array_merge($settings_data, $this->custom_settings_data());
         //Data comming from the Actual plugin
-        wp_enqueue_script('sb-customizer-app', $settings_js_file, array('wp-i18n', 'jquery'), \false, \true);
+        wp_enqueue_script('sb-customizer-app', $settings_js_file, array('wp-i18n', 'jquery'), \Smashballoon\Customizer\V2\SB_Utils::asset_version('build/static/js/main.js'), \true);
         wp_localize_script('sb-customizer-app', 'sb_customizer', $settings_data);
         wp_enqueue_media();
         wp_set_script_translations('sb-customizer-app', 'reviews-feed', SBR_PLUGIN_DIR . 'languages/');

@@ -642,6 +642,14 @@ if (!function_exists('home_url')) {
 	}
 }
 
+if (!function_exists('site_url')) {
+	// Util::get_site_n_server_info() calls the short form.
+	function site_url($path = '', $scheme = null)
+	{
+		return home_url($path, $scheme);
+	}
+}
+
 if (!function_exists('get_bloginfo')) {
 	function get_bloginfo($show = '')
 	{
@@ -698,6 +706,14 @@ if (!function_exists('wp_upload_dir')) {
 	}
 }
 
+if (! function_exists('wp_get_upload_dir')) {
+	// Core's is wp_upload_dir() without creating the month folder; same answer here.
+	function wp_get_upload_dir()
+	{
+		return wp_upload_dir(null, false);
+	}
+}
+
 // Stubs that let tests `require_once 'class/sbr-functions.php'` without
 // triggering WordPress-only bootstrap calls at the top level.
 if (!function_exists('register_activation_hook')) {
@@ -750,6 +766,61 @@ if (!function_exists('wp_enqueue_script')) {
 	function wp_enqueue_script($handle, $src = '', $deps = array(), $ver = false, $in_footer = false)
 	{
 		$GLOBALS['sbr_test_enqueued_scripts'][$handle] = compact('src', 'deps', 'ver', 'in_footer');
+	}
+}
+// Styles get the same recorder, so a test can read the ?ver= a builder ships (SMASH-2076).
+if (!function_exists('wp_register_style')) {
+	function wp_register_style($handle, $src = '', $deps = array(), $ver = false, $media = 'all')
+	{
+		$GLOBALS['sbr_test_registered_styles'][$handle] = compact('src', 'deps', 'ver');
+
+		return true;
+	}
+}
+if (!function_exists('wp_style_is')) {
+	function wp_style_is($handle, $status = 'enqueued')
+	{
+		$key = $status === 'registered' ? 'sbr_test_registered_styles' : 'sbr_test_enqueued_styles';
+
+		return isset($GLOBALS[$key][$handle]);
+	}
+}
+if (!function_exists('wp_enqueue_style')) {
+	function wp_enqueue_style($handle, $src = '', $deps = array(), $ver = false, $media = 'all')
+	{
+		// A bare handle enqueues what was registered under it, as WordPress does.
+		if ($src === '' && isset($GLOBALS['sbr_test_registered_styles'][$handle])) {
+			$GLOBALS['sbr_test_enqueued_styles'][$handle] = $GLOBALS['sbr_test_registered_styles'][$handle];
+
+			return;
+		}
+
+		$GLOBALS['sbr_test_enqueued_styles'][$handle] = compact('src', 'deps', 'ver');
+	}
+}
+if (!function_exists('wp_localize_script')) {
+	function wp_localize_script($handle, $object_name, $l10n)
+	{
+		return true;
+	}
+}
+if (!function_exists('wp_enqueue_media')) {
+	function wp_enqueue_media($args = array())
+	{
+	}
+}
+if (!function_exists('wp_set_script_translations')) {
+	function wp_set_script_translations($handle, $domain = 'default', $path = '')
+	{
+		return true;
+	}
+}
+// Recorded rather than raised, so a test can assert a failure path reports itself (SMASH-2076).
+if (!function_exists('_doing_it_wrong')) {
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- EscapeOutput reads this declaration as a _doing_it_wrong() call; the shim only records.
+	function _doing_it_wrong($function_name, $message, $version)
+	{
+		$GLOBALS['sbr_test_doing_it_wrong'][] = compact('function_name', 'message', 'version');
 	}
 }
 if (!function_exists('wp_kses_post')) {
@@ -1102,7 +1173,16 @@ if (!function_exists('wp_schedule_single_event')) {
 		// Recorded for tests that assert a one-off event; returns true as before.
 		$GLOBALS['wp_single_events_mock'][] = ['timestamp' => $timestamp, 'hook' => $hook, 'args' => $args];
 		// A test sets false to play core refusing a duplicate, or null for WP < 5.1's success.
-		return array_key_exists('wp_single_event_returns', $GLOBALS) ? $GLOBALS['wp_single_event_returns'] : true;
+		$result = array_key_exists('wp_single_event_returns', $GLOBALS) ? $GLOBALS['wp_single_event_returns'] : true;
+		// Into the `cron` option as core stores it, so _get_cron_array() below sees what schedule_task() scheduled.
+		// A refused event (false) is not stored, as in core.
+		if (false !== $result) {
+			$cron = get_option('cron');
+			$cron = is_array($cron) ? $cron : [];
+			$cron[$timestamp][$hook][md5(serialize($args))] = ['schedule' => false, 'args' => $args];
+			update_option('cron', $cron);
+		}
+		return $result;
 	}
 }
 
@@ -1154,6 +1234,39 @@ if (!function_exists('wp_clear_scheduled_hook')) {
 			unset($wp_scheduled_events_mock[$hook]);
 		}
 		return 0;
+	}
+}
+
+// The cron array lives in the `cron` option, shaped as core keeps it: [timestamp][hook][md5(serialize(args))] (wp-includes/cron.php).
+if (!function_exists('_get_cron_array')) {
+	function _get_cron_array()
+	{
+		$cron = get_option('cron');
+		if (!is_array($cron)) {
+			return [];
+		}
+		unset($cron['version']);
+		return $cron;
+	}
+}
+
+if (!function_exists('wp_unschedule_event')) {
+	function wp_unschedule_event($timestamp, $hook, $args = [], $wp_error = false)
+	{
+		$cron = get_option('cron');
+		$key  = md5(serialize($args));
+		if (!is_array($cron) || !isset($cron[$timestamp][$hook][$key])) {
+			return false;
+		}
+		unset($cron[$timestamp][$hook][$key]);
+		if (empty($cron[$timestamp][$hook])) {
+			unset($cron[$timestamp][$hook]);
+		}
+		if (empty($cron[$timestamp])) {
+			unset($cron[$timestamp]);
+		}
+		update_option('cron', $cron);
+		return true;
 	}
 }
 
@@ -1373,6 +1486,8 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 if (!function_exists('sbr_plugin_settings_defaults')) {
 	require_once dirname(__DIR__) . '/class/sbr-functions.php';
 }
+// What sbr-functions.php registered at load, kept apart from sbr_test_actions, which many tests reset.
+$GLOBALS['sbr_test_actions_at_load'] = $GLOBALS['sbr_test_actions'] ?? array();
 
 if (!function_exists('_n')) {
 	function _n($single, $plural, $number, $domain = null)
@@ -1419,6 +1534,30 @@ if (! function_exists('get_post')) {
 		global $wp_posts_mock;
 
 		return isset($wp_posts_mock[ (int) $id ]) ? $wp_posts_mock[ (int) $id ] : null;
+	}
+}
+
+// SiteOrigin and Beaver as active for every test, so DB::active_builder_meta_keys() doesn't depend on test order:
+// the constants each builder defines on load (siteorigin-panels.php:14, class-fl-builder-loader.php:51, SMASH-2298).
+if (! defined('SITEORIGIN_PANELS_VERSION')) {
+	define('SITEORIGIN_PANELS_VERSION', '2.38.0');
+}
+if (! defined('FL_BUILDER_VERSION')) {
+	define('FL_BUILDER_VERSION', '2.11.1.2');
+}
+// Active theme's template (parent) slug; tests set $GLOBALS['wp_template_mock'] (SMASH-2298 Bricks detection).
+if (! function_exists('get_template')) {
+	function get_template()
+	{
+		return isset($GLOBALS['wp_template_mock']) ? (string) $GLOBALS['wp_template_mock'] : '';
+	}
+}
+
+// The active theme's own folder (a child theme's, not its parent's); defaults to the template.
+if (! function_exists('get_stylesheet')) {
+	function get_stylesheet()
+	{
+		return isset($GLOBALS['wp_stylesheet_mock']) ? (string) $GLOBALS['wp_stylesheet_mock'] : get_template();
 	}
 }
 
@@ -1484,6 +1623,114 @@ if (! function_exists('delete_post_meta')) {
 	}
 }
 
+// Post writes, for driving the badge AJAX handlers' *_response() methods (SMASH-2074).
+// Same in-memory $wp_posts_mock as get_post(). Core unslashes postarr fields, so the
+// shim does too; a caller that forgot wp_slash() loses its backslashes here as in core.
+if (! function_exists('wp_slash')) {
+	function wp_slash($value)
+	{
+		if (is_array($value)) {
+			return array_map('wp_slash', $value);
+		}
+
+		return is_string($value) ? addslashes($value) : $value;
+	}
+}
+
+if (! function_exists('get_post_status')) {
+	function get_post_status($post = null)
+	{
+		$id = is_object($post) ? (int) $post->ID : (int) $post;
+		// A store-pages test (tests/Unit/Invitations/fixtures/store-pages.php) sets statuses by id and counts the calls.
+		if (array_key_exists('sbr_test_post_status', $GLOBALS)) {
+			$GLOBALS['sbr_test_post_status_calls'] = ( $GLOBALS['sbr_test_post_status_calls'] ?? 0 ) + 1;
+
+			return $GLOBALS['sbr_test_post_status'][ $id ] ?? false;
+		}
+
+		$found = get_post($id);
+
+		return $found ? (string) $found->post_status : false;
+	}
+}
+
+if (! function_exists('wp_insert_post')) {
+	function wp_insert_post($postarr, $wp_error = false)
+	{
+		global $wp_posts_mock;
+
+		$wp_posts_mock = is_array($wp_posts_mock) ? $wp_posts_mock : array();
+		$id            = isset($postarr['ID']) ? (int) $postarr['ID'] : 0;
+
+		if ($id < 1) {
+			$id = max(array_merge(array( 1000 ), array_keys($wp_posts_mock))) + 1;
+		}
+
+		$post = isset($wp_posts_mock[ $id ]) ? $wp_posts_mock[ $id ] : new \stdClass();
+
+		$post->ID                = $id;
+		$post->post_modified_gmt = '2026-11-19 00:00:00';
+
+		foreach (array( 'post_type', 'post_title', 'post_status', 'post_content' ) as $field) {
+			if (isset($postarr[ $field ])) {
+				$post->$field = wp_unslash($postarr[ $field ]);
+			} elseif (! isset($post->$field)) {
+				$post->$field = $field === 'post_type' ? 'post' : '';
+			}
+		}
+
+		$wp_posts_mock[ $id ] = $post;
+
+		return $id;
+	}
+}
+
+if (! function_exists('wp_update_post')) {
+	function wp_update_post($postarr = array(), $wp_error = false)
+	{
+		$id = isset($postarr['ID']) ? (int) $postarr['ID'] : 0;
+
+		if ($id < 1 || ! get_post($id)) {
+			return 0;
+		}
+
+		return wp_insert_post($postarr, $wp_error);
+	}
+}
+
+if (! function_exists('wp_delete_post')) {
+	function wp_delete_post($postid = 0, $force_delete = false)
+	{
+		global $wp_posts_mock;
+
+		$post = get_post($postid);
+
+		if (! $post) {
+			return false;
+		}
+
+		unset($wp_posts_mock[ (int) $postid ]);
+
+		return $post;
+	}
+}
+
+if (! function_exists('date_i18n')) {
+	// Untranslated, in UTC: enough for the badge store's "embedded on" label.
+	function date_i18n($format, $timestamp_with_offset = false, $gmt = false)
+	{
+		return gmdate((string) $format, $timestamp_with_offset === false ? time() : (int) $timestamp_with_offset);
+	}
+}
+
+if (! function_exists('get_edit_post_link')) {
+	function get_edit_post_link($post = 0, $context = 'display')
+	{
+		// Null is what core answers when the post is not editable; the caller falls back.
+		return null;
+	}
+}
+
 // The deterministic core of WP's sanitize_file_name() (wp-includes/formatting.php),
 // which is what a provider slug meets on its way to a file path: the special-char
 // list, `.{2,}` collapsed to one dot, whitespace to dashes, then a trim of `.-_`.
@@ -1517,6 +1764,8 @@ require_once __DIR__ . '/Doubles/WP_Query.php';
 // because it has no runtime seam yet (SMASH-2074). Its own tests live in
 // tests/Unit/PhpSourceExtractionTest.php.
 require_once __DIR__ . '/Support/PhpSource.php';
+// Shared fixture for the SMASH-2031 guard files under Unit/Smash2031/ (split in SMASH-2074).
+require_once __DIR__ . '/Support/Smash2031StoredXssTestCase.php';
 
 // Badge-image doubles: a host with Imagick installed and unable to draw SVG is
 // the only place mark_for()'s fallback matters, and no test machine can be one.

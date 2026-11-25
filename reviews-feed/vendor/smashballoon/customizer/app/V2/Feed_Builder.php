@@ -87,11 +87,11 @@ class Feed_Builder extends ServiceProvider
         if (!\Smashballoon\Customizer\V2\SB_Utils::is_production()) {
             $customizer_js_file = "http://localhost:3000/static/js/main.js";
         } else {
-            wp_enqueue_style('sb-customizer-style', SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css', \false, \false);
+            wp_enqueue_style('sb-customizer-style', SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css', \false, \Smashballoon\Customizer\V2\SB_Utils::asset_version('build/static/css/main.css'));
         }
         $builder_data = array_merge($builder_data, $this->custom_builder_data());
         //Data comming from the Actual plugin
-        wp_enqueue_script('sb-customizer-app', $customizer_js_file, array('wp-i18n', 'jquery', 'wp-api-fetch'), \false, \true);
+        wp_enqueue_script('sb-customizer-app', $customizer_js_file, array('wp-i18n', 'jquery', 'wp-api-fetch'), \Smashballoon\Customizer\V2\SB_Utils::asset_version('build/static/js/main.js'), \true);
         wp_localize_script('sb-customizer-app', 'sb_customizer', $builder_data);
         wp_enqueue_media();
         wp_set_script_translations('sb-customizer-app', 'reviews-feed', SBR_PLUGIN_DIR . 'languages/');
@@ -137,7 +137,7 @@ class Feed_Builder extends ServiceProvider
     public static function enqueue_date_i18n()
     {
         global $wp_locale;
-        wp_enqueue_script("sb-date_i18n", SB_COMMON_ASSETS . 'sb-customizer/assets/js/date_i18n.js', null, \false, \true);
+        wp_enqueue_script("sb-date_i18n", SB_COMMON_ASSETS . 'sb-customizer/assets/js/date_i18n.js', null, \Smashballoon\Customizer\V2\SB_Utils::asset_version('sb-customizer/assets/js/date_i18n.js', SB_COMMON_ASSETS), \true);
         $monthNames = array_map(array(&$wp_locale, 'get_month'), range(1, 12));
         $monthNamesShort = array_map(array(&$wp_locale, 'get_month_abbrev'), $monthNames);
         $dayNames = array_map(array(&$wp_locale, 'get_weekday'), range(0, 6));

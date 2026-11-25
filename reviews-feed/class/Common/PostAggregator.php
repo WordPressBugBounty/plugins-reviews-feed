@@ -154,7 +154,7 @@ class PostAggregator {
 			$post['post_content'] = $encryption->maybe_decrypt($post['post_content']);
 			$post['json_data']    = $encryption->maybe_decrypt($post['json_data']);
 		}
-		$post_json = self::decode_review_json($post['json_data']);
+		$post_json = Util::decode_review_json($post['json_data']);
 		if (!empty($post_json)) {
 			$post_json['source'] = ['id' => $post['provider_id'] ?? '', 'url' => $post_json['url'] ?? ''];
 			if (intval($post['images_done'] ?? 0) === 0) {
@@ -166,32 +166,14 @@ class PostAggregator {
 	}
 
 	/**
-	 * Decode a stored `json_data` column into a review array, or null.
-	 *
-	 * `json_decode()` hands back whatever the column's top-level JSON value is.
-	 * A review is an object, so anything else — a JSON string literal from a
-	 * double-encoded write, a number, a boolean, invalid JSON — is not one. Every
-	 * caller used `!empty()` / `!== null` as its gate, which a non-empty string
-	 * passes, and the very next line wrote `$post_json['source'] = …` onto it:
-	 * on PHP 8 that is `TypeError: Cannot access offset of type string on string`
-	 * (SMASH-2024, reported from PostAggregator.php:102 on a Google source).
-	 *
-	 * An already-decoded array is passed through so callers can hand in either.
+	 * @deprecated Moved to Util::decode_review_json() (SMASH-2076). Kept for callers outside this plugin's classes.
 	 *
 	 * @param  mixed $json_data Raw column value, or an already-decoded review.
 	 * @return array|null       Decoded review, or null when it is not one.
 	 */
 	public static function decode_review_json($json_data)
 	{
-		if (is_array($json_data)) {
-			return $json_data;
-		}
-		if (!is_string($json_data) || $json_data === '') {
-			return null;
-		}
-		$decoded = json_decode($json_data, true);
-
-		return is_array($decoded) ? $decoded : null;
+		return Util::decode_review_json($json_data);
 	}
 
 	public static function cache_review_images($post, $post_json)
@@ -241,7 +223,7 @@ class PostAggregator {
 		foreach ($results as $post) {
 			// Non-array json_data (SMASH-2024) decodes to null here, so the row is
 			// neither keyed nor deleted — same as a row that never decoded at all.
-			$post_json = self::decode_review_json($post['json_data'] ?? null);
+			$post_json = Util::decode_review_json($post['json_data'] ?? null);
 			if ($post_json !== null) {
 				// SMASH-1587: scalar 'provider' in old json_data would fatal the reads below on PHP 8.
 				$post_json = Util::normalize_review_shape($post_json);
@@ -296,7 +278,7 @@ class PostAggregator {
 		$normalized_set = array();
 		foreach ($results as $result) {
 			if (! empty($result['json_data'])) {
-				$post = self::decode_review_json($result['json_data']);
+				$post = Util::decode_review_json($result['json_data']);
 				// A row whose json_data is not a review object has nothing to
 				// render; skip it rather than hand a scalar to the readers
 				// downstream (SMASH-2024).

@@ -1029,6 +1029,30 @@ function sbr_flush_badge_instances_cache($post_id, $post = null): void
 add_action('save_post', 'sbr_flush_badge_instances_cache', 10, 2);
 add_action('deleted_post', 'sbr_flush_badge_instances_cache', 10, 2);
 
+/**
+ * Drop both placement caches when a builder writes the layout meta they scan.
+ *
+ * save_post covers a builder that saves through wp_update_post(); update_post_meta() alone never fires it, so a layout
+ * written straight to meta would otherwise stay stale for 12 hours (SMASH-2298).
+ *
+ * @param int|int[] $meta_id  Meta row id (an array on deleted_post_meta). Unused.
+ * @param int       $post_id  Post the meta belongs to.
+ * @param string    $meta_key Meta key written.
+ */
+function sbr_flush_placement_caches_on_builder_meta($meta_id, $post_id, $meta_key): void
+{
+	if (in_array($meta_key, \SmashBalloon\Reviews\Common\Customizer\DB::feed_location_meta_keys(), true)) {
+		sbr_flush_feed_locations_cache((int) $post_id);
+	}
+
+	if (in_array($meta_key, \SmashBalloon\Reviews\Common\Badges\SBR_Trust_Badge_Store::instance_meta_keys(), true)) {
+		sbr_flush_badge_instances_cache((int) $post_id);
+	}
+}
+add_action('added_post_meta', 'sbr_flush_placement_caches_on_builder_meta', 10, 3);
+add_action('updated_post_meta', 'sbr_flush_placement_caches_on_builder_meta', 10, 3);
+add_action('deleted_post_meta', 'sbr_flush_placement_caches_on_builder_meta', 10, 3);
+
 function sbr_get_current_time()
 {
 	$current_time = time();

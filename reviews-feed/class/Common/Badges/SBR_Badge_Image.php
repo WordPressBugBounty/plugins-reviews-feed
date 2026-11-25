@@ -29,6 +29,19 @@ if (! defined('ABSPATH')) {
  * and layout_medal(). Until 2026-09-01 there was only one, so a chip or a medal
  * emailed as a card — see BadgeImageStyleParityTest for what that looked like.
  *
+ * The layout is a DRAW-LIST (SMASH-2074): draw_list() returns typed shapes, and
+ * both rungs read the same list. svg_from_draw_list() serialises it for Imagick
+ * and for the self-contained `data:` form; SBR_Badge_Gd::render_draw_list() draws
+ * it directly, so GD no longer re-parses the SVG it was handed.
+ *
+ * @phpstan-type BadgeRect array{type: 'rect', x: int, y: int, w: int, h: int, rx: int|null, fill: string, stroke: string|null, stroke_width: int}
+ * @phpstan-type BadgeText array{type: 'text', x: int, y: int, size: int, fill: string, text: string, bold: bool, middle: bool, font: string}
+ * @phpstan-type BadgeCircle array{type: 'circle', cx: int, cy: int, r: int, fill: string, stroke: string, stroke_width: int}
+ * @phpstan-type BadgeBand array{type: 'band', y: int, right: int, bottom: int, radius: int, fill: string}
+ * @phpstan-type BadgeImage array{type: 'image', x: int, y: int, w: int, h: int, png: string}
+ * @phpstan-type BadgeShape BadgeRect|BadgeText|BadgeCircle|BadgeBand|BadgeImage
+ * @phpstan-type BadgeDrawList array{w: int, h: int, shapes: list<BadgeShape>}
+ *
  * @since 2.10.0
  */
 class SBR_Badge_Image
@@ -475,20 +488,28 @@ class SBR_Badge_Image
 				return '';
 			}
 
-			$rasters = array();
-			$svg     = self::build_svg($settings, $rasters);
-
-			return $svg === '' ? '' : SBR_Badge_Gd::render($svg, $rasters);
+			return self::render_png_gd($settings);
 		}
 
 		if ($rasteriser === 'gd') {
-			$rasters = array();
-			$svg     = self::build_svg($settings, $rasters);
-
-			return $svg === '' ? '' : SBR_Badge_Gd::render($svg, $rasters);
+			return self::render_png_gd($settings);
 		}
 
 		return '';
+	}
+
+	/**
+	 * Rasterise a badge's settings to PNG bytes with GD, from the draw-list.
+	 *
+	 * @param array $settings Sanitised badge settings.
+	 *
+	 * @return string PNG bytes, empty when the image cannot be produced.
+	 */
+	protected static function render_png_gd($settings)
+	{
+		$list = self::draw_list($settings);
+
+		return $list === null ? '' : SBR_Badge_Gd::render_draw_list($list);
 	}
 
 	/**
@@ -631,6 +652,22 @@ class SBR_Badge_Image
 	 */
 	protected static function build_svg($settings, &$rasters = null)
 	{
+		$list = self::draw_list($settings);
+
+		return $list === null ? '' : self::svg_from_draw_list($list, $rasters);
+	}
+
+	/**
+	 * The badge as typed shapes, in paint order: the one geometry both rungs draw.
+	 *
+	 * @param array $settings Sanitised badge settings.
+	 *
+	 * @return array{w: int, h: int, shapes: list<array<string, mixed>>}|null Null when there is nothing truthful to draw.
+	 *
+	 * @phpstan-return BadgeDrawList|null
+	 */
+	protected static function draw_list($settings)
+	{
 		$feed_id = SBR_Trust_Badge_Builder::feed_for_badge($settings);
 
 		// The function that DRAWS, on the same resolver as snippet() and
@@ -642,7 +679,7 @@ class SBR_Badge_Image
 		// nothing rather than a badge reading "no reviews yet" for a business
 		// that has them.
 		if (empty($aggregate['resolved'])) {
-			return '';
+			return null;
 		}
 
 		$rating = (float) $aggregate['rating'];
@@ -689,8 +726,8 @@ class SBR_Badge_Image
 			);
 
 			return $style === 'chip'
-				? self::layout_chip($ctx, $rasters)
-				: self::layout_medal($ctx, $rasters);
+				? self::layout_chip($ctx)
+				: self::layout_medal($ctx);
 		}
 
 		// EVERY number below is measured off the rendered card, not chosen: the
@@ -743,37 +780,27 @@ class SBR_Badge_Image
 		$w           = $content['w'];
 		$h           = $content['h'];
 
-		$svg = sprintf(
-			'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="%1$d" height="%2$d" viewBox="0 0 %1$d %2$d">',
-			$w,
-			$h
-		);
-
 		// Surface. Drawn inset by the stroke's half-width so the 1px border sits
 		// inside the canvas rather than being clipped by it.
-		$svg .= sprintf(
-			'<rect x="1" y="1" width="%d" height="%d" rx="%d" fill="%s" stroke="%s" stroke-width="2"/>',
-			$w - 2,
-			$h - 2,
-			$radius * $scale_factor,
-			esc_attr($palette['surface']),
-			esc_attr($palette['line'])
-		);
+		$shapes = array( self::surface_shape($w, $h, $radius * $scale_factor, $palette) );
 
 		// The footer is a BAND, not a line of text floating at the bottom: a
 		// tinted strip the full width of the badge, which is what .sbr-tb-foot
 		// is. Drawn before the content so its top edge cannot cover a descender.
 		if ($footer_text !== '') {
-			$svg .= self::footer_band_svg(
-				$footer_text,
-				$w,
-				$h,
-				(int) round(( $main_h + 1 ) * $scale_factor),
-				$radius * $scale_factor,
-				$foot_size * $scale_factor,
-				$font,
-				$palette,
-				$scale_factor
+			$shapes = array_merge(
+				$shapes,
+				self::footer_band_shapes(
+					$footer_text,
+					$w,
+					$h,
+					(int) round(( $main_h + 1 ) * $scale_factor),
+					$radius * $scale_factor,
+					$foot_size * $scale_factor,
+					$font,
+					$palette,
+					$scale_factor
+				)
 			);
 		}
 
@@ -783,16 +810,17 @@ class SBR_Badge_Image
 		$x   = ( $pad_x + 1 ) * $scale_factor;
 
 		if ($value !== '') {
-			$svg .= sprintf(
-				// dominant-baseline is not honoured by every rasteriser, so the
-				// baseline is computed: half the cap height below the middle.
-				'<text x="%d" y="%d" font-family="%s" font-size="%d" font-weight="700" fill="%s">%s</text>',
-				$x,
+			// dominant-baseline is not honoured by every rasteriser, so the
+			// baseline is computed: half the cap height below the middle.
+			// Truncated, not rounded: the card has always cut these to int.
+			$shapes[] = self::text_shape_at(
+				(int) $x,
 				(int) ( $mid + ( $val_size * 0.36 * $scale_factor ) ),
-				esc_attr($font),
-				$val_size * $scale_factor,
-				esc_attr($palette['ink']),
-				esc_html($value)
+				$font,
+				(int) ( $val_size * $scale_factor ),
+				$palette['ink'],
+				$value,
+				true
 			);
 
 			$x += ( $val_w + $gap ) * $scale_factor;
@@ -811,13 +839,12 @@ class SBR_Badge_Image
 				);
 
 				if ($stars_png !== '') {
-					$svg .= self::raster_tag(
+					$shapes[] = self::image_shape(
 						(int) $x,
 						(int) $col_top,
-						$stars_w * $scale_factor,
-						$star_size * $scale_factor,
-						$stars_png,
-						$rasters
+						(int) ( $stars_w * $scale_factor ),
+						(int) ( $star_size * $scale_factor ),
+						$stars_png
 					);
 				}
 			}
@@ -827,14 +854,14 @@ class SBR_Badge_Image
 					? $col_top + ( ( $star_size + $col_gap ) * $scale_factor )
 					: $col_top;
 
-				$svg .= sprintf(
-					'<text x="%d" y="%d" font-family="%s" font-size="%d" fill="%s">%s</text>',
-					$x,
+				$shapes[] = self::text_shape_at(
+					(int) $x,
 					(int) ( $cnt_top + ( 11 * $scale_factor ) ),
-					esc_attr($font),
-					$cnt_size * $scale_factor,
-					esc_attr($palette['muted']),
-					esc_html($count_label)
+					$font,
+					(int) ( $cnt_size * $scale_factor ),
+					$palette['muted'],
+					$count_label,
+					false
 				);
 			}
 
@@ -842,10 +869,14 @@ class SBR_Badge_Image
 		}
 
 		if ($logos_w > 0) {
-			$svg .= self::logo_row_svg($marks, $x + ( $gap * $scale_factor ), $mid, $mark_h, $palette, $scale_factor, $rasters);
+			$shapes = array_merge($shapes, self::logo_row_shapes($marks, $x + ( $gap * $scale_factor ), $mid, $mark_h, $palette, $scale_factor));
 		}
 
-		return $svg . '</svg>';
+		return array(
+			'w'      => (int) $w,
+			'h'      => (int) $h,
+			'shapes' => $shapes,
+		);
 	}
 
 	/**
@@ -860,11 +891,12 @@ class SBR_Badge_Image
 	 * chip; this canvas hugs its content so the width follows the text.
 	 *
 	 * @param array{settings: array<string, mixed>, aggregate: array<string, mixed>, palette: array{surface: string, ink: string, muted: string, line: string, star: string, starBase: string, foot: string, chip: string}, rating: float, count: int, scale: int, scale_factor: int, font: string} $ctx Shared drawing context.
-	 * @param array<int, array<string, mixed>>|null $rasters Collected rasters.
 	 *
-	 * @return string
+	 * @return array{w: int, h: int, shapes: list<array<string, mixed>>}
+	 *
+	 * @phpstan-return BadgeDrawList
 	 */
-	protected static function layout_chip($ctx, &$rasters = null)
+	protected static function layout_chip($ctx)
 	{
 		$scale = $ctx['scale_factor'];
 		$font  = $ctx['font'];
@@ -910,20 +942,22 @@ class SBR_Badge_Image
 		$w = (int) round(( $inner_w + ( $pad_x * 2 ) + 2 ) * $scale);
 		$h = (int) round(( $main_h + ( $foot !== '' ? $foot_h : 0 ) + 2 ) * $scale);
 
-		$svg  = self::open_svg($w, $h);
-		$svg .= self::surface_svg($w, $h, $radius * $scale, $pal);
+		$shapes = array( self::surface_shape($w, $h, $radius * $scale, $pal) );
 
 		if ($foot !== '') {
-			$svg .= self::footer_band_svg(
-				$foot,
-				$w,
-				$h,
-				(int) round(( $main_h + 1 ) * $scale),
-				$radius * $scale,
-				$foot_sz * $scale,
-				$font,
-				$pal,
-				$scale
+			$shapes = array_merge(
+				$shapes,
+				self::footer_band_shapes(
+					$foot,
+					$w,
+					$h,
+					(int) round(( $main_h + 1 ) * $scale),
+					$radius * $scale,
+					$foot_sz * $scale,
+					$font,
+					$pal,
+					$scale
+				)
 			);
 		}
 
@@ -935,8 +969,8 @@ class SBR_Badge_Image
 		$x = $row_x;
 
 		if ($value !== '') {
-			$svg .= self::text_svg($x * $scale, ( $row_mid + ( $val_sz * 0.36 ) ) * $scale, $font, $val_sz * $scale, $pal['ink'], $value, true);
-			$x   += $val_w + $in_gap;
+			$shapes[] = self::text_shape($x * $scale, ( $row_mid + ( $val_sz * 0.36 ) ) * $scale, $font, $val_sz * $scale, $pal['ink'], $value, true);
+			$x       += $val_w + $in_gap;
 		}
 
 		if ($stars_w > 0) {
@@ -948,29 +982,32 @@ class SBR_Badge_Image
 				$scale
 			);
 			if ($png !== '') {
-				$svg .= self::raster_tag(
+				$shapes[] = self::image_shape(
 					(int) round($x * $scale),
 					(int) round(( $row_mid - ( $star_sz / 2 ) ) * $scale),
-					$stars_w * $scale,
-					$star_sz * $scale,
-					$png,
-					$rasters
+					(int) ( $stars_w * $scale ),
+					(int) ( $star_sz * $scale ),
+					$png
 				);
 			}
 			$x += $stars_w + $in_gap;
 		}
 
 		if ($cnt_w > 0) {
-			$svg .= self::text_svg($x * $scale, ( $row_mid + ( $cnt_sz * 0.36 ) ) * $scale, $font, $cnt_sz * $scale, $pal['muted'], $cnt_txt, false);
+			$shapes[] = self::text_shape($x * $scale, ( $row_mid + ( $cnt_sz * 0.36 ) ) * $scale, $font, $cnt_sz * $scale, $pal['muted'], $cnt_txt, false);
 		}
 
 		if ($logos_w > 0) {
 			$logo_x   = ( ( $w / $scale ) - $logos_w ) / 2;
 			$logo_mid = ( $pad_y + $row_h + $row_gap + ( $mark_h / 2 ) + 1 ) * $scale;
-			$svg     .= self::logo_row_svg($marks, $logo_x * $scale, $logo_mid, (int) $mark_h, $pal, $scale, $rasters, false);
+			$shapes   = array_merge($shapes, self::logo_row_shapes($marks, $logo_x * $scale, $logo_mid, (int) $mark_h, $pal, $scale, false));
 		}
 
-		return $svg . '</svg>';
+		return array(
+			'w'      => $w,
+			'h'      => $h,
+			'shapes' => $shapes,
+		);
 	}
 
 	/**
@@ -984,11 +1021,12 @@ class SBR_Badge_Image
 	 * Booking medal, which has no star row.
 	 *
 	 * @param array{settings: array<string, mixed>, aggregate: array<string, mixed>, palette: array{surface: string, ink: string, muted: string, line: string, star: string, starBase: string, foot: string, chip: string}, rating: float, count: int, scale: int, scale_factor: int, font: string} $ctx Shared drawing context.
-	 * @param array<int, array<string, mixed>>|null $rasters Collected rasters.
 	 *
-	 * @return string
+	 * @return array{w: int, h: int, shapes: list<array<string, mixed>>}
+	 *
+	 * @phpstan-return BadgeDrawList
 	 */
-	protected static function layout_medal($ctx, &$rasters = null)
+	protected static function layout_medal($ctx)
 	{
 		$scale = $ctx['scale_factor'];
 		$font  = $ctx['font'];
@@ -1037,20 +1075,22 @@ class SBR_Badge_Image
 		$w      = (int) round(( $inner_w + ( $pad_x * 2 ) + 2 ) * $scale);
 		$h      = (int) round(( $main_h + ( $foot !== '' ? $foot_h : 0 ) + 2 ) * $scale);
 
-		$svg  = self::open_svg($w, $h);
-		$svg .= self::surface_svg($w, $h, $radius * $scale, $pal);
+		$shapes = array( self::surface_shape($w, $h, $radius * $scale, $pal) );
 
 		if ($foot !== '') {
-			$svg .= self::footer_band_svg(
-				$foot,
-				$w,
-				$h,
-				(int) round(( $main_h + 1 ) * $scale),
-				$radius * $scale,
-				$foot_sz * $scale,
-				$font,
-				$pal,
-				$scale
+			$shapes = array_merge(
+				$shapes,
+				self::footer_band_shapes(
+					$foot,
+					$w,
+					$h,
+					(int) round(( $main_h + 1 ) * $scale),
+					$radius * $scale,
+					$foot_sz * $scale,
+					$font,
+					$pal,
+					$scale
+				)
 			);
 		}
 
@@ -1065,7 +1105,7 @@ class SBR_Badge_Image
 			$left = $centre - ( $row['w'] / 2 );
 
 			if ($row['kind'] === 'value') {
-				$svg .= self::text_svg($left * $scale, ( $y + ( $val_sz * 0.72 ) ) * $scale, $font, $val_sz * $scale, $pal['ink'], $value, true);
+				$shapes[] = self::text_shape($left * $scale, ( $y + ( $val_sz * 0.72 ) ) * $scale, $font, $val_sz * $scale, $pal['ink'], $value, true);
 			} elseif ($row['kind'] === 'stars') {
 				$png = self::stars_png(
 					$ctx['scale'] === 10 ? ( $ctx['rating'] / 2 ) : $ctx['rating'],
@@ -1075,18 +1115,22 @@ class SBR_Badge_Image
 					$scale
 				);
 				if ($png !== '') {
-					$svg .= self::raster_tag((int) round($left * $scale), (int) round($y * $scale), $stars_w * $scale, $star_sz * $scale, $png, $rasters);
+					$shapes[] = self::image_shape((int) round($left * $scale), (int) round($y * $scale), (int) ( $stars_w * $scale ), (int) ( $star_sz * $scale ), $png);
 				}
 			} elseif ($row['kind'] === 'count') {
-				$svg .= self::text_svg($left * $scale, ( $y + 11 ) * $scale, $font, $cnt_sz * $scale, $pal['muted'], $cnt_txt, false);
+				$shapes[] = self::text_shape($left * $scale, ( $y + 11 ) * $scale, $font, $cnt_sz * $scale, $pal['muted'], $cnt_txt, false);
 			} else {
-				$svg .= self::logo_row_svg($marks, $left * $scale, ( $y + ( $mark_h / 2 ) ) * $scale, (int) $mark_h, $pal, $scale, $rasters, false);
+				$shapes = array_merge($shapes, self::logo_row_shapes($marks, $left * $scale, ( $y + ( $mark_h / 2 ) ) * $scale, (int) $mark_h, $pal, $scale, false));
 			}
 
 			$y += $row['h'];
 		}
 
-		return $svg . '</svg>';
+		return array(
+			'w'      => $w,
+			'h'      => $h,
+			'shapes' => $shapes,
+		);
 	}
 
 	/**
@@ -1175,17 +1219,20 @@ class SBR_Badge_Image
 	 * @param int                   $radius  Corner radius, already scaled.
 	 * @param array{surface: string, ink: string, muted: string, line: string, star: string, starBase: string, foot: string, chip: string} $palette Resolved colours.
 	 *
-	 * @return string
+	 * @return array{type: 'rect', x: int, y: int, w: int, h: int, rx: int|null, fill: string, stroke: string|null, stroke_width: int}
 	 */
-	protected static function surface_svg($w, $h, $radius, $palette)
+	protected static function surface_shape($w, $h, $radius, $palette)
 	{
-		return sprintf(
-			'<rect x="1" y="1" width="%d" height="%d" rx="%d" fill="%s" stroke="%s" stroke-width="2"/>',
-			$w - 2,
-			$h - 2,
-			$radius,
-			esc_attr($palette['surface']),
-			esc_attr($palette['line'])
+		return array(
+			'type'         => 'rect',
+			'x'            => 1,
+			'y'            => 1,
+			'w'            => (int) ( $w - 2 ),
+			'h'            => (int) ( $h - 2 ),
+			'rx'           => (int) $radius,
+			'fill'         => (string) $palette['surface'],
+			'stroke'       => (string) $palette['line'],
+			'stroke_width' => 2,
 		);
 	}
 
@@ -1203,20 +1250,165 @@ class SBR_Badge_Image
 	 * @param string $text Text.
 	 * @param bool   $bold Whether to draw at weight 700.
 	 *
+	 * @return array{type: 'text', x: int, y: int, size: int, fill: string, text: string, bold: bool, middle: bool, font: string}
+	 */
+	protected static function text_shape($x, $y, $font, $size, $fill, $text, $bold)
+	{
+		return self::text_shape_at((int) round($x), (int) round($y), $font, (int) round($size), $fill, $text, $bold);
+	}
+
+	/**
+	 * One run of text at coordinates the caller has already made whole.
+	 *
+	 * @param int    $x      Left edge, or the centre when $middle.
+	 * @param int    $y      Baseline.
+	 * @param string $font   Font stack.
+	 * @param int    $size   Font size.
+	 * @param string $fill   Colour.
+	 * @param string $text   Text, unescaped.
+	 * @param bool   $bold   Whether to draw at weight 700.
+	 * @param bool   $middle Whether $x is the centre (`text-anchor="middle"`).
+	 *
+	 * @return array{type: 'text', x: int, y: int, size: int, fill: string, text: string, bold: bool, middle: bool, font: string}
+	 */
+	protected static function text_shape_at($x, $y, $font, $size, $fill, $text, $bold, $middle = false)
+	{
+		return array(
+			'type'   => 'text',
+			'x'      => (int) $x,
+			'y'      => (int) $y,
+			'size'   => (int) $size,
+			'fill'   => (string) $fill,
+			'text'   => (string) $text,
+			'bold'   => (bool) $bold,
+			'middle' => (bool) $middle,
+			'font'   => (string) $font,
+		);
+	}
+
+	/**
+	 * A raster placed on the badge: stars or a provider mark.
+	 *
+	 * @param int    $x   Left.
+	 * @param int    $y   Top.
+	 * @param int    $w   Width.
+	 * @param int    $h   Height.
+	 * @param string $png Raw PNG bytes.
+	 *
+	 * @return array{type: 'image', x: int, y: int, w: int, h: int, png: string}
+	 */
+	protected static function image_shape($x, $y, $w, $h, $png)
+	{
+		return array(
+			'type' => 'image',
+			'x'    => (int) $x,
+			'y'    => (int) $y,
+			'w'    => (int) $w,
+			'h'    => (int) $h,
+			'png'  => (string) $png,
+		);
+	}
+
+	/**
+	 * The draw-list as SVG, for Imagick and for the self-contained form.
+	 *
+	 * Byte-for-byte the markup build_svg() wrote before the draw-list existed, so
+	 * the Imagick PNG cannot move (SMASH-2074; the before/after pixel diff is in
+	 * the PR).
+	 *
+	 * @param array{w: int, h: int, shapes: list<array<string, mixed>>} $list    From draw_list().
+	 * @param array<int, array{x: int, y: int, w: int, h: int, png: string}>|null $rasters Collector: when an array is
+	 *                                                                                    passed, images are recorded
+	 *                                                                                    for compositing instead of
+	 *                                                                                    embedded as `data:` URIs.
+	 *
+	 * @phpstan-param BadgeDrawList $list
+	 *
 	 * @return string
 	 */
-	protected static function text_svg($x, $y, $font, $size, $fill, $text, $bold)
+	protected static function svg_from_draw_list(array $list, &$rasters = null)
 	{
-		return sprintf(
-			'<text x="%d" y="%d" font-family="%s" font-size="%d"%s fill="%s">%s</text>',
-			(int) round($x),
-			(int) round($y),
-			esc_attr($font),
-			(int) round($size),
-			$bold ? ' font-weight="700"' : '',
-			esc_attr($fill),
-			esc_html($text)
-		);
+		$svg = self::open_svg($list['w'], $list['h']);
+
+		foreach ($list['shapes'] as $shape) {
+			if ($shape['type'] === 'image') {
+				$svg .= self::raster_tag($shape['x'], $shape['y'], $shape['w'], $shape['h'], $shape['png'], $rasters);
+				continue;
+			}
+
+			$svg .= self::svg_for_shape($shape);
+		}
+
+		return $svg . '</svg>';
+	}
+
+	/**
+	 * One non-image shape as an SVG element.
+	 *
+	 * Attribute order is fixed by what each element always carried, which is what
+	 * keeps the serialised badge identical to the pre-draw-list markup.
+	 *
+	 * @param array<string, mixed> $shape A rect, text, circle or band.
+	 *
+	 * @phpstan-param BadgeRect|BadgeText|BadgeCircle|BadgeBand $shape
+	 *
+	 * @return string
+	 */
+	protected static function svg_for_shape(array $shape)
+	{
+		switch ($shape['type']) {
+			case 'rect':
+				$stroke = $shape['stroke'] !== null
+					? sprintf(' stroke="%s" stroke-width="%d"', esc_attr($shape['stroke']), $shape['stroke_width'])
+					: '';
+
+				return sprintf(
+					'<rect x="%d" y="%d" width="%d" height="%d"%s fill="%s"%s/>',
+					$shape['x'],
+					$shape['y'],
+					$shape['w'],
+					$shape['h'],
+					$shape['rx'] !== null ? sprintf(' rx="%d"', $shape['rx']) : '',
+					esc_attr($shape['fill']),
+					$stroke
+				);
+
+			case 'text':
+				return sprintf(
+					'<text x="%d" y="%d"%s font-family="%s" font-size="%d"%s fill="%s">%s</text>',
+					$shape['x'],
+					$shape['y'],
+					$shape['middle'] ? ' text-anchor="middle"' : '',
+					esc_attr($shape['font']),
+					$shape['size'],
+					$shape['bold'] ? ' font-weight="700"' : '',
+					esc_attr($shape['fill']),
+					esc_html($shape['text'])
+				);
+
+			case 'circle':
+				return sprintf(
+					'<circle cx="%d" cy="%d" r="%d" fill="%s" stroke="%s" stroke-width="%d"/>',
+					$shape['cx'],
+					$shape['cy'],
+					$shape['r'],
+					esc_attr($shape['fill']),
+					esc_attr($shape['stroke']),
+					$shape['stroke_width']
+				);
+
+			default:
+				// The footer band: a rect whose bottom corners follow the surface's radius.
+				return sprintf(
+					'<path d="M2 %1$d H%2$d V%3$d a%4$d %4$d 0 0 1 -%4$d %4$d H%5$d a%4$d %4$d 0 0 1 -%4$d -%4$d Z" fill="%6$s"/>',
+					$shape['y'],
+					$shape['right'],
+					$shape['bottom'],
+					$shape['radius'],
+					2 + $shape['radius'],
+					esc_attr($shape['fill'])
+				);
+		}
 	}
 
 	/**
@@ -1700,26 +1892,20 @@ class SBR_Badge_Image
 	 * @param array{foot: string, muted: string} $palette Resolved colours.
 	 * @param int    $scale   Pixel doubling.
 	 *
-	 * @return string
+	 * @return array{0: array{type: 'band', y: int, right: int, bottom: int, radius: int, fill: string}, 1: array{type: 'text', x: int, y: int, size: int, fill: string, text: string, bold: bool, middle: bool, font: string}}
 	 */
-	protected static function footer_band_svg($text, $w, $h, $band_y, $radius, $size, $font, $palette, $scale)
+	protected static function footer_band_shapes($text, $w, $h, $band_y, $radius, $size, $font, $palette, $scale)
 	{
-		return sprintf(
-			'<path d="M2 %1$d H%2$d V%3$d a%4$d %4$d 0 0 1 -%4$d %4$d H%5$d a%4$d %4$d 0 0 1 -%4$d -%4$d Z" fill="%6$s"/>',
-			$band_y,
-			$w - 2,
-			$h - 2 - $radius,
-			$radius,
-			2 + $radius,
-			esc_attr($palette['foot'])
-		) . sprintf(
-			'<text x="%d" y="%d" text-anchor="middle" font-family="%s" font-size="%d" fill="%s">%s</text>',
-			(int) ( $w / 2 ),
-			$band_y + ( 17 * $scale ),
-			esc_attr($font),
-			$size,
-			esc_attr($palette['muted']),
-			esc_html($text)
+		return array(
+			array(
+				'type'   => 'band',
+				'y'      => (int) $band_y,
+				'right'  => (int) ( $w - 2 ),
+				'bottom' => (int) ( $h - 2 - $radius ),
+				'radius' => (int) $radius,
+				'fill'   => (string) $palette['foot'],
+			),
+			self::text_shape_at((int) ( $w / 2 ), (int) ( $band_y + ( 17 * $scale ) ), $font, (int) $size, $palette['muted'], $text, false, true),
 		);
 	}
 
@@ -1736,27 +1922,32 @@ class SBR_Badge_Image
 	 * @param int                                                                            $mark_h Tallest mark, for the divider.
 	 * @param array{surface: string, line: string}                                           $palette Resolved colours.
 	 * @param int                                                                            $scale  Pixel doubling.
-	 * @param array<int, array{x: int, y: int, w: int, h: int, png: string}>|null            $rasters Collector, forwarded
-	 *                                                                                               from build_svg().
 	 * @param bool                                                                           $rule   Draw the card's border-left rule.
 	 *
-	 * @return string
+	 * @return list<array<string, mixed>>
+	 *
+	 * @phpstan-return list<BadgeRect|BadgeCircle|BadgeImage>
 	 */
-	protected static function logo_row_svg($marks, $rule_x, $mid, $mark_h, $palette, $scale, &$rasters = null, $rule = true)
+	protected static function logo_row_shapes($marks, $rule_x, $mid, $mark_h, $palette, $scale, $rule = true)
 	{
 		// The rule is .sbr-tb-card-src's border-left. Only the card has one: chip
 		// and medal put the logo row on its own centred line with nothing to
 		// separate it from, and drawing it there left a stray tick beside them.
-		$svg = $rule
-			? sprintf(
-				'<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>',
-				(int) $rule_x,
-				(int) ( $mid - ( ( $mark_h / 2 ) * $scale ) ),
-				$scale,
-				$mark_h * $scale,
-				esc_attr($palette['line'])
-			)
-			: '';
+		$shapes = array();
+
+		if ($rule) {
+			$shapes[] = array(
+				'type'         => 'rect',
+				'x'            => (int) $rule_x,
+				'y'            => (int) ( $mid - ( ( $mark_h / 2 ) * $scale ) ),
+				'w'            => (int) $scale,
+				'h'            => (int) ( $mark_h * $scale ),
+				'rx'           => null,
+				'fill'         => (string) $palette['line'],
+				'stroke'       => null,
+				'stroke_width' => 0,
+			);
+		}
 
 		$mx = $rule ? $rule_x + ( 15 * $scale ) : $rule_x;
 
@@ -1772,30 +1963,29 @@ class SBR_Badge_Image
 				// The chip plus its ring. On the page the ring is a box-shadow
 				// in the surface colour; a stroke renders identically and is
 				// something MSVG can draw.
-				$svg .= sprintf(
-					'<circle cx="%d" cy="%d" r="%d" fill="%s" stroke="%s" stroke-width="%d"/>',
-					(int) ( $mx + ( ( $mark['w'] / 2 ) * $scale ) ),
-					(int) $mid,
-					(int) ( ( $mark['w'] / 2 ) * $scale ),
-					esc_attr($mark['tint']),
-					esc_attr($palette['surface']),
-					(int) ( 1.5 * $scale )
+				$shapes[] = array(
+					'type'         => 'circle',
+					'cx'           => (int) ( $mx + ( ( $mark['w'] / 2 ) * $scale ) ),
+					'cy'           => (int) $mid,
+					'r'            => (int) ( ( $mark['w'] / 2 ) * $scale ),
+					'fill'         => (string) $mark['tint'],
+					'stroke'       => (string) $palette['surface'],
+					'stroke_width' => (int) ( 1.5 * $scale ),
 				);
 			}
 
-			$svg .= self::raster_tag(
+			$shapes[] = self::image_shape(
 				(int) ( $mx + ( ( ( $mark['w'] - $mark['iw'] ) / 2 ) * $scale ) ),
 				(int) ( $mid - ( ( $mark['ih'] / 2 ) * $scale ) ),
-				$mark['iw'] * $scale,
-				$mark['ih'] * $scale,
-				$mark['png'],
-				$rasters
+				(int) ( $mark['iw'] * $scale ),
+				(int) ( $mark['ih'] * $scale ),
+				$mark['png']
 			);
 
 			$mx += $mark['w'] * $scale;
 		}
 
-		return $svg;
+		return $shapes;
 	}
 
 	/**

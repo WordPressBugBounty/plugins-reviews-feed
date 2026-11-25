@@ -150,7 +150,7 @@ class SBR_ReviewAlert_Builder extends ServiceProvider
 				'sb-customizer-style',
 				SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css',
 				[],
-				Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/css/main.css')
+				Util::customizer_asset_version('build/static/css/main.css')
 			);
 			return;
 		}
@@ -182,30 +182,7 @@ class SBR_ReviewAlert_Builder extends ServiceProvider
 
 		$builder_data = array_merge($builder_data, $this->custom_builder_data());
 
-		$js_file = SB_CUSTOMIZER_ASSETS . '/build/static/js/main.js';
-
-		if (!SB_Utils::is_production()) {
-			$js_file = 'http://localhost:3000/static/js/main.js';
-		} else {
-			wp_enqueue_style(
-				'sb-customizer-style',
-				SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css',
-				[],
-				// By the FILE, not the plugin version: SBRVER only changes on a release,
-				// so two QA builds of one version share a cache key for thirty days.
-				// Measured serving a stale bundle on 2026-09-09. SMASH-782 set this to
-				// SBRVER from `false`; this is the next step of the same fix.
-				Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/css/main.css')
-			);
-		}
-
-		wp_enqueue_script(
-			'sb-customizer-app',
-			$js_file,
-			['wp-i18n', 'wp-api-fetch', 'jquery'],
-			Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js'),
-			true
-		);
+		Util::enqueue_customizer_app();
 
 		wp_localize_script(
 			'sb-customizer-app',
@@ -282,6 +259,8 @@ class SBR_ReviewAlert_Builder extends ServiceProvider
 			'sourcesList'      => SBR_Sources::get_sources_list(),
 			'sourcesCount'     => SBR_Sources::get_sources_count(),
 			'providers'        => Util::get_providers(),
+			// Every platform's name, disabled and form platforms included.
+			'providerLabels' => Util::get_provider_labels(),
 			'pluginStatus'     => (new AuthorizationStatusCheck())->get_statuses(),
 			'connectFBUrls'    => sbr_get_fb_connection_urls(),
 			'freeRetrieverData' => Util::get_free_retriever_data(),

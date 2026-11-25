@@ -1284,8 +1284,17 @@
 			if (this.config.content.showPlatform) {
 				const providerBadge = reviewElement.querySelector('.sbr-review-alert__provider-badge');
 				if (providerBadge && review.provider) {
-					const providerName = typeof review.provider === 'object' ? review.provider.name : review.provider;
+					const provider = typeof review.provider === 'object' ? review.provider : { name: review.provider };
+					const providerName = provider.name;
 					if (providerName) {
+						// The icon is aria-hidden; the badge's name says the platform (SMASH-2075). Without the
+						// server's ariaLabel, keep popup.php's "Review from X" while the platform is unchanged.
+						const samePlatform = providerBadge.getAttribute('data-provider') === providerName;
+						if (provider.ariaLabel) {
+							providerBadge.setAttribute('aria-label', provider.ariaLabel);
+						} else if (!samePlatform) {
+							providerBadge.setAttribute('aria-label', providerName);
+						}
 						// Update data-provider attribute for CSS styling (e.g., EDD white background)
 						providerBadge.setAttribute('data-provider', providerName);
 						// Fetch and update inline SVG

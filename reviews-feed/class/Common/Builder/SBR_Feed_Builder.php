@@ -90,6 +90,8 @@ class SBR_Feed_Builder extends Feed_Builder {
 			'sourcesList' => $this->get_sources_list(),
 			'sourcesCount' => SBR_Sources::get_sources_count(),
 			'providers' => Util::get_providers(),
+			// Every platform's name, disabled and form platforms included.
+			'providerLabels' => Util::get_provider_labels(),
 			'pluginSettings' => sbr_recursive_parse_args(get_option('sbr_settings', []), sbr_plugin_settings_defaults()),
 			'connectFBUrls' => sbr_get_fb_connection_urls(),
 			'assetsURL' => SB_COMMON_ASSETS,

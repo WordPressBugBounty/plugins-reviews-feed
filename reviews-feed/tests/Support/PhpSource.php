@@ -15,8 +15,9 @@
  * the tokeniser hands those over as single tokens.
  *
  * Verified behaviour-preserving on the four methods this replaced a
- * character-walker for: identical output, byte for byte
- * (get_aggregate_for_sources 4289, render_png 1232, rasteriser 131).
+ * character-walker for: identical output, byte for byte, until SMASH-2074 made
+ * method_body() drop comments. The equivalence test now compares against the
+ * walker's output with its comments stripped the same way.
  */
 class SbrPhpSource
 {
@@ -44,8 +45,9 @@ class SbrPhpSource
 	 * @param string $src  Whole file source.
 	 * @param string $name Function or method name.
 	 *
-	 * @return string Body source, or '' when the name is not declared here, is
-	 *                declared without a body, or is declared more than once.
+	 * @return string Body source with comments and docblocks removed, or '' when
+	 *                the name is not declared here, is declared without a body, or
+	 *                is declared more than once.
 	 */
 	public static function method_body($src, $name)
 	{
@@ -102,7 +104,9 @@ class SbrPhpSource
 				}
 			}
 
-			if ($started) {
+			// Comments are dropped from the body (SMASH-2074): a comment that quotes
+			// the code it describes must not satisfy, or fail, a scan of that body.
+			if ($started && ! ( is_array($token) && in_array($token[0], array( T_COMMENT, T_DOC_COMMENT ), true) )) {
 				$body .= $text;
 			}
 		}
@@ -241,6 +245,55 @@ class SbrPhpSource
 	public static function squeeze($src)
 	{
 		return (string) preg_replace('/\s+/', '', (string) $src);
+	}
+
+	/**
+	 * Source with every comment and docblock removed, by token.
+	 *
+	 * For the guards kept as text scans (SMASH-2074): a comment that quotes the
+	 * code it describes must not satisfy, or fail, the scan.
+	 *
+	 * @param string $src PHP source, opening tag included.
+	 *
+	 * @return string
+	 */
+	public static function code_only($src)
+	{
+		$out = '';
+
+		foreach (token_get_all((string) $src) as $token) {
+			if (is_array($token) && in_array($token[0], array( T_COMMENT, T_DOC_COMMENT ), true)) {
+				continue;
+			}
+
+			$out .= is_array($token) ? $token[1] : $token;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Plugin PHP files under class/ whose code (comments stripped) matches $regex.
+	 *
+	 * @param string $regex PCRE pattern.
+	 *
+	 * @return string[] Paths relative to the plugin root.
+	 */
+	public static function class_files_matching($regex)
+	{
+		$root     = dirname(__DIR__, 2);
+		$found    = array();
+		$iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/class', \FilesystemIterator::SKIP_DOTS));
+
+		foreach ($iterator as $file) {
+			if ($file->getExtension() === 'php' && preg_match($regex, self::code_only((string) file_get_contents($file->getPathname())))) {
+				$found[] = substr($file->getPathname(), strlen($root));
+			}
+		}
+
+		sort($found);
+
+		return $found;
 	}
 
 	/**

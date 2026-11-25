@@ -3,114 +3,153 @@
 namespace SmashBalloon\Reviews\Tests\Unit\Badges;
 
 use PHPUnit\Framework\TestCase;
+use SmashBalloon\Reviews\Common\Badges\SBR_Trust_Badge_Builder;
+use SmashBalloon\Reviews\Common\Badges\SBR_Trust_Badge_Store;
 
 /**
  * A saved badge answers with everything the email step needs (SBR-163).
  *
  * The page-load payload sets `imageURL` and `emailSnippet` only when an EXISTING
- * badge is loaded — `$badge !== null` in `enqueue_data()`. A badge created in the
+ * badge is loaded — `$badge !== null` in `enqueue_assets()`. A badge created in the
  * editor has neither, because it had no id until the save that just happened. So
  * the save response has to carry both, or the Embed → Email step for a
  * newly-created badge offers an empty image.
  *
- * `emailSnippet` was already returned for a related reason (its width and height
- * are measured off the rendered PNG and move with the elements). `imageURL` was
- * not, which a review round on sb-customizer#192 caught.
- *
- * Asserted on the source rather than by invoking the AJAX handler: it calls
- * `wp_send_json_success()`, which exits, and the shim cannot represent that.
+ * Driven through save_response() (SMASH-2074). It used to be a source scan,
+ * because the handler ended in wp_send_json_success().
  */
 class BadgeSaveResponseTest extends TestCase
 {
+	/** @var array<string, mixed> */
+	private $saved = array();
+
 	/**
-	 * @return string
+	 * @return void
 	 */
-	private function builder()
+	protected function setUp(): void
 	{
-		$path = dirname(__DIR__, 3) . '/class/Common/Badges/SBR_Trust_Badge_Builder.php';
+		parent::setUp();
 
-		$this->assertFileExists($path);
+		foreach (array( 'wp_posts_mock', 'wp_postmeta_mock' ) as $key) {
+			$this->saved[ $key ] = array_key_exists($key, $GLOBALS) ? array( $GLOBALS[ $key ] ) : null;
+		}
 
-		return (string) file_get_contents($path);
+		$GLOBALS['wp_posts_mock']    = array();
+		$GLOBALS['wp_postmeta_mock'] = array();
 	}
 
 	/**
-	 * The save handler must attach both, from the id it has just settled.
+	 * @return void
+	 */
+	protected function tearDown(): void
+	{
+		foreach ($this->saved as $key => $prior) {
+			if ($prior === null) {
+				unset($GLOBALS[ $key ]);
+			} else {
+				$GLOBALS[ $key ] = $prior[0];
+			}
+		}
+
+		parent::tearDown();
+	}
+
+	/**
+	 * A builder that records which id the email fields were asked for.
+	 *
+	 * @return SBR_Trust_Badge_Builder&object{asked: array<int, int>}
+	 */
+	private function recordingBuilder()
+	{
+		return new class () extends SBR_Trust_Badge_Builder {
+			/** @var array<int, int> */
+			public $asked = array();
+
+			/**
+			 * @param int                  $badge_id Saved id.
+			 * @param array<string, mixed> $settings Settings.
+			 *
+			 * @return array{emailSnippet: string, imageURL: string, emailBlocked: string}
+			 */
+			protected function email_fields($badge_id, $settings)
+			{
+				$this->asked[] = (int) $badge_id;
+
+				// Fixed markers, not derived from the id: which id was asked for is
+				// the sibling test's question, so a wrong id fails that one alone.
+				return array(
+					'emailSnippet' => '<img data-marker="snippet">',
+					'imageURL'     => 'https://example.test/?sb-badge=marker',
+					'emailBlocked' => 'marker',
+				);
+			}
+		};
+	}
+
+	/**
+	 * The save handler must attach the email fields to its answer.
 	 *
 	 * @return void
 	 */
 	public function test_the_save_response_carries_a_fresh_image_url_and_snippet()
 	{
-		$src = $this->builder();
+		$builder = $this->recordingBuilder();
+		$out     = $builder->save_response(array( 'id' => '0', 'name' => 'New', 'settings' => '{"style":"card"}' ));
 
-		// The snippet is computed once into $snippet and assigned from it, because
-		// the URL is now gated on that same verdict.
-		$this->assertMatchesRegularExpression(
-			'/\$snippet\s*=\s*SBR_Badge_Image::snippet\(\$saved,/',
-			$src,
-			'the save response must carry a snippet measured off the just-saved badge'
-		);
-
-		$this->assertMatchesRegularExpression(
-			'/\$badge\[\'emailSnippet\'\]\s*=\s*\$snippet/',
-			$src,
-			'the snippet must reach the response'
-		);
-
-		$this->assertMatchesRegularExpression(
-			'/\$badge\[\'imageURL\'\]\s*=\s*\$snippet === \'\'\s*\?\s*\'\'\s*:\s*SBR_Badge_Image::url\(\$saved\)/',
-			$src,
-			'the image URL must be gated on a real render — an ungated URL 503s forever on a host that cannot rasterise'
-		);
+		$this->assertTrue($out['success']);
+		$this->assertSame('<img data-marker="snippet">', $out['data']['emailSnippet'], 'the snippet must reach the response');
+		$this->assertSame('https://example.test/?sb-badge=marker', $out['data']['imageURL'], 'the image URL must reach the response');
+		$this->assertSame('marker', $out['data']['emailBlocked'], 'the blocked reason must reach the response');
 	}
 
 	/**
-	 * And both must be derived from `$saved`, not from the incoming `$id`.
-	 *
-	 * A new badge arrives with `id` 0; the id it ends up with comes back from the
-	 * store as `$saved`. Deriving either from `$id` would point at badge 0.
+	 * And from `$saved`, not the posted id: a new badge posts 0.
 	 *
 	 * @return void
 	 */
 	public function test_both_are_derived_from_the_saved_id_not_the_posted_one()
 	{
-		$src = $this->builder();
+		$builder = $this->recordingBuilder();
+		$out     = $builder->save_response(array( 'id' => '0', 'name' => 'New', 'settings' => '{"style":"card"}' ));
 
-		// Whitespace-insensitive, because these are NEGATIVE: WPCS wants spaces
-		// inside parentheses, so `url( $id )` slipped past a literal comparison —
-		// the assertion would have been green with the wrong id being used.
-		$this->assertFalse(
-			\SbrPhpSource::contains($src, 'SBR_Badge_Image::url($id)'),
-			'the image URL must come from the saved id; a new badge posts id 0'
-		);
+		$this->assertGreaterThan(0, $out['data']['id']);
+		$this->assertSame(array( $out['data']['id'] ), $builder->asked, 'the email fields must be built for the saved id; a new badge posts id 0');
+	}
 
-		$this->assertFalse(
-			\SbrPhpSource::contains($src, 'SBR_Badge_Image::snippet($id,'),
-			'the snippet must come from the saved id; a new badge posts id 0'
-		);
+	/**
+	 * No snippet, no URL: an ungated URL 503s forever on a host that cannot rasterise.
+	 *
+	 * A badge with no sources and no feed cannot resolve, so its snippet is ''.
+	 *
+	 * @return void
+	 */
+	public function test_the_image_url_is_withheld_when_there_is_no_snippet()
+	{
+		$method = new \ReflectionMethod(SBR_Trust_Badge_Builder::class, 'email_fields');
+		$method->setAccessible(true);
+
+		$fields = $method->invoke(new SBR_Trust_Badge_Builder(), 7, SBR_Trust_Badge_Store::sanitize_settings(array( 'style' => 'card' )));
+
+		$this->assertSame('', $fields['emailSnippet'], 'precondition: an unresolvable badge renders no snippet');
+		$this->assertSame('', $fields['imageURL'], 'the image URL must be gated on a real render');
+		$this->assertNotSame('', $fields['emailBlocked'], 'and the view must be told why');
 	}
 
 	/**
 	 * The page-load payload still sets both for an existing badge.
 	 *
-	 * The save-response addition is additive; this pins that it did not replace the
-	 * page-load path, which is what an editor reopened on a saved badge reads.
+	 * Kept as a source check: enqueue_assets() needs an admin screen and a
+	 * localised script this suite does not have. Comments stripped first.
 	 *
 	 * @return void
 	 */
 	public function test_page_load_still_supplies_both_for_an_existing_badge()
 	{
-		$src = $this->builder();
+		$src = \SbrPhpSource::code_only(
+			(string) file_get_contents(dirname(__DIR__, 3) . '/class/Common/Badges/SBR_Trust_Badge_Builder.php')
+		);
 
-		$this->assertStringContainsString(
-			"\$data['trustBadges']['imageURL']",
-			$src,
-			'reopening a saved badge must still get its image URL at page load'
-		);
-		$this->assertStringContainsString(
-			"\$data['trustBadges']['emailSnippet']",
-			$src,
-			'reopening a saved badge must still get its snippet at page load'
-		);
+		$this->assertStringContainsString("\$data['trustBadges']['imageURL']", $src, 'reopening a saved badge must still get its image URL at page load');
+		$this->assertStringContainsString("\$data['trustBadges']['emailSnippet']", $src, 'reopening a saved badge must still get its snippet at page load');
 	}
 }

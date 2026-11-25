@@ -298,6 +298,7 @@ class InvitationsUpsell extends ServiceProvider
 			'isPro'             => Util::sbr_is_pro(),
 			'isProPlus'         => Util::sbr_is_pro_plus(),
 			'providers'         => Util::get_providers(),
+			'providerLabels'    => Util::get_provider_labels(),
 			'pluginStatus'      => ( new AuthorizationStatusCheck() )->get_statuses(),
 			'freeRetrieverData' => Util::get_free_retriever_data(),
 			'feedData'          => array(),
@@ -314,26 +315,7 @@ class InvitationsUpsell extends ServiceProvider
 		 */
 		$data = apply_filters('sbr_invitations_builder_data', $data);
 
-		$js_file = SB_CUSTOMIZER_ASSETS . '/build/static/js/main.js';
-
-		if (! SB_Utils::is_production()) {
-			$js_file = 'http://localhost:3000/static/js/main.js';
-		} else {
-			wp_enqueue_style(
-				'sb-customizer-style',
-				SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css',
-				array(),
-				Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/css/main.css')
-			);
-		}
-
-		wp_enqueue_script(
-			'sb-customizer-app',
-			$js_file,
-			array( 'wp-i18n', 'jquery' ),
-			Util::asset_version('vendor/smashballoon/customizer/sb-common/sb-customizer/build/static/js/main.js'),
-			true
-		);
+		Util::enqueue_customizer_app();
 		wp_localize_script('sb-customizer-app', 'sb_customizer', $data);
 		wp_set_script_translations('sb-customizer-app', 'reviews-feed', SBR_PLUGIN_DIR . 'languages/');
 	}

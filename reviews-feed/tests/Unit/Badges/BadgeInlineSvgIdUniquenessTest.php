@@ -11,12 +11,12 @@ use SmashBalloon\Reviews\Common\DisplayElements;
  * The badge templates echo these SVGs inline, so a page with two badges for the
  * same provider — or a badge plus the block editor's preview of it — emits every
  * id twice. A duplicate id resolves to the first occurrence, which is identical
- * today and wrong the moment one copy's artwork is edited; the unreferenced ones
- * are simply invalid markup on a public page.
+ * today and wrong the moment one copy's artwork is edited.
  *
- * Measured before the fix: edd-lockup REFERENCES its clip-path id, and booking
- * (29 ids), yelp (7) and aliexpress (1) carry ids nothing points at. The mono
- * icons already had this treatment for their `<mask id>`; the lockups did not.
+ * SMASH-2075 deleted every id nothing references, so what is left is the set
+ * the rewriter exists for: ids a `url(#…)` or `href` points at. The fixtures
+ * below are the files that still carry one; BadgeIconSetInvariantsTest keeps
+ * any other id from coming back.
  */
 final class BadgeInlineSvgIdUniquenessTest extends TestCase
 {
@@ -27,9 +27,6 @@ final class BadgeInlineSvgIdUniquenessTest extends TestCase
 	{
 		return array(
 			'edd (references its clip-path)' => array( 'edd' ),
-			'booking (29 ids)'               => array( 'booking' ),
-			'yelp (7 ids)'                   => array( 'yelp' ),
-			'aliexpress (root svg id)'       => array( 'aliexpress' ),
 		);
 	}
 
@@ -91,11 +88,11 @@ final class BadgeInlineSvgIdUniquenessTest extends TestCase
 	/**
 	 * The provider ICONS too — the family the first two uniquifiers missed.
 	 *
-	 * Eight of fifteen carry exporter ids (`clip0_…`, `pattern0_…`,
-	 * `Layer_x0020_1`, `Page-1`), and six of those are REFERENCED by `url(#…)` —
-	 * the AliExpress and Formidable marks draw their embedded bitmaps through a
-	 * pattern. Prefix-based rewriting could never have covered them, which is why
-	 * the uniquifier now matches the id syntax instead of a naming convention.
+	 * Five carry exporter ids (`clip0_…`, `pattern0_…`), every one REFERENCED by
+	 * `url(#…)` or `xlink:href` — the AliExpress and Formidable marks draw their
+	 * embedded bitmaps through a pattern. Prefix-based rewriting could never have
+	 * covered them, which is why the uniquifier matches the id syntax instead of
+	 * a naming convention.
 	 *
 	 * @return void
 	 */
@@ -103,7 +100,9 @@ final class BadgeInlineSvgIdUniquenessTest extends TestCase
 	{
 		$checked = 0;
 
-		foreach (array( 'airbnb', 'aliexpress', 'booking', 'facebook', 'formidable', 'woocommerce', 'yelp', 'zomato' ) as $provider) {
+		$providers = array( 'airbnb', 'aliexpress', 'booking', 'formidable', 'woocommerce' );
+
+		foreach ($providers as $provider) {
 			$first = DisplayElements::get_provider_icon($provider);
 
 			preg_match_all('/id="([^"]+)"/', $first, $a);
@@ -134,7 +133,8 @@ final class BadgeInlineSvgIdUniquenessTest extends TestCase
 			$checked++;
 		}
 
-		$this->assertGreaterThan(5, $checked, 'too few icons carried ids for this to mean anything');
+		// Every fixture, not a floor: one that lost its ids would otherwise pass by skipping.
+		$this->assertSame(count($providers), $checked, 'a fixture icon no longer carries ids, so it proves nothing here');
 	}
 
 	/**

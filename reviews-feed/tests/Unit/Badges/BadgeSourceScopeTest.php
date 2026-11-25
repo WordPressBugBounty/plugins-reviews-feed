@@ -400,8 +400,11 @@ class BadgeSourceScopeTest extends TestCase
 	 * 0 after — and every per-product badge on a flattened-header feed would
 	 * negative-cache to blank for the whole TTL.
 	 *
-	 * Asserted against the source, because the destructive call sat on the
-	 * integration path and the unit fixtures sailed straight past it.
+	 * Kept as a source check, deliberately (SMASH-2074). header_rows() builds the
+	 * Feed with `new` inside itself, and get_aggregate() first reads feed settings
+	 * from the database, so there is no seam to hand it a Feed double without a
+	 * feed-factory refactor of the renderer. Comments are stripped first, so the
+	 * comment beside the fallback, which names the call, cannot fail this.
 	 *
 	 * @return void
 	 */
@@ -412,6 +415,7 @@ class BadgeSourceScopeTest extends TestCase
 		);
 
 		$this->assertNotFalse($file);
+		$file = \SbrPhpSource::code_only((string) $file);
 		$this->assertStringNotContainsString(
 			'$feed->hydrate_sources()',
 			$file,

@@ -34,6 +34,13 @@ class SBR_Schema_Service extends ServiceProvider
 	public const MAX_REVIEWS = 20;
 
 	/**
+	 * Review-snippet docs, author: "This field must be shorter than 100 characters."
+	 *
+	 * @var int
+	 */
+	private const MAX_AUTHOR_NAME_LENGTH = 99;
+
+	/**
 	 * Providers whose source is a purchasable product → schema.org Product.
 	 * AliExpress is a marketplace product listing, like WooCommerce/EDD store items.
 	 * Product AggregateRating is the type Google reliably renders review stars for.
@@ -134,13 +141,23 @@ class SBR_Schema_Service extends ServiceProvider
 			return;
 		}
 
-		if (function_exists('aioseo')) {
+		if ($this->publishes_through_aioseo()) {
 			// Path A — hand our nodes to AIOSEO's schema generator.
 			add_filter('aioseo_schema_output', [$this, 'merge_into_aioseo']);
 		} else {
 			// Path B — emit our own JSON-LD.
 			add_action('wp_head', [$this, 'print_json_ld'], 20);
 		}
+	}
+
+	/**
+	 * Path A (AIOSEO's graph) or Path B (our own JSON-LD); one answer for setup() and the name count.
+	 *
+	 * @return bool
+	 */
+	protected function publishes_through_aioseo(): bool
+	{
+		return function_exists('aioseo');
 	}
 
 	/**
@@ -161,8 +178,9 @@ class SBR_Schema_Service extends ServiceProvider
 	/**
 	 * Feed IDs placed on this post, from post_content and from the postmeta page builders keep their layout in.
 	 *
-	 * Meta keys: the feed-location scan's `sbr_feed_locations_meta_keys` list (Elementor by default) plus SiteOrigin,
-	 * Beaver Builder and Bricks (SMASH-2122). Postmeta for a singular post is already primed by the main query.
+	 * Meta keys: the feed-location scan's list, DB::feed_location_meta_keys(), plus DB::BUILDER_META_KEYS, which schema has
+	 * always read whatever `sbr_feed_locations_meta_keys` returns (SMASH-2122, SMASH-2298). Postmeta for a singular post is
+	 * already primed by the main query.
 	 *
 	 * @param  \WP_Post $post
 	 * @return int[]
@@ -171,13 +189,7 @@ class SBR_Schema_Service extends ServiceProvider
 	{
 		$ids = $this->detect_feed_ids((string) $post->post_content);
 
-		$keys = (array) apply_filters('sbr_feed_locations_meta_keys', [ '_elementor_data' ]);
-		$keys = array_merge($keys, [ 'panels_data', '_fl_builder_data', '_bricks_page_content_2' ]);
-		foreach (array_unique($keys) as $key) {
-			// An empty key makes get_post_meta() return every meta row.
-			if (! is_string($key) || $key === '') {
-				continue;
-			}
+		foreach (array_unique(array_merge(DB::feed_location_meta_keys(), DB::BUILDER_META_KEYS)) as $key) {
 			$value = get_post_meta($post->ID, $key, true);
 			// Encoded once so detect_feed_ids() can gate on a marker before parsing; Beaver's nodes are stdClass, which
 			// the tree walker can't read until decoded as arrays. A page with no marker is never decoded.
@@ -528,8 +540,7 @@ class SBR_Schema_Service extends ServiceProvider
 
 	/**
 	 * SMASH-2463: Google rejects multiple reviews without an aggregateRating
-	 * ("Multiple reviews without aggregateRating object"), so keep only the first
-	 * one with an author — a lone Review without one is "Missing field author".
+	 * ("Multiple reviews without aggregateRating object"), so keep only the first.
 	 *
 	 * @param  array            $node
 	 * @param  array<int,array> $reviews
@@ -537,17 +548,7 @@ class SBR_Schema_Service extends ServiceProvider
 	 */
 	private function limit_reviews_to_aggregate(array $node, array $reviews): array
 	{
-		if (! empty($node['aggregateRating'])) {
-			return $reviews;
-		}
-
-		foreach ($reviews as $review) {
-			if (! empty($review['author'])) {
-				return [$review];
-			}
-		}
-
-		return [];
+		return empty($node['aggregateRating']) ? array_slice($reviews, 0, 1) : $reviews;
 	}
 
 	/**
@@ -558,7 +559,8 @@ class SBR_Schema_Service extends ServiceProvider
 	 */
 	private function map_reviews(array $posts, Parser $parser, bool $is_pro = true): array
 	{
-		$reviews = [];
+		$reviews        = [];
+		$through_aioseo = $this->publishes_through_aioseo();
 		foreach ($posts as $post) {
 			if (! is_array($post)) {
 				continue;
@@ -583,9 +585,13 @@ class SBR_Schema_Service extends ServiceProvider
 			// escape_markup_for_aioseo() rewrites '<' to '&lt;'. Markup that survives
 			// into reviewBody is a structured-data quality question, not a safety one,
 			// and it is tracked separately.
-			$author = html_entity_decode($parser->get_reviewer_name($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+			$author = self::trim_name(html_entity_decode($parser->get_reviewer_name($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 			$body   = html_entity_decode($parser->get_text($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-			if ($author === '' && $body === '') {
+			// Google requires an author under 100 characters on every Review (SMASH-2486); a longer one is dropped,
+			// not cut, before the cap. '#'-only is none too: the AIOSEO path strips '#' (neutralize_smart_tags()).
+			// "No author" means nothing visible. A placeholder the card shows ('Anonymous', 'Guest') is published:
+			// Review Alerts skips 'anonymous' to pick a showcase review, which is a different question.
+			if (self::trim_name(str_replace('#', '', $author)) === '' || self::name_length($author, $through_aioseo) > self::MAX_AUTHOR_NAME_LENGTH) {
 				continue;
 			}
 
@@ -605,10 +611,8 @@ class SBR_Schema_Service extends ServiceProvider
 					'bestRating'  => (string) $rating['best'],
 					'worstRating' => '1',
 				],
+				'author'       => ['@type' => 'Person', 'name' => $author],
 			];
-			if ($author !== '') {
-				$review['author'] = ['@type' => 'Person', 'name' => $author];
-			}
 			if ($body !== '') {
 				$review['reviewBody'] = $body;
 			}
@@ -624,6 +628,36 @@ class SBR_Schema_Service extends ServiceProvider
 		}
 
 		return $reviews;
+	}
+
+	/**
+	 * Length in UTF-16 units (never below the code-point or grapheme count, whichever Google uses).
+	 * On the AIOSEO path '<' counts as the '&lt;' it publishes (escape_markup_for_aioseo()).
+	 *
+	 * @param  string $name           Valid UTF-8; trim_name() empties anything else.
+	 * @param  bool   $through_aioseo Whether the node goes out through merge_into_aioseo().
+	 * @return int
+	 */
+	private static function name_length(string $name, bool $through_aioseo): int
+	{
+		if ($through_aioseo) {
+			$name = str_replace('<', '&lt;', $name);
+		}
+
+		return (int) preg_match_all('/./su', $name) + (int) preg_match_all('/[\x{10000}-\x{10FFFF}]/u', $name);
+	}
+
+	/**
+	 * Trim invisible characters too: a nameless collection review is stored as ' ', and a
+	 * decoded &nbsp; (U+00A0) or a zero-width space (Cf) survives trim(), and so do the blank-looking
+	 * letters U+2800 (braille blank) and the Hangul fillers U+115F, U+1160, U+3164, U+FFA0. Invalid UTF-8 gives ''.
+	 *
+	 * @param  string $name
+	 * @return string
+	 */
+	private static function trim_name(string $name): string
+	{
+		return (string) preg_replace('/^[\s\p{Z}\p{Cf}\x{115F}\x{1160}\x{2800}\x{3164}\x{FFA0}]+|[\s\p{Z}\p{Cf}\x{115F}\x{1160}\x{2800}\x{3164}\x{FFA0}]+$/u', '', $name);
 	}
 
 	/**

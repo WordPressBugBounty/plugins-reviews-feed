@@ -209,8 +209,10 @@ SRC;
 
 				$this->assertNotSame('', $tokenised, $method . ' must be found');
 
+				// The walker kept comments; method_body() drops them since SMASH-2074,
+				// so the walker's answer is compared with its comments stripped too.
 				$this->assertSame(
-					$this->characterWalk($src, $method),
+					substr(\SbrPhpSource::code_only('<?php ' . $this->characterWalk($src, $method)), 6),
 					$tokenised,
 					$method . ': the swap must not change what the guards read'
 				);
@@ -221,5 +223,17 @@ SRC;
 
 		// Or an empty $cases would make the loop above vacuous.
 		$this->assertSame(5, $compared);
+	}
+
+	/** A comment inside a body is not part of what a guard reads (SMASH-2074). */
+	public function test_comments_in_a_body_are_dropped(): void
+	{
+		$src = "<?php function target() {\n\t// count(\$chosen) !== count(\$ids)\n\t/** \$feed->hydrate_sources() */\n\treturn 'KEEP';\n}";
+
+		$body = \SbrPhpSource::method_body($src, 'target');
+
+		$this->assertStringNotContainsString('count(', $body);
+		$this->assertStringNotContainsString('hydrate_sources', $body);
+		$this->assertStringContainsString("return 'KEEP';", $body);
 	}
 }

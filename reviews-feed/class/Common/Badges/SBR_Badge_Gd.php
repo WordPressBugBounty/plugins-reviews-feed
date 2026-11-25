@@ -9,11 +9,12 @@ use SmashBalloon\Reviews\Common\DisplayElements;
  *
  * Why this exists: Imagick is not on most shared hosts, and GD cannot rasterise
  * SVG at all — so `wp_image_editor_supports()` says yes on a host that can never
- * draw this badge. Rather than a second layout, this REPLAYS the SVG that
- * SBR_Badge_Image::build_svg() already produced. Every coordinate in that SVG
- * comes from text_width()'s metric table, not from a font, so the geometry is
- * identical whichever rasteriser consumes it — which is why the two outputs
- * measure the same size to the pixel.
+ * draw this badge. Rather than a second layout, this draws the DRAW-LIST that
+ * SBR_Badge_Image::draw_list() builds, the same shapes the Imagick rung gets as
+ * SVG (SMASH-2074; before that it re-parsed the SVG string with regexes). Every
+ * coordinate comes from text_width()'s metric table, not from a font, so the
+ * geometry is identical whichever rasteriser consumes it — which is why the two
+ * outputs measure the same size to the pixel.
  *
  * Measured against Imagick on four badges (card, chip, medal, two-source):
  * mean absolute per-pixel difference 4.15-6.04 of 255, and what differs is edge
@@ -100,14 +101,25 @@ class SBR_Badge_Gd
 	 * others: the extension, FreeType (imagettftext is a separate build option),
 	 * and a font file to point it at.
 	 *
+	 * The resolver is optional so a test can stand in for the disk (SMASH-2074).
+	 *
+	 * @param (callable(): string)|null $font_resolver Returns a font path, or '' for none.
+	 *                                                 Null uses font(), the filesystem lookup.
+	 *
 	 * @return bool
 	 */
-	public static function available()
+	public static function available($font_resolver = null)
 	{
+		if (! is_callable($font_resolver)) {
+			$font_resolver = static function () {
+				return self::font(false);
+			};
+		}
+
 		return extension_loaded('gd')
 			&& function_exists('imagettftext')
 			&& function_exists('imagefilledpolygon')
-			&& self::font(false) !== '';
+			&& (string) call_user_func($font_resolver) !== '';
 	}
 
 	/**
@@ -225,7 +237,47 @@ class SBR_Badge_Gd
 	}
 
 	/**
+	 * Draw a badge's draw-list with GD.
+	 *
+	 * @param array{w: int, h: int, shapes: list<array<string, mixed>>} $list From SBR_Badge_Image::draw_list().
+	 *
+	 * @return string PNG bytes, or '' when the list could not be drawn.
+	 */
+	public static function render_draw_list(array $list)
+	{
+		$shapes  = array();
+		$rasters = array();
+
+		foreach ((array) $list['shapes'] as $shape) {
+			if (! is_array($shape) || ! isset($shape['type'])) {
+				continue;
+			}
+
+			if ($shape['type'] === 'image') {
+				$rasters[] = $shape;
+				continue;
+			}
+
+			if ($shape['type'] === 'text') {
+				// What the SVG rung draws is the esc_html()'d text read back by an
+				// XML parser, so GD draws that same string rather than the raw one.
+				$shape['text'] = html_entity_decode(esc_html((string) self::str($shape, 'text')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+			}
+
+			$shapes[] = $shape;
+		}
+
+		return self::paint((int) $list['w'], (int) $list['h'], $shapes, $rasters);
+	}
+
+	/**
 	 * Replay a badge SVG with GD and composite its rasters.
+	 *
+	 * Kept for any caller outside the plugin: nothing in it calls this since
+	 * SMASH-2074, which draws the draw-list through render_draw_list() instead.
+	 * The SVG is read back into the same shapes, so both draw identically.
+	 *
+	 * @deprecated Use render_draw_list().
 	 *
 	 * @param string  $svg     Markup from SBR_Badge_Image::build_svg().
 	 * @param array[] $rasters Entries of x, y, w, h, png.
@@ -234,16 +286,109 @@ class SBR_Badge_Gd
 	 */
 	public static function render($svg, array $rasters = array())
 	{
-		if (! self::available()) {
-			return '';
-		}
-
 		if (! preg_match('/<svg[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/', $svg, $dim)) {
 			return '';
 		}
 
-		$w = (int) round((float) $dim[1]);
-		$h = (int) round((float) $dim[2]);
+		preg_match_all('/<(rect|text|circle|path)\b([^>]*)>([^<]*)/', $svg, $elements, PREG_SET_ORDER);
+
+		$shapes = array();
+
+		foreach ($elements as $element) {
+			list( , $tag, $attrs, $inner ) = $element;
+
+			$shape = self::shape_from_svg($tag, $attrs, $inner);
+
+			if ($shape !== null) {
+				$shapes[] = $shape;
+			}
+		}
+
+		return self::paint((int) round((float) $dim[1]), (int) round((float) $dim[2]), $shapes, $rasters);
+	}
+
+	/**
+	 * One SVG element read back into a shape, for the deprecated render().
+	 *
+	 * @param string $tag   rect, text, circle or path.
+	 * @param string $attrs Raw attributes.
+	 * @param string $inner Text content, still entity-encoded.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	protected static function shape_from_svg($tag, $attrs, $inner)
+	{
+		if ($tag === 'rect') {
+			return array(
+				'type'         => 'rect',
+				'x'            => (float) self::attr($attrs, 'x', '0'),
+				'y'            => (float) self::attr($attrs, 'y', '0'),
+				'w'            => (float) self::attr($attrs, 'width', '0'),
+				'h'            => (float) self::attr($attrs, 'height', '0'),
+				'rx'           => (float) self::attr($attrs, 'rx', '0'),
+				'fill'         => self::attr($attrs, 'fill'),
+				'stroke'       => self::attr($attrs, 'stroke'),
+				'stroke_width' => (float) self::attr($attrs, 'stroke-width', '0'),
+			);
+		}
+
+		if ($tag === 'circle') {
+			return array(
+				'type'         => 'circle',
+				'cx'           => (float) self::attr($attrs, 'cx', '0'),
+				'cy'           => (float) self::attr($attrs, 'cy', '0'),
+				'r'            => (float) self::attr($attrs, 'r', '0'),
+				'fill'         => self::attr($attrs, 'fill'),
+				'stroke'       => self::attr($attrs, 'stroke'),
+				'stroke_width' => (float) self::attr($attrs, 'stroke-width', '0'),
+			);
+		}
+
+		if ($tag === 'path') {
+			// M2 <band_y> H<right> V<bottom-r> a<r> ... — anything else is not ours.
+			$d = self::attr($attrs, 'd');
+
+			if ($d === null || ! preg_match('/^M2\s+([\d.]+)\s+H([\d.]+)\s+V([\d.]+)\s+a([\d.]+)/', trim($d), $m)) {
+				return null;
+			}
+
+			return array(
+				'type'   => 'band',
+				'y'      => (float) $m[1],
+				'right'  => (float) $m[2],
+				'bottom' => (float) $m[3],
+				'radius' => (float) $m[4],
+				'fill'   => self::attr($attrs, 'fill'),
+			);
+		}
+
+		return array(
+			'type'   => 'text',
+			'x'      => (float) self::attr($attrs, 'x', '0'),
+			'y'      => (float) self::attr($attrs, 'y', '0'),
+			'size'   => (float) self::attr($attrs, 'font-size', '16'),
+			'fill'   => self::attr($attrs, 'fill', '#000000'),
+			'text'   => html_entity_decode($inner, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+			'bold'   => self::attr($attrs, 'font-weight') === '700',
+			'middle' => self::attr($attrs, 'text-anchor') === 'middle',
+		);
+	}
+
+	/**
+	 * Paint shapes onto a supersampled canvas, reduce it, then composite rasters.
+	 *
+	 * @param int                               $w       Canvas width.
+	 * @param int                               $h       Canvas height.
+	 * @param array<int, array<string, mixed>>  $shapes  Rect, text, circle and band shapes, in paint order.
+	 * @param array<int, array<string, mixed>>  $rasters Entries of x, y, w, h, png.
+	 *
+	 * @return string PNG bytes, or ''.
+	 */
+	protected static function paint($w, $h, array $shapes, array $rasters)
+	{
+		if (! self::available()) {
+			return '';
+		}
 
 		if ($w < 1 || $h < 1 || $w > 4000 || $h > 4000) {
 			return '';
@@ -272,27 +417,23 @@ class SBR_Badge_Gd
 
 		$scale = self::text_scale();
 
-		// Document order matters: later elements paint over earlier ones, which
-		// is how the surface sits under the divider and the text over both.
-		// `path` is in the list because the FOOTER BAND is one — see
-		// SBR_Badge_Image::footer_band_svg(). Without it GD drew the attribution
-		// text straight onto the surface with no strip behind it, on all three
-		// styles, and the per-pixel comparison that signed off the GD rung could
-		// not see it: the band is about 6/255 from the surface over a tenth of
-		// the area. Attribution is forced below Pro Plus, so most badges.
-		preg_match_all('/<(rect|text|circle|path)\b([^>]*)>([^<]*)/', $svg, $elements, PREG_SET_ORDER);
+		// Paint order matters: later shapes paint over earlier ones, which is how
+		// the surface sits under the divider and the text over both. The footer
+		// BAND is a shape of its own: without it GD once drew the attribution text
+		// straight onto the surface with no strip behind it, on all three styles,
+		// and a per-pixel comparison could not see it (about 6/255 from the surface
+		// over a tenth of the area). Attribution is forced below Pro Plus.
+		foreach ($shapes as $shape) {
+			$type = isset($shape['type']) ? $shape['type'] : '';
 
-		foreach ($elements as $element) {
-			list( , $tag, $attrs, $inner ) = $element;
-
-			if ($tag === 'rect') {
-				self::draw_rect($canvas, $attrs, $ss);
-			} elseif ($tag === 'circle') {
-				self::draw_circle($canvas, $attrs, $ss);
-			} elseif ($tag === 'path') {
-				self::draw_footer_band($canvas, $attrs, $ss);
-			} else {
-				self::draw_text($canvas, $attrs, $inner, $ss, $scale);
+			if ($type === 'rect') {
+				self::draw_rect($canvas, $shape, $ss);
+			} elseif ($type === 'circle') {
+				self::draw_circle($canvas, $shape, $ss);
+			} elseif ($type === 'band') {
+				self::draw_footer_band($canvas, $shape, $ss);
+			} elseif ($type === 'text') {
+				self::draw_text($canvas, $shape, $ss, $scale);
 			}
 		}
 
@@ -433,25 +574,51 @@ class SBR_Badge_Gd
 	}
 
 	/**
-	 * A <rect>, with or without rounded corners and a stroke.
+	 * A shape's number, as a float; 0 when absent or null.
+	 *
+	 * @param array<string, mixed> $shape Shape.
+	 * @param string               $key   Field.
+	 *
+	 * @return float
+	 */
+	protected static function num(array $shape, $key)
+	{
+		return isset($shape[ $key ]) && is_numeric($shape[ $key ]) ? (float) $shape[ $key ] : 0.0;
+	}
+
+	/**
+	 * A shape's colour, or null when absent.
+	 *
+	 * @param array<string, mixed> $shape Shape.
+	 * @param string               $key   Field.
+	 *
+	 * @return string|null
+	 */
+	protected static function str(array $shape, $key)
+	{
+		return isset($shape[ $key ]) && is_string($shape[ $key ]) ? $shape[ $key ] : null;
+	}
+
+	/**
+	 * A rect, with or without rounded corners and a stroke.
 	 *
 	 * @param \GdImage            $im    Canvas.
-	 * @param string            $attrs Element attributes.
-	 * @param int               $ss    Supersample factor.
+	 * @param array<string, mixed> $shape x, y, w, h, rx, fill, stroke, stroke_width.
+	 * @param int                  $ss    Supersample factor.
 	 *
 	 * @return void
 	 */
-	protected static function draw_rect($im, $attrs, $ss)
+	protected static function draw_rect($im, array $shape, $ss)
 	{
-		$x  = (float) self::attr($attrs, 'x', '0') * $ss;
-		$y  = (float) self::attr($attrs, 'y', '0') * $ss;
-		$w  = (float) self::attr($attrs, 'width', '0') * $ss;
-		$h  = (float) self::attr($attrs, 'height', '0') * $ss;
-		$r  = (float) self::attr($attrs, 'rx', '0') * $ss;
-		$sw = (float) self::attr($attrs, 'stroke-width', '0') * $ss;
+		$x  = self::num($shape, 'x') * $ss;
+		$y  = self::num($shape, 'y') * $ss;
+		$w  = self::num($shape, 'w') * $ss;
+		$h  = self::num($shape, 'h') * $ss;
+		$r  = self::num($shape, 'rx') * $ss;
+		$sw = self::num($shape, 'stroke_width') * $ss;
 
-		$fill   = self::attr($attrs, 'fill');
-		$stroke = self::attr($attrs, 'stroke');
+		$fill   = self::str($shape, 'fill');
+		$stroke = self::str($shape, 'stroke');
 		$has_stroke = $stroke !== null && $stroke !== 'none' && $sw > 0;
 
 		if ($w < 1 || $h < 1) {
@@ -471,23 +638,23 @@ class SBR_Badge_Gd
 	}
 
 	/**
-	 * A <circle>, which the medal layout draws behind a single mark.
+	 * A circle: the chip behind a provider mark.
 	 *
 	 * @param \GdImage            $im    Canvas.
-	 * @param string            $attrs Element attributes.
-	 * @param int               $ss    Supersample factor.
+	 * @param array<string, mixed> $shape cx, cy, r, fill, stroke, stroke_width.
+	 * @param int                  $ss    Supersample factor.
 	 *
 	 * @return void
 	 */
-	protected static function draw_circle($im, $attrs, $ss)
+	protected static function draw_circle($im, array $shape, $ss)
 	{
-		$cx = (float) self::attr($attrs, 'cx', '0') * $ss;
-		$cy = (float) self::attr($attrs, 'cy', '0') * $ss;
-		$r  = (float) self::attr($attrs, 'r', '0') * $ss;
-		$sw = (float) self::attr($attrs, 'stroke-width', '0') * $ss;
+		$cx = self::num($shape, 'cx') * $ss;
+		$cy = self::num($shape, 'cy') * $ss;
+		$r  = self::num($shape, 'r') * $ss;
+		$sw = self::num($shape, 'stroke_width') * $ss;
 
-		$fill   = self::attr($attrs, 'fill');
-		$stroke = self::attr($attrs, 'stroke');
+		$fill   = self::str($shape, 'fill');
+		$stroke = self::str($shape, 'stroke');
 		$has_stroke = $stroke !== null && $stroke !== 'none' && $sw > 0;
 
 		if ($r < 1) {
@@ -507,27 +674,26 @@ class SBR_Badge_Gd
 	}
 
 	/**
-	 * A <text>, at the baseline the SVG gives.
+	 * A run of text, at the baseline the layout gives.
 	 *
 	 * @param \GdImage            $im    Canvas.
-	 * @param string            $attrs Element attributes.
-	 * @param string            $inner Text content, still entity-encoded.
-	 * @param int               $ss    Supersample factor.
-	 * @param float             $scale Global run-fitting factor.
+	 * @param array<string, mixed> $shape x, y, size, fill, text (as drawn, decoded), bold, middle.
+	 * @param int                  $ss    Supersample factor.
+	 * @param float                $scale Global run-fitting factor.
 	 *
 	 * @return void
 	 */
-	protected static function draw_text($im, $attrs, $inner, $ss, $scale)
+	protected static function draw_text($im, array $shape, $ss, $scale)
 	{
-		$text = html_entity_decode($inner, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$text = (string) self::str($shape, 'text');
 
 		if (trim($text) === '') {
 			return;
 		}
 
-		$x    = (float) self::attr($attrs, 'x', '0') * $ss;
-		$y    = (float) self::attr($attrs, 'y', '0') * $ss;
-		$bold = self::attr($attrs, 'font-weight') === '700';
+		$x    = self::num($shape, 'x') * $ss;
+		$y    = self::num($shape, 'y') * $ss;
+		$bold = ! empty($shape['bold']);
 		$font = self::font($bold);
 
 		if ($font === '') {
@@ -535,9 +701,9 @@ class SBR_Badge_Gd
 		}
 
 		// GD's y is the baseline, the same as SVG's, so no conversion.
-		$size = (float) self::attr($attrs, 'font-size', '16') * $ss * self::PT_PER_PX * $scale;
+		$size = self::num($shape, 'size') * $ss * self::PT_PER_PX * $scale;
 
-		if (self::attr($attrs, 'text-anchor') === 'middle') {
+		if (! empty($shape['middle'])) {
 			$box = imagettfbbox($size, 0, $font, $text);
 
 			if (is_array($box) && isset($box[0], $box[2])) {
@@ -545,48 +711,31 @@ class SBR_Badge_Gd
 			}
 		}
 
-		imagettftext($im, $size, 0, (int) round($x), (int) round($y), self::colour($im, self::attr($attrs, 'fill', '#000000')), $font, $text);
+		imagettftext($im, $size, 0, (int) round($x), (int) round($y), self::colour($im, self::str($shape, 'fill')), $font, $text);
 	}
 
 	/**
-	 * The footer band, the one `path` this replay understands.
+	 * The footer band.
 	 *
-	 * Deliberately narrow: it matches the shape footer_band_svg() emits and
-	 * ignores every other path rather than growing into a path interpreter. The
-	 * shape is a rectangle whose BOTTOM two corners are rounded, so it is drawn
-	 * as a rounded rect with the top corners squared back — rounded_rect()
-	 * rounds all four.
+	 * A rectangle whose BOTTOM two corners are rounded, so it is drawn as a
+	 * rounded rect with the top corners squared back — rounded_rect() rounds all
+	 * four.
 	 *
-	 * @param \GdImage $im    Canvas.
-	 * @param string   $attrs The element's attributes.
-	 * @param int      $ss    Supersample factor.
+	 * @param \GdImage            $im    Canvas.
+	 * @param array<string, mixed> $shape y, right, bottom (the straight edge's end), radius, fill.
+	 * @param int                  $ss    Supersample factor.
 	 *
 	 * @return void
 	 */
-	protected static function draw_footer_band($im, $attrs, $ss)
+	protected static function draw_footer_band($im, array $shape, $ss)
 	{
-		$d = self::attr($attrs, 'd');
-
-		if ($d === null) {
-			return;
-		}
-
-		// M2 <band_y> H<right> V<bottom-r> a<r> ... — anything else is not ours.
-		if (! preg_match('/^M2\s+([\d.]+)\s+H([\d.]+)\s+V([\d.]+)\s+a([\d.]+)/', trim($d), $m)) {
-			return;
-		}
-
-		$col = self::colour($im, self::attr($attrs, 'fill'));
-
-		if ($col === false) {
-			return;
-		}
+		$col = self::colour($im, self::str($shape, 'fill'));
 
 		$left   = 2 * $ss;
-		$top    = (float) $m[1] * $ss;
-		$right  = (float) $m[2] * $ss;
-		$radius = (float) $m[4] * $ss;
-		$bottom = ( (float) $m[3] * $ss ) + $radius;
+		$top    = self::num($shape, 'y') * $ss;
+		$right  = self::num($shape, 'right') * $ss;
+		$radius = self::num($shape, 'radius') * $ss;
+		$bottom = ( self::num($shape, 'bottom') * $ss ) + $radius;
 
 		$w = $right - $left;
 		$h = $bottom - $top;

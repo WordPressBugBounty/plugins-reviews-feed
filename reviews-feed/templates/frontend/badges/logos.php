@@ -17,6 +17,7 @@
  * @var array $sbr_badge Prepared view data from SBR_Badge_Renderer::prepare().
  */
 
+use SmashBalloon\Reviews\Common\Badges\SBR_Badge_Renderer;
 use SmashBalloon\Reviews\Common\DisplayElements;
 
 if (! defined('ABSPATH')) {
@@ -65,6 +66,17 @@ $sbr_badge_logo_style = isset($sbr_badge['logo_style']) ? (string) $sbr_badge['l
 // the stylesheet on different answers.
 $sbr_badge_mono_row = isset($sbr_badge['logos_attr']) && $sbr_badge['logos_attr'] === 'mono';
 
+// Every icon file is aria-hidden, so each wrapper names its platform, unless the
+// includer already printed it (medal's "N reviews on Google"): then the row is hidden.
+$sbr_badge_marks_hidden = ! empty($sbr_badge_logos_named_in_text);
+$sbr_badge_mark_a11y    = static function ($sbr_badge_slug) use ($sbr_badge_marks_hidden) {
+	if ($sbr_badge_marks_hidden) {
+		return ' aria-hidden="true"';
+	}
+
+	return ' role="img" aria-label="' . esc_attr(SBR_Badge_Renderer::provider_label_or_slug($sbr_badge_slug)) . '"';
+};
+
 if ($sbr_badge_logo_style === 'full' && count($sbr_badge_providers) === 1) {
 	$sbr_badge_provider = (string) reset($sbr_badge_providers);
 	$sbr_badge_lockup   = DisplayElements::get_provider_lockup($sbr_badge_provider);
@@ -72,7 +84,7 @@ if ($sbr_badge_logo_style === 'full' && count($sbr_badge_providers) === 1) {
 	if ($sbr_badge_lockup !== '') {
 		?>
 		<span class="sbr-tb-logos sbr-tb-logos-full">
-			<span class="sbr-tb-lockup sbr-tb-lockup-<?php echo esc_attr(DisplayElements::provider_asset_slug($sbr_badge_provider)); ?>">
+			<span class="sbr-tb-lockup sbr-tb-lockup-<?php echo esc_attr(DisplayElements::provider_asset_slug($sbr_badge_provider)); ?>"<?php echo $sbr_badge_mark_a11y($sbr_badge_provider); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from literals and esc_attr() above. ?>>
 				<?php
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reads a bundled provider SVG through the same helper the mark row uses.
 				echo $sbr_badge_lockup;
@@ -120,8 +132,9 @@ if (! empty($sbr_badge_providers)) {
 		if ($sbr_badge_icon === '') {
 			continue;
 		}
+
 		?>
-		<span class="sbr-tb-provider<?php echo $sbr_badge_is_mono ? ' sbr-tb-provider-ink' : ''; ?> sbr-tb-provider-<?php echo esc_attr(DisplayElements::provider_asset_slug($sbr_badge_provider)); ?>">
+		<span class="sbr-tb-provider<?php echo $sbr_badge_is_mono ? ' sbr-tb-provider-ink' : ''; ?> sbr-tb-provider-<?php echo esc_attr(DisplayElements::provider_asset_slug($sbr_badge_provider)); ?>"<?php echo $sbr_badge_mark_a11y($sbr_badge_provider); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from literals and esc_attr() above. ?>>
 			<?php
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reads a bundled provider SVG through the same helper the feed header uses.
 			echo $sbr_badge_icon;

@@ -61,6 +61,8 @@ class SBR_Collections_Builder extends Collections_Builder
 			'assetsURL' => SB_COMMON_ASSETS,
 			'plugins' => Util::get_plugins_info(),
 			'providers' => Util::get_providers(),
+			// Every platform's name, disabled and form platforms included.
+			'providerLabels' => Util::get_provider_labels(),
 			'isPro' => Util::sbr_is_pro(),
 			'recommendedPlugins' => Util::get_smashballoon_recommended_plugins_info(),
 			'adminNoticeContent' => apply_filters('sbr_admin_notices_filter', 1),

@@ -69,11 +69,11 @@ class Collections_Builder extends ServiceProvider
         if (!\Smashballoon\Customizer\V2\SB_Utils::is_production()) {
             $collections_js_file = "http://localhost:3000/static/js/main.js";
         } else {
-            wp_enqueue_style('sb-customizer-style', SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css', \false, \false);
+            wp_enqueue_style('sb-customizer-style', SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css', \false, \Smashballoon\Customizer\V2\SB_Utils::asset_version('build/static/css/main.css'));
         }
         $collections_data = array_merge($collections_data, $this->custom_collections_data());
         //Data comming from the Actual plugin
-        wp_enqueue_script('sb-customizer-app', $collections_js_file, null, \false, \true);
+        wp_enqueue_script('sb-customizer-app', $collections_js_file, null, \Smashballoon\Customizer\V2\SB_Utils::asset_version('build/static/js/main.js'), \true);
         wp_localize_script('sb-customizer-app', 'sb_customizer', $collections_data);
         wp_enqueue_media();
     }

@@ -1065,7 +1065,7 @@ class SBR_Customize_Tab extends SB_Sidebar_Tab {
 						'condition'         => [
 								'showLoadButton' => [ true ]
 						],
-						 'heading'          => __('Text', 'reviews-feed'),
+						 'heading'          => __('Background', 'reviews-feed'),
 						 'layout'           => 'third',
 						 'stacked'          => true,
 						 'headingstrong'    => false,

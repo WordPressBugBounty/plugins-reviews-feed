@@ -74,9 +74,8 @@ final class Smash2288FacebookCollectionRatingTest extends TestCase
 		return [
 			'review_id'   => 'collection-1' . 'R' . (string) $rating,
 			'provider_id' => 'collection-17913104214002587020',
-			// Not valid base64: Data_Encryption::maybe_encrypt() first tries to decrypt the plain text,
-			// and a string that decodes (e.g. "Awesome service", 10 bytes) trips an openssl short-IV warning.
-			'text'        => 'Awesome service!',
+			// Valid base64 that decodes to 10 bytes: maybe_encrypt() tries to decrypt it first (SMASH-2292).
+			'text'        => 'Awesome service',
 			'title'       => 'Awesome!',
 			'rating'      => $rating,
 			'time'        => 1759700000,

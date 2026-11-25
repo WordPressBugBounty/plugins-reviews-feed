@@ -12,6 +12,7 @@ if (! defined('ABSPATH')) {
 
 use SmashBalloon\Reviews\Common\AuthorizationStatusCheck;
 use SmashBalloon\Reviews\Common\FeedCacheUpdater;
+use SmashBalloon\Reviews\Common\RelayResponseCache;
 use Smashballoon\Stubs\Services\ServiceProvider;
 
 
@@ -70,6 +71,9 @@ class FeedCacheUpdateService extends ServiceProvider {
 
 	public function do_updates()
 	{
+		// SMASH-2663: the refresh asks the relay itself, and its answers replace what a builder session stored.
+		RelayResponseCache::refresh_only();
+
 		$caches = $this->get_caches();
 
 		$this->updater($this->batch_with_retries($caches, new FailedSourceRetry()))->do_updates();

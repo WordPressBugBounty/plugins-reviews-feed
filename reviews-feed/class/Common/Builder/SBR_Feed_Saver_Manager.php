@@ -23,12 +23,14 @@ use SmashBalloon\Reviews\Common\Integrations\Providers\Yelp;
 use SmashBalloon\Reviews\Common\Integrations\SBRelay;
 use SmashBalloon\Reviews\Common\Parser;
 use SmashBalloon\Reviews\Common\PostAggregator;
+use SmashBalloon\Reviews\Common\RelayResponseCache;
 use SmashBalloon\Reviews\Common\Services\SettingsManagerService;
 use SmashBalloon\Reviews\Common\Traits\SBR_Feed_Templates_Settings;
 use SmashBalloon\Reviews\Common\Util;
 use SmashBalloon\Reviews\Common\Helpers\Data_Encryption;
 use SmashBalloon\Reviews\Pro\Services\BulkUpdate\Bulk_External_Reviews_Update;
 use SmashBalloon\Reviews\Pro\Services\BulkUpdate\Bulk_Reviews_Update;
+use SmashBalloon\Reviews\Pro\Services\BulkUpdate\Bulk_EDD_Reviews_Update;
 use SmashBalloon\Reviews\Pro\Services\BulkUpdate\Bulk_WooCommerce_Reviews_Update;
 
 class SBR_Feed_Saver_Manager
@@ -667,12 +669,27 @@ class SBR_Feed_Saver_Manager
 				// cleanup the collection branch above already performs.
 				PostAggregator::delete_reviews_by_provide_id($source_account_id);
 
+				// SMASH-2663: and a re-add within the cache's TTL must not get the deleted source's relay answers.
+				RelayResponseCache::forget_source($provider, $source_account_id);
+
 				// The reviews are gone, so a re-add must import the history again (SMASH-2525).
 				if (class_exists(Bulk_Reviews_Update::class)) {
 					Bulk_Reviews_Update::forget_source($source_account_id, $provider);
 				}
 				if (class_exists(Bulk_External_Reviews_Update::class)) {
 					Bulk_External_Reviews_Update::forget_source($source_account_id, $provider);
+				}
+				// Keyed by the bare product / download id, which another provider's id could equal; hence the provider check.
+				if ($provider === 'woocommerce' && class_exists(Bulk_WooCommerce_Reviews_Update::class)) {
+					Bulk_WooCommerce_Reviews_Update::forget_source($source_account_id);
+				}
+				if ($provider === 'edd' && class_exists(Bulk_EDD_Reviews_Update::class)) {
+					Bulk_EDD_Reviews_Update::forget_source($source_account_id);
+				}
+				// No Pro bulk classes (the Free build drops class/Pro), so nothing above ran: clear the Pro routine's
+				// done flag (ForgetDeletedSourcesHistoryRoutine::DONE_OPTION) and its next run forgets this source.
+				if (! class_exists(Bulk_Reviews_Update::class) || ! class_exists(Bulk_External_Reviews_Update::class) || ! class_exists(Bulk_WooCommerce_Reviews_Update::class) || ! class_exists(Bulk_EDD_Reviews_Update::class)) {
+					delete_option('sbr_forget_deleted_sources_history_done');
 				}
 			}
 		}
@@ -1349,25 +1366,21 @@ class SBR_Feed_Saver_Manager
 
 	public static function get_place_id_tripadvisor($place_url)
 	{
-		$place_url = trim((string) $place_url);
+		// Trailing slashes are dropped like whitespace, so "2422991/" is the bare id (SMASH-2268).
+		$place_url = rtrim(trim((string) $place_url), '/');
 
 		// The TripAdvisor location id is the "-d<digits>" token, present in every
 		// listing URL form: Attraction_Review / Hotel_Review / Restaurant_Review,
 		// short or long, any TLD (.com/.ca/.co.uk), with or without a trailing
 		// "-Reviews-...html". "g" is the geo id, "d" is the location id — only "d".
-		// Match this FIRST so scheme-less pastes (e.g. "tripadvisor.com/...", which
-		// FILTER_VALIDATE_URL rejects) still resolve to the id.
+		// Match this FIRST so scheme-less pastes (e.g. "tripadvisor.com/...") still resolve to the id.
 		// Any digit count: older listings carry short ids (SMASH-1706 measured `-d123`).
 		if (preg_match('/-d(\d+)/i', $place_url, $matches)) {
 			return $matches[1];
 		}
 
-		// No location token — a bare location id (e.g. "2422991") passes through.
-		if ((bool) filter_var($place_url, FILTER_VALIDATE_URL) === false) {
-			return $place_url;
-		}
-
-		// Legacy fallback: last path segment (matches get_place_id() behaviour).
+		// No location token: the last path segment, for a bare id too ("2422991", "/2422991/").
+		// sb-customizer #264 makes isResolvableTripAdvisorInput() accept the same (SMASH-2268).
 		$broken_up = explode('/', $place_url);
 		return end($broken_up);
 	}
@@ -1392,7 +1405,8 @@ class SBR_Feed_Saver_Manager
 		}
 
 		// Checked first: a member handle can itself contain "-d<digits>".
-		if (preg_match('#/Profile/#i', $place_url) === 1) {
+		// A Profile or legacy members-* path segment, in the path only; it may open a domain-less paste (SMASH-2268).
+		if (preg_match('#^(?:[^?\#]*/)?(?:Profile|members(?:-[a-z]+)?)(?:[/?\#]|$)#i', $place_url) === 1) {
 			return __('This TripAdvisor link is a member profile, not a business. Open the business on TripAdvisor and copy the URL of its own page.', 'reviews-feed');
 		}
 
@@ -1405,7 +1419,8 @@ class SBR_Feed_Saver_Manager
 			return __('This TripAdvisor link is a category page (a destination or a list of places), not a single listing. Open the individual business and copy the URL of its own page.', 'reviews-feed');
 		}
 
-		return __('We could not find a TripAdvisor location ID in that. Paste the listing URL (it contains "-d" followed by numbers) or the numeric location ID.', 'reviews-feed');
+		// The customizer's notice for this case, with its example link as plain text (AddSourceModal.js).
+		return __('We could not find a TripAdvisor location ID in that. Paste the listing URL (it contains "-d" followed by numbers) or the numeric location ID. Example: https://www.tripadvisor.com/Attraction_Review-g123456-d1234567-Reviews-Business_Name.html', 'reviews-feed');
 	}
 
 	/**
@@ -1771,6 +1786,9 @@ class SBR_Feed_Saver_Manager
 			FROM $table_name
 			WHERE `option_name` LIKE ('%\_transient\_timeout\_sbr\_%')
 			");
+
+		// SMASH-2663: the sweep above misses a persistent object cache; a new generation does not.
+		RelayResponseCache::flush();
 
 		self::flush_third_party_caches();
 	}
@@ -2371,6 +2389,7 @@ class SBR_Feed_Saver_Manager
 
 			$collection_reviews = PostAggregator::get_source_all_posts($collection_id);
 			$encryption         = new Data_Encryption();
+			$skipped_count      = 0;
 
 			foreach ($collection_reviews as $s_review) {
 				// SMASH-2480: Facebook rows are stored encrypted (SinglePostCache::should_encrypt()); undecrypted,
@@ -2383,8 +2402,10 @@ class SBR_Feed_Saver_Manager
 				// non-array untouched, so it reached the reads below as a scalar —
 				// "Cannot access offset of type string on string" on PHP 8. Skip
 				// the row instead of copying it.
-				$review_json = PostAggregator::decode_review_json($s_review['json_data'] ?? null);
+				$review_json = Util::decode_review_json($s_review['json_data'] ?? null);
 				if ($review_json === null) {
+					// SMASH-2487: counted, so the response can say the copy is short.
+					++$skipped_count;
 					continue;
 				}
 				// SMASH-1587: old json_data may store 'provider' as a scalar slug;
@@ -2427,16 +2448,31 @@ class SBR_Feed_Saver_Manager
 				$single_post_cache->set_provider_id($id);
 				// Stored with images_done = 0: the feed's batched sbr_check_media pass resizes them
 				// (Pro\Feed::find_and_resize_media(), 150 rows a call), not this one request.
-				$single_post_cache->store();
+				// SMASH-2487: a row that decodes but fails to insert is left out of the copy too.
+				if (false === $single_post_cache->store()) {
+					++$skipped_count;
+				}
 			}
 			// SMASH-2477: recalculate the copy from its own rows (rating, total_rating, rated_count), as import does.
 			SBR_Sources::update_collection_ratings($id);
-			echo sbr_json_encode(
-				[
-					'sourcesCount' => SBR_Sources::get_sources_count(),
-					'sourcesList' => SBR_Sources::get_sources_list()
-				]
-			);
+			$response = [
+				'sourcesCount' => SBR_Sources::get_sources_count(),
+				'sourcesList'  => SBR_Sources::get_sources_list(),
+				'skippedCount' => $skipped_count,
+			];
+			if ($skipped_count > 0) {
+				$response['message'] = sprintf(
+					/* translators: %s: number of reviews left out of the duplicated collection. */
+					_n(
+						"Collection duplicated, but %s review couldn't be copied. The original collection is unchanged.",
+						"Collection duplicated, but %s reviews couldn't be copied. The original collection is unchanged.",
+						$skipped_count,
+						'reviews-feed'
+					),
+					number_format_i18n($skipped_count)
+				);
+			}
+			echo sbr_json_encode($response);
 			wp_die();
 		}
 	}
@@ -2777,7 +2813,7 @@ class SBR_Feed_Saver_Manager
 			return null;
 		}
 
-		return PostAggregator::decode_review_json($entry['json_data'] ?? null);
+		return Util::decode_review_json($entry['json_data'] ?? null);
 	}
 
 	/**

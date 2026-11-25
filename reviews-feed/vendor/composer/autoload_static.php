@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4b4262211b4883add511a93aaf5598f2
+class ComposerStaticInit41651c51490642431737c6fe64503986
 {
     public static $files = array (
         'sb_rf_b1eb330aa001ae4915f07005b4e993c2' => __DIR__ . '/..' . '/smashballoon/framework/Utilities/functions.php',
@@ -72,9 +72,9 @@ class ComposerStaticInit4b4262211b4883add511a93aaf5598f2
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit4b4262211b4883add511a93aaf5598f2::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit4b4262211b4883add511a93aaf5598f2::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit4b4262211b4883add511a93aaf5598f2::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit41651c51490642431737c6fe64503986::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit41651c51490642431737c6fe64503986::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit41651c51490642431737c6fe64503986::$classMap;
 
         }, null, ClassLoader::class);
     }

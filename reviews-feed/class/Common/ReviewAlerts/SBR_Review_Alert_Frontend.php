@@ -20,6 +20,7 @@ if (! defined('ABSPATH')) {
 }
 
 use Smashballoon\Stubs\Services\ServiceProvider;
+use SmashBalloon\Reviews\Common\Badges\SBR_Badge_Renderer;
 use SmashBalloon\Reviews\Common\Parser;
 use SmashBalloon\Reviews\Common\TemplateRenderer;
 use SmashBalloon\Reviews\Common\Util;
@@ -955,7 +956,9 @@ class SBR_Review_Alert_Frontend extends ServiceProvider
 					'avatar' => $reviewer_avatar,
 				],
 				'provider'    => [
-					'name' => $provider_name,
+					'name'      => $provider_name,
+					// The cycler names the platform badge per review (SMASH-2075).
+					'ariaLabel' => self::platform_aria_label($provider_name),
 				],
 			];
 
@@ -978,6 +981,21 @@ class SBR_Review_Alert_Frontend extends ServiceProvider
 		}
 
 		return $formatted;
+	}
+
+	/**
+	 * Accessible name for the popup's platform badge, whose icon is aria-hidden.
+	 *
+	 * One string for popup.php and the JS cycler (via format_reviews_for_frontend).
+	 *
+	 * @param string $provider Provider slug, e.g. 'google'.
+	 *
+	 * @return string
+	 */
+	public static function platform_aria_label(string $provider): string
+	{
+		/* translators: %s: review provider, e.g. Google */
+		return sprintf(__('Review from %s', 'reviews-feed'), SBR_Badge_Renderer::provider_label_or_slug($provider));
 	}
 
 	/**

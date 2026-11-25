@@ -37,6 +37,9 @@ foreach ($cron_keys as $key) {
 global $wpdb;
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE `option_name` LIKE ('\_transient\_sb\_abilities\_sbr\_state\_%')");
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE `option_name` LIKE ('\_transient\_timeout\_sb\_abilities\_sbr\_state\_%')");
+// RelayResponseCache::TRANSIENT_PREFIX (SMASH-2663): relay answers held a few minutes, runtime state too.
+$wpdb->query("DELETE FROM {$wpdb->options} WHERE `option_name` LIKE ('\_transient\_sbr\_rrc\_%')");
+$wpdb->query("DELETE FROM {$wpdb->options} WHERE `option_name` LIKE ('\_transient\_timeout\_sbr\_rrc\_%')");
 
 if (! $preserve_settings) {
 	// wp_options
@@ -61,6 +64,8 @@ if (! $preserve_settings) {
 		'sbr_invitations_optout_key',
 		// RemoteRequest::GAP_OPTION; a leftover `closed` entry stops a re-added place from getting its fill.
 		'sbr_google_gap_fill',
+		// RelayResponseCache::GENERATION_OPTION.
+		'sbr_relay_cache_generation',
 	);
 	foreach ($wp_options_keys as $key) {
 		delete_option($key);

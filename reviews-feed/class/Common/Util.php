@@ -10,6 +10,7 @@ use SmashBalloon\Reviews\Common\Customizer\DB;
 use SmashBalloon\Reviews\Common\Helpers\SBR_Error_Handler;
 use SmashBalloon\Reviews\Common\Utils\SourceFetchOutcome;
 use SmashBalloon\Reviews\Pro\Integrations\Providers\EDD;
+use Smashballoon\Customizer\V2\SB_Utils;
 
 class Util
 {
@@ -80,6 +81,50 @@ class Util
 	}
 
 	public static function get_providers()
+	{
+		// Filter out disabled providers
+		$providers = array_filter(self::all_providers(), function ($provider) {
+			return ! self::is_provider_disabled(is_string($provider['type'] ?? null) ? $provider['type'] : '');
+		});
+
+		return array_values($providers);
+	}
+
+	/**
+	 * Display name for every platform a review or source can carry, keyed by type.
+	 *
+	 * Unlike get_providers() it keeps disabled platforms and adds the ones that are
+	 * not an add-source tile. A platform mark is named from it, in PHP and, as
+	 * `providerLabels`, in the customizer.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function get_provider_labels()
+	{
+		// Form names match WpForms / FormidableForms::FORM_PLUGIN_NAME (Pro only); `sbr` is the
+		// first-party review form (InvitationForm::FORM_PLUGIN_ID), named as its forms_list() pluginName.
+		$labels = array(
+			'wpforms'    => 'WPForms',
+			'formidable' => 'Formidable Forms',
+			'sbr'        => 'Reviews Feed',
+			'zomato'     => 'Zomato',
+		);
+
+		foreach (self::all_providers() as $provider) {
+			if (isset($provider['type'], $provider['name']) && is_string($provider['type']) && is_string($provider['name'])) {
+				$labels[ $provider['type'] ] = $provider['name'];
+			}
+		}
+
+		return $labels;
+	}
+
+	/**
+	 * Every add-source platform, disabled ones included.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function all_providers()
 	{
 		$campaign = self::sbr_is_pro() ? 'reviews-pro' : 'reviews-free';
 
@@ -176,12 +221,7 @@ class Util
 			]
 		];
 
-		// Filter out disabled providers
-		$providers = array_filter($providers, function ($provider) {
-			return ! self::is_provider_disabled($provider['type']);
-		});
-
-		return array_values($providers);
+		return $providers;
 	}
 
 	/**
@@ -824,7 +864,7 @@ class Util
 		$php_ssl = in_array('https', stream_get_wrappers()) ? "Yes" : "No";
 
 		$output = '## SITE/SERVER INFO: ##' . "</br>";
-		$output .= 'Plugin Version:' . self::get_whitespace(11) . SBR_MENU_SLUG . "</br>";
+		$output .= 'Plugin Version:' . self::get_whitespace(11) . SBRVER . "</br>";
 		$output .= 'Site URL:' . self::get_whitespace(17) . self::support_info_text(site_url()) . "</br>";
 		$output .= 'Home URL:' . self::get_whitespace(17) . self::support_info_text(home_url()) . "</br>";
 		$output .= 'WordPress Version:' . self::get_whitespace(8) . self::support_info_text(get_bloginfo('version')) . "</br>";
@@ -1858,6 +1898,36 @@ class Util
 	}
 
 	/**
+	 * Decode a stored `json_data` column into a review array, or null.
+	 *
+	 * `json_decode()` hands back whatever the column's top-level JSON value is.
+	 * A review is an object, so anything else — a JSON string literal from a
+	 * double-encoded write, a number, a boolean, invalid JSON — is not one. Every
+	 * caller used `!empty()` / `!== null` as its gate, which a non-empty string
+	 * passes, and the very next line wrote `$post_json['source'] = …` onto it:
+	 * on PHP 8 that is `TypeError: Cannot access offset of type string on string`
+	 * (SMASH-2024, reported from PostAggregator.php:102 on a Google source).
+	 *
+	 * An already-decoded array is passed through so callers can hand in either.
+	 * Moved here from PostAggregator in SMASH-2076; the old name delegates.
+	 *
+	 * @param  mixed $json_data Raw column value, or an already-decoded review.
+	 * @return array|null       Decoded review, or null when it is not one.
+	 */
+	public static function decode_review_json($json_data)
+	{
+		if (is_array($json_data)) {
+			return $json_data;
+		}
+		if (!is_string($json_data) || $json_data === '') {
+			return null;
+		}
+		$decoded = json_decode($json_data, true);
+
+		return is_array($decoded) ? $decoded : null;
+	}
+
+	/**
 	 * Narrow a payload value to a string before handing it to a sanitiser.
 	 *
 	 * Shortcode attributes and JSON-decoded review payloads are `mixed`. A blind
@@ -2273,18 +2343,152 @@ class Util
 			return $version;
 		}
 
-		$path = SBR_PLUGIN_DIR . ltrim((string) $relative, '/');
-
 		// A missing or unreadable asset is not a reason to fail the enqueue — fall
 		// back to the plugin version, which is what shipped before this existed.
-		if (! is_readable($path)) {
-			return $version;
+		return self::file_version(SBR_PLUGIN_DIR . ltrim((string) $relative, '/'), $version) ?? $version;
+	}
+
+	/**
+	 * Enqueue the shared customizer app (`sb-customizer-app`) and, in production, its stylesheet.
+	 *
+	 * Off production the dev server serves main.js and injects its own CSS, so nothing is versioned
+	 * by a build file it does not load — that would report a miss on every page of a dev install.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_customizer_app()
+	{
+		$js_file    = 'http://localhost:3000/static/js/main.js';
+		$js_version = null;
+
+		if (SB_Utils::is_production()) {
+			wp_enqueue_style(
+				'sb-customizer-style',
+				SB_CUSTOMIZER_ASSETS . '/build/static/css/main.css',
+				array(),
+				self::customizer_asset_version('build/static/css/main.css')
+			);
+
+			$js_file    = SB_CUSTOMIZER_ASSETS . '/build/static/js/main.js';
+			$js_version = self::customizer_asset_version('build/static/js/main.js');
+		}
+
+		wp_enqueue_script('sb-customizer-app', $js_file, array( 'wp-i18n', 'wp-api-fetch', 'jquery' ), $js_version, true);
+	}
+
+	/**
+	 * asset_version() for the shared customizer bundle, read from the copy the browser loads.
+	 *
+	 * Not quiet on a miss of the served file: SBRVER still lets the enqueue work, but _doing_it_wrong()
+	 * reports it, because a silent SBRVER is the 30-day stale bundle asset_version() was written to stop.
+	 * An unmappable URL (a CDN) is not reported: the copy it falls back to is not the one served.
+	 *
+	 * @param string $relative Path under sb-customizer/, e.g. 'build/static/js/main.js'.
+	 *
+	 * @return string|false
+	 */
+	public static function customizer_asset_version($relative)
+	{
+		$version = defined('SBRVER') ? SBRVER : false;
+		$path    = self::customizer_asset_path($relative);
+
+		// A URL we cannot map (a CDN) is a blind spot: stat our own copy, as before SMASH-2076, but
+		// stay quiet on a miss, since that copy is not the file served.
+		if ($path === '') {
+			return self::file_version(self::own_customizer_path($relative), $version) ?? $version;
+		}
+
+		$stamped = self::file_version($path, $version);
+
+		if ($stamped !== null) {
+			return $stamped;
+		}
+
+		_doing_it_wrong(
+			__METHOD__,
+			sprintf(
+				'Customizer bundle file %1$s (served from %2$s) is not readable at %3$s. It is versioned by the plugin version instead, so a rebuilt bundle keeps its cached URL.',
+				esc_html(ltrim((string) $relative, '/')),
+				esc_html(defined('SB_CUSTOMIZER_ASSETS') ? (string) SB_CUSTOMIZER_ASSETS : ''),
+				esc_html($path)
+			),
+			''
+		);
+
+		return $version;
+	}
+
+	/**
+	 * Filesystem path of a customizer bundle file in the copy SB_CUSTOMIZER_ASSETS serves.
+	 *
+	 * Not SBR_PLUGIN_DIR: bootstrap.php:49 defines that constant behind `! defined()`, so
+	 * another Smash Balloon plugin's vendor copy can own it.
+	 *
+	 * @param string $relative Path under sb-customizer/, e.g. 'build/static/js/main.js'.
+	 *
+	 * @return string Path, or '' when the URL is not under wp-content (a CDN, a relocated content dir).
+	 */
+	public static function customizer_asset_path($relative)
+	{
+		if (! defined('SB_CUSTOMIZER_ASSETS')) {
+			// Nothing has defined it yet (unit tests, direct calls): our own copy is the one this build would use.
+			return self::own_customizer_path($relative);
+		}
+
+		if (! defined('WP_CONTENT_URL') || ! defined('WP_CONTENT_DIR')) {
+			return '';
+		}
+
+		// TODO(SMASH-2715): this repeats sb-customizer's SB_Utils::served_path() — call that instead — sb-customizer#259 is not merged or pinned here yet.
+		// Scheme-less: plugin_dir_url() follows the request, so http/https can differ from WP_CONTENT_URL.
+		$strip = static function ($value) {
+			return (string) preg_replace('#^https?://#', '', (string) $value);
+		};
+
+		$base = rtrim($strip(WP_CONTENT_URL), '/');
+		$here = rtrim($strip(SB_CUSTOMIZER_ASSETS), '/') . '/' . ltrim((string) $relative, '/');
+
+		if ($base === '' || (string) WP_CONTENT_DIR === '' || strpos($here, $base . '/') !== 0) {
+			return '';
+		}
+
+		return rtrim((string) WP_CONTENT_DIR, '/') . substr($here, strlen($base));
+	}
+
+	/**
+	 * This plugin's own vendored copy of a customizer bundle file.
+	 *
+	 * @param string $relative Path under sb-customizer/.
+	 *
+	 * @return string Path, or '' when SBR_PLUGIN_DIR is not defined.
+	 */
+	private static function own_customizer_path($relative)
+	{
+		if (! defined('SBR_PLUGIN_DIR')) {
+			return '';
+		}
+
+		return SBR_PLUGIN_DIR . 'vendor/smashballoon/customizer/sb-common/sb-customizer/' . ltrim((string) $relative, '/');
+	}
+
+	/**
+	 * `<version>.<mtime>` for a readable file, or null.
+	 *
+	 * @param string       $path    Absolute path.
+	 * @param string|false $version Plugin version, or false when unknown.
+	 *
+	 * @return string|null
+	 */
+	private static function file_version($path, $version)
+	{
+		if ($path === '' || ! is_readable($path)) {
+			return null;
 		}
 
 		$mtime = filemtime($path);
 
 		if ($mtime === false) {
-			return $version;
+			return null;
 		}
 
 		return (is_string($version) && $version !== '' ? $version : '0') . '.' . $mtime;

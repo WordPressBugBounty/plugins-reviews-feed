@@ -252,30 +252,31 @@ class BadgeEmailAvailabilityTest extends TestCase
 			'nothing consults GD after Imagick fails'
 		);
 
+		// The GD rung draws the draw-list since SMASH-2074, through render_png_gd().
 		$this->assertStringContainsString(
-			'SBR_Badge_Gd::render(',
+			'self::render_png_gd(',
 			$after,
 			'GD is consulted but never asked to draw'
 		);
 	}
 
 	/**
-	 * Both payload sites gate the URL on the snippet.
+	 * The page-load payload gates the URL on the snippet.
 	 *
-	 * Asserted on the source because both live inside handlers that end in
-	 * wp_send_json_*(), which exits and the unit shim cannot represent.
+	 * Asserted on the source because it lives in enqueue_assets(), which needs an
+	 * admin screen. The save response's gate is driven behaviourally in
+	 * BadgeSaveResponseTest since SMASH-2074, so it is not counted here.
 	 *
 	 * @return void
 	 */
 	public function test_both_payload_sites_gate_the_url_on_a_real_render()
 	{
-		$src = $this->builder();
+		$src = \SbrPhpSource::code_only($this->builder());
 
-		// Two: the page-load payload and the save response.
 		$this->assertSame(
-			2,
-			preg_match_all('/\$snippet === \'\'\s*\?\s*\'\'\s*:\s*SBR_Badge_Image::url\(/', $src),
-			'both the page-load payload and the save response must gate imageURL on the snippet'
+			1,
+			preg_match_all('/\[\'trustBadges\'\]\[\'imageURL\'\]\s*=\s*\$snippet === \'\'\s*\?\s*\'\'\s*:\s*SBR_Badge_Image::url\(/', $src),
+			'the page-load payload must gate imageURL on the snippet'
 		);
 
 		// And neither may hand out an ungated URL any more.
@@ -296,10 +297,11 @@ class BadgeEmailAvailabilityTest extends TestCase
 	{
 		$src = $this->builder();
 
+		// The page-load site. The save path is driven in BadgeSaveResponseTest.
 		$this->assertSame(
-			2,
-			preg_match_all('/\[\'emailBlocked\'\]\s*=\s*self::email_blocked_reason\(\$snippet\)/', $src),
-			'both payload sites must carry the reason'
+			1,
+			preg_match_all('/\[\'trustBadges\'\]\[\'emailBlocked\'\]\s*=\s*self::email_blocked_reason\(\$snippet\)/', \SbrPhpSource::code_only($src)),
+			'the page-load payload must carry the reason'
 		);
 
 		$reason = new \ReflectionMethod(

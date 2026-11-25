@@ -34,7 +34,7 @@ class FeedLocationsWpdbDouble
 	/** @var array<int, array<string, mixed>> Post rows: ID, post_title, post_type, post_status, post_date, post_content. */
 	public $rows = array();
 
-	/** @var array<int, array<string, mixed>> postmeta rows: post_id, meta_value. */
+	/** @var array<int, array<string, mixed>> postmeta rows: post_id, meta_value, and optionally meta_key. */
 	public $meta_rows = array();
 
 	/** @var array<int, string> Every SQL string that reached get_col()/get_results(). */
@@ -99,7 +99,7 @@ class FeedLocationsWpdbDouble
 
 		if (false !== strpos($sql, $this->postmeta)) {
 			$ids = array();
-			foreach ($this->meta_rows as $meta_row) {
+			foreach ($this->rows_for_queried_keys($sql) as $meta_row) {
 				$ids[] = (int) $meta_row['post_id'];
 			}
 
@@ -144,11 +144,11 @@ class FeedLocationsWpdbDouble
 			// badge store's meta scan selects by meta_key alone — so every row is a
 			// candidate. Filtering on an empty list would silently answer nothing.
 			if (empty($ids)) {
-				return $this->meta_rows;
+				return $this->rows_for_queried_keys($sql);
 			}
 
 			$matched = array();
-			foreach ($this->meta_rows as $meta_row) {
+			foreach ($this->rows_for_queried_keys($sql) as $meta_row) {
 				$post_id = isset($meta_row['post_id']) ? $meta_row['post_id'] : ( isset($meta_row['ID']) ? $meta_row['ID'] : 0 );
 
 				if (in_array((int) $post_id, $ids, true)) {
@@ -177,6 +177,37 @@ class FeedLocationsWpdbDouble
 		);
 
 		return $matched;
+	}
+
+	/**
+	 * Meta rows whose meta_key the query's `meta_key IN (...)` names, so a key the scan
+	 * does not ask for is not served (SMASH-2298). A row with no meta_key predates that
+	 * and is served to every query, as before.
+	 *
+	 * @param string $sql
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rows_for_queried_keys($sql)
+	{
+		if (preg_match('/meta_key IN \\(([^)]*)\\)/', $sql, $m) !== 1) {
+			return $this->meta_rows;
+		}
+
+		$keys = array_map(
+			static function ($key) {
+				return trim(trim($key), "'");
+			},
+			explode(',', $m[1])
+		);
+
+		$rows = array();
+		foreach ($this->meta_rows as $meta_row) {
+			if (! isset($meta_row['meta_key']) || in_array((string) $meta_row['meta_key'], $keys, true)) {
+				$rows[] = $meta_row;
+			}
+		}
+
+		return $rows;
 	}
 
 	/**

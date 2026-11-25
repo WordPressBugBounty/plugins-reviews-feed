@@ -34,12 +34,15 @@ include __DIR__ . '/tb-view-defaults.php';
 		}
 		?>
 
-		<?php if ($sbr_badge['show_count'] && $sbr_badge['is_rated']) { ?>
+		<?php $sbr_badge_count_shown = $sbr_badge['show_count'] && $sbr_badge['is_rated']; ?>
+		<?php if ($sbr_badge_count_shown) { ?>
 			<span class="sbr-tb-cnt"><?php echo esc_html($sbr_badge['count_on_label']); ?></span>
 		<?php } ?>
 
 		<?php
 		if ($sbr_badge['show_logos']) {
+			// "N reviews on Google" already says the platform; naming the mark too reads it twice.
+			$sbr_badge_logos_named_in_text = $sbr_badge_count_shown && ! empty($sbr_badge['count_names_platform']);
 			include __DIR__ . '/logos.php';
 		}
 		?>

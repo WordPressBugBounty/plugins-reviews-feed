@@ -160,6 +160,8 @@ class SBR_Settings_Builder extends Settings_Builder {
 			'sourcesList' => SBR_Sources::get_sources_list(),
 			'sourcesCount' => SBR_Sources::get_sources_count(),
 			'providers' => Util::get_providers(),
+			// Every platform's name, disabled and form platforms included.
+			'providerLabels' => Util::get_provider_labels(),
 			'feedsList' => DB::get_feeds_list(),
 			'feedsCount' => DB::feeds_list_count(),
 			'connectFBUrls' => sbr_get_fb_connection_urls(true),

@@ -192,6 +192,190 @@ class Smash1610RelayErrorAtFeedCreationTest extends TestCase
 		$this->assertStringContainsString('(weirdId)', $relay[0]['message']);
 	}
 
+	/**
+	 * SMASH-1787 gap 1 / SMASH-2789: a licence refusal says what to do, keyed by the relay's fixed `licenseIssue`
+	 * strings (LimitReviewsRequest::limitReviewsLicense), never by echoing them.
+	 *
+	 * @return array<string, array{0: string|null, 1: string, 2: string}>
+	 */
+	public static function licence_refusals(): array
+	{
+		return [
+			'expired'     => [ 'License is expired', 'license has expired', 'If you have already renewed' ],
+			'deactivated' => [ 'License is deactivated for this website', "isn't active on this site", 'click Deactivate if you see it, then Activate' ],
+			'unknown'     => [ 'Unknow License issue', "couldn't confirm your license", 'click Deactivate if you see it, then Activate' ],
+			'missing'     => [ null, "couldn't confirm your license", 'click Deactivate if you see it, then Activate' ],
+			'unexpected'  => [ '<b>RELAY-WORDING</b>', "couldn't confirm your license", 'click Deactivate if you see it, then Activate' ],
+		];
+	}
+
+	/** The editor message for a reviewsLicenseNotValid refusal carrying $issue (and $code, when the relay sends one). */
+	private function licence_refusal_message(?string $issue, ?string $code = null): string
+	{
+		$data = [ 'id' => 'reviewsLicenseNotValid', 'type' => 'reviews', 'code' => 403, 'provider' => 'trustpilot', 'success' => false ];
+		if ($issue !== null) {
+			$data['licenseIssue'] = $issue;
+		}
+		if ($code !== null) {
+			$data['licenseIssueCode'] = $code;
+		}
+		$this->relay_answers((string) json_encode([ 'success' => false, 'data' => $data ]), 403);
+		$feed = $this->feed();
+
+		$feed->api_request([ $this->source('licence.example') ]);
+
+		$relay = $feed->get_relay_errors();
+		$this->assertCount(1, $relay);
+		$this->assertSame('reviewsLicenseNotValid', $relay[0]['id']);
+		$this->assertStringNotContainsString('(reviewsLicenseNotValid)', $relay[0]['message'], 'No bare error code.');
+		$this->assertStringNotContainsString('RELAY-WORDING', $relay[0]['message'], 'The relay string is never echoed.');
+
+		return $relay[0]['message'];
+	}
+
+	/**
+	 * Pro: the licence box is on Settings > General and Clear All Caches on Settings > Feeds, so the copy names both.
+	 *
+	 * @dataProvider licence_refusals
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_licence_refusal_says_why_and_what_to_do(?string $issue, string $why, string $todo): void
+	{
+		define('SBR_PRO', true);
+		$this->local_licence('qa-key', 'valid');
+
+		$message = $this->licence_refusal_message($issue);
+
+		$this->assertStringContainsString($why, $message);
+		$this->assertStringContainsString($todo, $message);
+		$this->assertStringContainsString('Reviews Feed > Settings. On the General tab, under License Key,', $message);
+		$this->assertStringContainsString('open the Feeds tab and click Clear All Caches', $message);
+	}
+
+	/**
+	 * SMASH-2794: the relay's `licenseIssueCode` decides the advice when present; the `licenseIssue` text is the
+	 * fallback for a relay that predates the code. Each row's text contradicts its code where it can, so a row
+	 * only passes when the code is the one being read.
+	 *
+	 * @return array<string, array{0: string|null, 1: string|null, 2: string, 3: string}>
+	 */
+	public static function licence_codes(): array
+	{
+		return [
+			'expired code, reworded text'      => [ 'Your licence ran out', 'expired', 'license has expired', 'If you have already renewed' ],
+			'deactivated code beats the text'  => [ 'License is expired', 'deactivated', "isn't active on this site", 'click Deactivate if you see it, then Activate' ],
+			'unknown code beats the text'      => [ 'License is expired', 'unknown', "couldn't confirm your license", 'click Deactivate if you see it, then Activate' ],
+			'code only, no text'               => [ null, 'deactivated', "isn't active on this site", 'click Deactivate if you see it, then Activate' ],
+			'older relay: no code, text maps'  => [ 'License is deactivated for this website', null, "isn't active on this site", 'click Deactivate if you see it, then Activate' ],
+			'unrecognised code: text decides'  => [ 'License is expired', 'suspended', 'license has expired', 'If you have already renewed' ],
+			'unrecognised code, unknown text'  => [ 'Something new', 'suspended', "couldn't confirm your license", 'click Deactivate if you see it, then Activate' ],
+			'empty code: text decides'         => [ 'License is deactivated for this website', '', "isn't active on this site", 'click Deactivate if you see it, then Activate' ],
+		];
+	}
+
+	/**
+	 * @dataProvider licence_codes
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_the_licence_issue_code_is_preferred_over_the_text(?string $issue, ?string $code, string $why, string $todo): void
+	{
+		define('SBR_PRO', true);
+		$this->local_licence('qa-key', 'valid');
+
+		$message = $this->licence_refusal_message($issue, $code);
+
+		$this->assertStringContainsString($why, $message);
+		$this->assertStringContainsString($todo, $message);
+		$this->assertStringNotContainsString('suspended', $message, 'The relay code is never echoed.');
+	}
+
+	/**
+	 * A code that is not a string (a malformed envelope) is ignored, never cast into a match.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_non_string_code_falls_back_to_the_text(): void
+	{
+		define('SBR_PRO', true);
+		$this->local_licence('qa-key', 'valid');
+		$data = [ 'id' => 'reviewsLicenseNotValid', 'success' => false, 'licenseIssue' => 'License is expired', 'licenseIssueCode' => [ 'deactivated' ] ];
+		$this->relay_answers((string) json_encode([ 'success' => false, 'data' => $data ]), 403);
+		$feed = $this->feed();
+
+		$feed->api_request([ $this->source('licence.example') ]);
+
+		$relay = $feed->get_relay_errors();
+		$this->assertCount(1, $relay);
+		$this->assertStringContainsString('license has expired', $relay[0]['message']);
+	}
+
+	/** The plugin's own licence state, which decides whether Settings is in the menu (check_license_valid()). */
+	private function local_licence(string $key, string $status): void
+	{
+		global $wp_options_mock;
+		$wp_options_mock['sbr_settings'] = [ 'license_key' => $key, 'license_status' => $status ];
+	}
+
+	/**
+	 * Local licence states where check_license_valid() fails: no key, a key the server marked invalid, and a key kept
+	 * after Deactivate with an empty status (LicenseManagerService::clear_local_license_state()).
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string|null}>
+	 */
+	public static function local_licences_without_settings(): array
+	{
+		return [
+			'no key, expired'          => [ '', '', 'License is expired' ],
+			'invalid key, deactivated' => [ 'qa-key', 'invalid', 'License is deactivated for this website' ],
+			'deactivated key, unknown' => [ 'qa-key', '', 'Unknow License issue' ],
+			'no key, missing issue'    => [ '', '', null ],
+		];
+	}
+
+	/**
+	 * Pro with no valid local licence: Settings is not in the menu (SBR_Settings_Builder add_to_menu), and All Feeds
+	 * shows the key field instead (DashboardScreen.js mirrors check_license_valid()), so the advice names that screen.
+	 *
+	 * @dataProvider local_licences_without_settings
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_on_pro_without_a_valid_local_licence_the_advice_names_the_key_screen(string $key, string $status, ?string $issue): void
+	{
+		define('SBR_PRO', true);
+		$this->local_licence($key, $status);
+
+		$message = $this->licence_refusal_message($issue);
+
+		$this->assertStringContainsString("Your license isn't active in the plugin on this site", $message);
+		$this->assertStringContainsString('go to Reviews Feed > All Feeds, check or paste your key under Activate your plugin to get started, and click Activate.', $message);
+		$this->assertStringContainsString('After that, go to Reviews Feed > Settings, open the Feeds tab and click Clear All Caches.', $message);
+		$this->assertStringNotContainsString('On the General tab', $message, 'Settings is hidden until the licence is active.');
+	}
+
+	/**
+	 * Free has no Activate or Deactivate (ManageLicenseKeyFree.js), only a key field and Install Pro, yet the relay
+	 * refuses on the licence row stored for the site, so a site moved from Pro back to Free can still get this.
+	 *
+	 * @dataProvider licence_refusals
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_on_free_a_licence_refusal_gives_steps_free_can_follow(?string $issue): void
+	{
+		$this->assertFalse(defined('SBR_PRO'), 'Free edition.');
+
+		$message = $this->licence_refusal_message($issue);
+
+		$this->assertStringContainsString('still linked to a Reviews Feed Pro license', $message);
+		$this->assertStringContainsString('on the General tab, and click Install Pro', $message);
+		$this->assertStringNotContainsString('Activate', $message, 'Free has no Activate button.');
+		$this->assertStringContainsString('open the Feeds tab and click Clear All Caches', $message);
+	}
+
 	public function test_an_id_with_nothing_usable_still_counts_as_a_refusal(): void
 	{
 		$this->relay_answers('{"success":false,"data":{"id":"!!!","success":false}}', 403);

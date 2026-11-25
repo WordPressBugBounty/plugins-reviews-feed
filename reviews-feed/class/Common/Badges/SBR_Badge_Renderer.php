@@ -2296,6 +2296,11 @@ class SBR_Badge_Renderer
 			'providers'      => isset($aggregate['providers']) && is_array($aggregate['providers'])
 				? $aggregate['providers']
 				: array(),
+			// True when count_on_label already says the one mark's platform, so
+			// medal.php can keep logos.php from naming it a second time.
+			'count_names_platform' => $provider !== ''
+				&& count($aggregate_providers_count) === 1
+				&& $provider === self::provider_label_or_slug((string) reset($aggregate_providers_count)),
 			'footer_text'    => $args['footer_text'],
 			'footer_url'     => $args['footer_url'],
 			'is_rated'       => $is_rated,
@@ -2451,6 +2456,26 @@ class SBR_Badge_Renderer
 		}
 
 		return '';
+	}
+
+	/**
+	 * A name for a provider that is never empty: the display name, else the slug.
+	 *
+	 * For labels that must say something, such as the accessible name on a
+	 * platform mark. Reads Util::get_provider_labels(), which also names disabled
+	 * and form platforms; a type it lacks reads as its capitalised slug, the
+	 * fallback sb-customizer's getProviderLabel() uses.
+	 *
+	 * @param string $slug Provider slug, e.g. 'google'.
+	 *
+	 * @return string
+	 */
+	public static function provider_label_or_slug($slug)
+	{
+		$slug   = (string) $slug;
+		$labels = Util::get_provider_labels();
+
+		return isset($labels[ $slug ]) ? $labels[ $slug ] : ucfirst($slug);
 	}
 
 	/**

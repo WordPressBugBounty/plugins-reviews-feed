@@ -55,6 +55,7 @@ $sbr_badge = array_merge(
 		'count_raw_label'   => '',
 		'count_based_label' => '',
 		'count_on_label'    => '',
+		'count_names_platform' => false,
 		// Marks
 		'show_logos'        => false,
 		'logo_style'        => 'icon',

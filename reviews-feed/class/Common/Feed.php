@@ -1410,6 +1410,43 @@ class Feed
 	}
 
 	/**
+	 * What a licence refusal means and what to do (SMASH-1787 gap 1). Keyed by the relay's `licenseIssueCode`
+	 * (SMASH-2794), else by its fixed `licenseIssue` strings for an older relay (sb-relay
+	 * LimitReviewsRequest::limitReviewsLicense()); neither is ever shown.
+	 * The relay refuses on the licence stored for the site, not the edition, so Free gets steps its Settings can do.
+	 *
+	 * @param mixed $issue The envelope's `licenseIssue`.
+	 * @param mixed $code  The envelope's `licenseIssueCode`; absent on a relay that predates it.
+	 * @return string
+	 */
+	private static function license_refusal_reason($issue, $code = null)
+	{
+		if (! Util::sbr_is_pro()) {
+			return __("This site is still linked to a Reviews Feed Pro license that can't be used right now, so new reviews can't be fetched for this source. If that license has expired, renew it from your Smash Balloon account. Then go to Reviews Feed > Settings, enter the license key under License Key on the General tab, and click Install Pro. After that, open the Feeds tab and click Clear All Caches.", 'reviews-feed');
+		}
+		// Settings is only in the menu while check_license_valid() (SBR_Settings_Builder::__construct()); in that case
+		// All Feeds shows the key field, prefilled with any saved key (DashboardScreen.js, LicenseFlowScreen.js).
+		if (! check_license_valid()) {
+			return __("Your license isn't active in the plugin on this site, so new reviews can't be fetched for this source. If it has expired, renew it from your Smash Balloon account first. Then go to Reviews Feed > All Feeds, check or paste your key under Activate your plugin to get started, and click Activate. After that, go to Reviews Feed > Settings, open the Feeds tab and click Clear All Caches.", 'reviews-feed');
+		}
+		$by_text = array(
+			'License is expired'                      => 'expired',
+			'License is deactivated for this website' => 'deactivated',
+		);
+		if (! in_array($code, array( 'expired', 'deactivated', 'unknown' ), true)) {
+			$code = is_string($issue) ? ( $by_text[ $issue ] ?? 'unknown' ) : 'unknown';
+		}
+		if ($code === 'expired') {
+			return __("Your Reviews Feed Pro license has expired, so new reviews can't be fetched for this source. Renew it from your Smash Balloon account. If you have already renewed, go to Reviews Feed > Settings. On the General tab, under License Key, click Deactivate if you see it, then Activate. After that, open the Feeds tab and click Clear All Caches.", 'reviews-feed');
+		}
+		if ($code === 'deactivated') {
+			return __("Your license isn't active on this site, so new reviews can't be fetched for this source. Go to Reviews Feed > Settings. On the General tab, under License Key, click Deactivate if you see it, then Activate. After that, open the Feeds tab and click Clear All Caches.", 'reviews-feed');
+		}
+
+		return __("The reviews server couldn't confirm your license for this site, so new reviews can't be fetched for this source. Go to Reviews Feed > Settings. On the General tab, under License Key, click Deactivate if you see it, then Activate. After that, open the Feeds tab and click Clear All Caches.", 'reviews-feed');
+	}
+
+	/**
 	 * Record a relay refusal as a feed error carrying its id (SMASH-1610).
 	 *
 	 * The text is ours, keyed by id, not the relay's `message`: relay strings can echo request input.
@@ -1430,7 +1467,9 @@ class Feed
 			? self::provider_key_reason((string) ($request['provider'] ?? ''), $response['status'] ?? null)
 			: null;
 
-		if ($error_id === 'freeReviewsLimitExceeded') {
+		if ($error_id === 'reviewsLicenseNotValid') {
+			$reason = self::license_refusal_reason($response['licenseIssue'] ?? null, $response['licenseIssueCode'] ?? null);
+		} elseif ($error_id === 'freeReviewsLimitExceeded') {
 			// Provider-neutral on purpose: this also fires for sources with no API-key field (Trustpilot, sb-relay LimitReviewsRequest).
 			$reason = __("This source has reached the number of reviews the plugin can fetch on your current plan, so new reviews can't be fetched for it right now.", 'reviews-feed');
 		} elseif ($key_reason !== null) {

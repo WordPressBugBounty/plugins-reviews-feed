@@ -247,8 +247,8 @@ $link_url = $content_settings['link_url'] ?? '';
 							loading="lazy"
 							onerror="this.onerror=null;this.src='<?php echo esc_url($fallback_avatar); ?>';"
 						/>
-						<?php if ($show_platform) : ?>
-						<span class="sbr-review-alert__provider-badge" data-provider="<?php echo esc_attr($provider); ?>">
+						<?php if ($show_platform) : // The icon file is aria-hidden; this badge is the only place the popup names the platform. ?>
+						<span class="sbr-review-alert__provider-badge" data-provider="<?php echo esc_attr($provider); ?>" role="img" aria-label="<?php echo esc_attr(SBR_Review_Alert_Frontend::platform_aria_label((string) $provider)); ?>">
 							<?php echo DisplayElements::get_provider_icon($provider); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG content from trusted source ?>
 						</span>
 						<?php endif; ?>

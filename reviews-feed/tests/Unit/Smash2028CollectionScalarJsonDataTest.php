@@ -32,6 +32,12 @@ final class Smash2028CollectionScalarJsonDataTest extends TestCase
 	/** @var list<string> */
 	private $temp_files = [];
 
+	/** Keys the site no longer has, as after a salt change. */
+	private const ROTATED_KEYS = array( 'key' => 'rotated-away-key', 'salt' => 'rotated-away-salt' );
+
+	/** @var string What the last drive_duplicate_collection() run echoed. */
+	private $duplicate_output = '';
+
 	/** The permissive globals this fixture sets, named once so the test below reads the same list. */
 	public const AUTH_GLOBALS = array( 'sbr_test_nonce_ok', 'sbr_test_user_can' );
 
@@ -104,24 +110,16 @@ final class Smash2028CollectionScalarJsonDataTest extends TestCase
 
 	public function test_duplicate_collection_keeps_facebook_recommendation_stars(): void
 	{
-		$facebook = function (string $id, string $name, $rating): array {
+		$rated = function (string $id, string $name, $rating): array {
 			$review = $this->review($id, $name, 5);
-			$review['rating']   = $rating;
-			$review['provider'] = ['name' => 'facebook'];
+			$review['rating'] = $rating;
 			return $review;
 		};
-		// As stored: Facebook rows carry provider 'facebook' and encrypted json_data (should_encrypt()).
-		$stored = function (int $id, array $review): array {
-			$row = $this->collection_row($id, $review);
-			$row['provider']  = 'facebook';
-			$row['json_data'] = (new \SmashBalloon\Reviews\Common\Helpers\Data_Encryption())->maybe_encrypt($row['json_data']);
-			return $row;
-		};
 		$wpdb = $this->drive_duplicate_collection([
-			$stored(1, $facebook('r1', 'Ada', 'positive')),
-			$stored(2, $facebook('r2', 'Ben', 'negative')),
+			$this->facebook_row(1, $rated('r1', 'Ada', 'positive')),
+			$this->facebook_row(2, $rated('r2', 'Ben', 'negative')),
 			$this->collection_row(3, $this->review('r3', 'Cyd', 4)),
-			$stored(4, $facebook('r4', 'Dee', '')),
+			$this->facebook_row(4, $rated('r4', 'Dee', '')),
 		]);
 
 		// Rows are copied in order and Facebook rows are stored encrypted, so they're matched by position.
@@ -152,6 +150,194 @@ final class Smash2028CollectionScalarJsonDataTest extends TestCase
 			}
 		}
 		return $out;
+	}
+
+	/*
+	|--------------------------------------------------------------------------
+	| SMASH-2487 — the response says how many reviews the copy left out
+	|--------------------------------------------------------------------------
+	| Rows encrypted under keys the site no longer has can't be decoded, so the
+	| copy skips them; the count and a message now ride on the success payload.
+	*/
+
+	public function test_duplicate_collection_counts_the_reviews_it_could_not_copy(): void
+	{
+		$wpdb = $this->drive_duplicate_collection([
+			$this->collection_row(1, $this->review('r1', 'Ada', 5)),
+			$this->facebook_row(2, $this->review('r2', 'Ben', 4), self::ROTATED_KEYS),
+			$this->facebook_row(3, $this->review('r3', 'Cyd', 3)),
+			$this->facebook_row(4, $this->review('r4', 'Dee', 2), self::ROTATED_KEYS),
+			$this->collection_row_with_raw_json(5, '"just a string"'),
+		]);
+		$response = $this->duplicate_response();
+
+		$this->assertCount(2, $wpdb->inserted_post_ids(), 'the two readable reviews were copied');
+		$this->assertSame(3, $response['skippedCount'], 'two undecryptable rows and one non-review row');
+		$this->assertSame(
+			"Collection duplicated, but 3 reviews couldn't be copied. The original collection is unchanged.",
+			$response['message']
+		);
+	}
+
+	public function test_duplicate_collection_uses_the_singular_message_for_one_skipped_review(): void
+	{
+		$this->drive_duplicate_collection([
+			$this->collection_row(1, $this->review('r1', 'Ada', 5)),
+			$this->facebook_row(2, $this->review('r2', 'Ben', 4), self::ROTATED_KEYS),
+		]);
+		$response = $this->duplicate_response();
+
+		$this->assertSame(1, $response['skippedCount']);
+		$this->assertSame(
+			"Collection duplicated, but 1 review couldn't be copied. The original collection is unchanged.",
+			$response['message']
+		);
+	}
+
+	/**
+	 * BC: read as CollectionsList.js reads it. Passes on the code before SMASH-2487 too:
+	 * the same bare payload, and no `message` on a full copy, so the existing toast still shows.
+	 */
+	public function test_duplicate_collection_full_copy_keeps_the_existing_response_shape(): void
+	{
+		$this->drive_duplicate_collection([
+			$this->collection_row(1, $this->review('r1', 'Ada', 5)),
+			$this->facebook_row(2, $this->review('r2', 'Ben', 4)),
+		]);
+		$response = $this->duplicate_response();
+
+		$this->assertArrayHasKey('sourcesCount', $response);
+		$this->assertIsArray($response['sourcesList']);
+		$this->assertArrayNotHasKey('message', $response);
+		$this->assertArrayNotHasKey('success', $response, 'still a bare payload, not a wp_send_json_* envelope');
+	}
+
+	public function test_duplicate_collection_counts_a_review_that_decodes_but_fails_to_insert(): void
+	{
+		$wpdb = $this->drive_duplicate_collection(
+			[
+				$this->collection_row(1, $this->review('r1', 'Ada', 5)),
+				$this->collection_row(2, $this->review('r2', 'Ben', 4)),
+				$this->collection_row(3, $this->review('r3', 'Cyd', 3)),
+			],
+			[2]
+		);
+		$response = $this->duplicate_response();
+
+		$this->assertCount(2, $wpdb->inserted_post_ids(), 'the second INSERT failed');
+		$this->assertSame(1, $response['skippedCount'], 'a failed write is a review the copy left out');
+		$this->assertSame(
+			"Collection duplicated, but 1 review couldn't be copied. The original collection is unchanged.",
+			$response['message']
+		);
+	}
+
+	public function test_duplicate_collection_adds_write_failures_to_decode_failures(): void
+	{
+		$wpdb = $this->drive_duplicate_collection(
+			[
+				$this->collection_row(1, $this->review('r1', 'Ada', 5)),
+				$this->facebook_row(2, $this->review('r2', 'Ben', 4), self::ROTATED_KEYS),
+				$this->collection_row(3, $this->review('r3', 'Cyd', 3)),
+				$this->collection_row(4, $this->review('r4', 'Dee', 2)),
+			],
+			[1]
+		);
+		$response = $this->duplicate_response();
+
+		$this->assertCount(2, $wpdb->inserted_post_ids());
+		$this->assertSame(2, $response['skippedCount'], 'one undecryptable row plus one failed INSERT');
+		$this->assertSame(4, count($wpdb->inserted_post_ids()) + $response['skippedCount'], 'copied + skipped = rows read');
+	}
+
+	/*
+	|--------------------------------------------------------------------------
+	| Pro\SinglePostCache::store() — hands back the $wpdb->query() result
+	|--------------------------------------------------------------------------
+	*/
+
+	public function test_store_returns_the_query_result_on_success(): void
+	{
+		$GLOBALS['wpdb'] = $this->wpdb_double([]);
+
+		$this->assertSame(1, $this->single_post_cache('r1')->store());
+	}
+
+	public function test_store_returns_false_when_the_insert_fails(): void
+	{
+		$wpdb = $this->wpdb_double([]);
+		$wpdb->fail_post_inserts = [1];
+		$GLOBALS['wpdb'] = $wpdb;
+
+		$this->assertFalse($this->single_post_cache('r1')->store());
+	}
+
+	/**
+	 * BC: called as a statement, the way every existing store() caller does. Passes on the code
+	 * before SMASH-2487 too: the row is still written and nothing is thrown or echoed.
+	 */
+	public function test_store_called_as_a_statement_still_writes_the_row(): void
+	{
+		$wpdb = $this->wpdb_double([]);
+		$GLOBALS['wpdb'] = $wpdb;
+
+		ob_start();
+		$this->single_post_cache('r1')->store();
+		$this->assertSame('', (string) ob_get_clean());
+
+		$this->assertSame(['r1'], $wpdb->inserted_post_ids());
+	}
+
+	private function single_post_cache(string $review_id): \SmashBalloon\Reviews\Pro\SinglePostCache
+	{
+		$review = $this->review($review_id, 'Ada', 5);
+		$cache  = new \SmashBalloon\Reviews\Pro\SinglePostCache($review, new \SmashBalloon\Reviews\Pro\MediaFinder($review['source']));
+		$cache->set_provider_id('collection-1');
+
+		return $cache;
+	}
+
+	public function test_duplicate_collection_full_copy_reports_zero_skipped(): void
+	{
+		$wpdb = $this->drive_duplicate_collection([
+			$this->collection_row(1, $this->review('r1', 'Ada', 5)),
+			$this->facebook_row(2, $this->review('r2', 'Ben', 4)),
+		]);
+
+		$this->assertCount(2, $wpdb->inserted_post_ids());
+		$this->assertSame(0, $this->duplicate_response()['skippedCount']);
+	}
+
+	/**
+	 * The decoded JSON the last duplicate_collection() run echoed.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function duplicate_response(): array
+	{
+		$decoded = json_decode($this->duplicate_output, true);
+		$this->assertIsArray($decoded, 'the handler echoed JSON: ' . $this->duplicate_output);
+
+		return $decoded;
+	}
+
+	/**
+	 * A Facebook row as Pro\SinglePostCache stores it: json_data encrypted (should_encrypt()), with the
+	 * site's keys by default. With ROTATED_KEYS, the site no longer has them: maybe_decrypt() hands back
+	 * the ciphertext and decode_review_json() returns null.
+	 *
+	 * @param array<string,mixed>         $review
+	 * @param array{key:string,salt:string}|array{} $keys
+	 * @return array<string,mixed>
+	 */
+	private function facebook_row(int $id, array $review, array $keys = []): array
+	{
+		$review['provider'] = ['name' => 'facebook'];
+		$row = $this->collection_row($id, $review);
+		$row['provider']  = 'facebook';
+		$row['json_data'] = (new \SmashBalloon\Reviews\Common\Helpers\Data_Encryption($keys))->maybe_encrypt($row['json_data']);
+
+		return $row;
 	}
 
 	/*
@@ -432,22 +618,24 @@ final class Smash2028CollectionScalarJsonDataTest extends TestCase
 	 * the $wpdb double so the caller can read the INSERTs off it.
 	 *
 	 * @param array<int,array<string,mixed>> $rows
+	 * @param list<int>                      $fail_post_inserts 1-based posts-table INSERTs that return false.
 	 * @return object
 	 */
-	private function drive_duplicate_collection(array $rows)
+	private function drive_duplicate_collection(array $rows, array $fail_post_inserts = [])
 	{
 		$_POST['collection_id'] = 'collection-1';
 		$wpdb = $this->wpdb_double($rows);
+		$wpdb->fail_post_inserts = $fail_post_inserts;
 		$GLOBALS['wpdb'] = $wpdb;
 
-		$this->withNoDiagnostics(static function () {
+		$this->withNoDiagnostics(function () {
 			ob_start();
 			try {
 				SBR_Feed_Saver_Manager::duplicate_collection();
 			} catch (\SBR_Test_Halt $e) {
 				// wp_die() at the end of the handler.
 			} finally {
-				ob_end_clean();
+				$this->duplicate_output = (string) ob_get_clean();
 			}
 		});
 
@@ -587,9 +775,27 @@ final class Smash2028CollectionScalarJsonDataTest extends TestCase
 				return [];
 			}
 
+			/** @var list<int> 1-based posts-table INSERTs that fail, as wpdb::query() does on a DB error. */
+			public $fail_post_inserts = [];
+
+			/** @var int */
+			private $post_inserts = 0;
+
+			/**
+			 * A failed INSERT is kept out of $queries, so inserted_post_ids() lists only rows written.
+			 *
+			 * @return int|false
+			 */
 			public function query($sql)
 			{
-				$this->queries[] = (string) $sql;
+				$sql = (string) $sql;
+				if (strpos($sql, 'sbr_reviews_posts') !== false && strpos($sql, 'INSERT INTO') !== false) {
+					++$this->post_inserts;
+					if (in_array($this->post_inserts, $this->fail_post_inserts, true)) {
+						return false;
+					}
+				}
+				$this->queries[] = $sql;
 
 				return 1;
 			}

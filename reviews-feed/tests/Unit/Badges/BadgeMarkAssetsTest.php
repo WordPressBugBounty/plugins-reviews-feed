@@ -295,18 +295,12 @@ class BadgeMarkAssetsTest extends TestCase
 				// input, so a hash comparison would fail on every machine but the
 				// one that generated the file. The aspect ratio is what a changed
 				// SVG actually moves.
-				// Trimmed the way build/generate-badge-marks.php trims before it writes,
-				// or an icon with a transparent margin (aliexpress: 128x128 → 99x79)
-				// reads as drift when it is the same artwork.
-				$trimmed = new \Imagick();
-				$trimmed->readImageBlob((string) $fresh['png']);
-				$trimmed->trimImage(0);
-				$trimmed->setImagePage(0, 0, 0, 0);
-
+				// Sized the way build/generate-badge-marks.php writes it, or an icon
+				// with a transparent margin (aliexpress: 128x128 → 99x79) reads as drift.
 				$committed = @getimagesize($path);
-				$rendered  = array( $trimmed->getImageWidth(), $trimmed->getImageHeight() );
+				$rendered  = self::size_as_generated((string) $fresh['png']);
 
-				if (! is_array($committed)) {
+				if (! is_array($committed) || null === $rendered) {
 					continue;
 				}
 
@@ -337,5 +331,67 @@ class BadgeMarkAssetsTest extends TestCase
 			. implode('; ', $drifted)
 			. ' — run build/generate-badge-marks.php'
 		);
+	}
+
+	/**
+	 * A failed trim is compared untrimmed, because that is what the generator then writes.
+	 *
+	 * @return void
+	 */
+	public function test_a_failed_trim_is_sized_untrimmed_like_the_generator()
+	{
+		if (! class_exists('\Imagick')) {
+			$this->markTestSkipped('trim not exercised: this machine has no Imagick');
+		}
+
+		$draw = new \ImagickDraw();
+		$draw->setFillColor(new \ImagickPixel('#000000'));
+		$draw->rectangle(20, 20, 79, 59);
+
+		$canvas = new \Imagick();
+		$canvas->newImage(128, 128, new \ImagickPixel('transparent'));
+		$canvas->setImageFormat('png32');
+		$canvas->drawImage($draw);
+		$png = (string) $canvas->getImageBlob();
+
+		$this->assertSame(array( 60, 40 ), self::size_as_generated($png), 'a working trim crops the margin');
+
+		$failing = new class () extends \Imagick {
+			/**
+			 * @param float $fuzz Unused: this trim always fails.
+			 * @return bool
+			 */
+			public function trimImage($fuzz): bool
+			{
+				throw new \ImagickException('seeded trim failure');
+			}
+		};
+
+		$this->assertSame(array( 128, 128 ), self::size_as_generated($png, $failing), 'the generator keeps the untrimmed PNG');
+	}
+
+	/**
+	 * Width and height of a fresh render as build/generate-badge-marks.php writes it.
+	 *
+	 * @param string        $png     The fresh render.
+	 * @param \Imagick|null $imagick Instance to trim with; a seam for the failure test.
+	 * @return array{0: int, 1: int}|null Null when the render is unreadable.
+	 */
+	private static function size_as_generated($png, $imagick = null)
+	{
+		$imagick = null === $imagick ? new \Imagick() : $imagick;
+
+		// Same try/fallback as the generator's trim (build/generate-badge-marks.php:105-115).
+		try {
+			$imagick->readImageBlob($png);
+			$imagick->trimImage(0);
+			$imagick->setImagePage(0, 0, 0, 0);
+
+			return array( $imagick->getImageWidth(), $imagick->getImageHeight() );
+		} catch (\Throwable $e) {
+			$size = @getimagesizefromstring($png);
+
+			return is_array($size) ? array( $size[0], $size[1] ) : null;
+		}
 	}
 }

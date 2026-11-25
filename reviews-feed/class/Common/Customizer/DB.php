@@ -65,6 +65,34 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 	const FEED_LOCATIONS_VERSION_OPTION = 'sbr_feed_locations_version';
 
 	/**
+	 * Post meta keys page builders keep their layout in: Elementor, SiteOrigin, Beaver Builder, Bricks (page content,
+	 * then the header and footer templates' keys: BRICKS_DB_PAGE_HEADER / _FOOTER).
+	 * The one list the location scan, schema and Trust Badge counts read (SMASH-2298).
+	 */
+	const BUILDER_META_KEYS = array( '_elementor_data', 'panels_data', '_fl_builder_data', '_bricks_page_content_2', '_bricks_page_header_2', '_bricks_page_footer_2' );
+
+	/**
+	 * SiteOrigin's block-editor Layout Block. It keeps its widgets in the block's `panelsData` attribute in post_content,
+	 * not in `panels_data` meta (siteorigin-panels compat/layout-block.php, `render_layout_block()`).
+	 */
+	const SITEORIGIN_LAYOUT_BLOCK = 'siteorigin-panels/layout-block';
+
+	/**
+	 * The constant each builder defines on load, read by active_builder_meta_keys(): siteorigin-panels.php:14,
+	 * class-fl-builder-loader.php:51, and the Bricks theme's functions.php (`BRICKS_VERSION`, "@since 1.0", whatever
+	 * the theme folder is called). A static rather than a const so a test can point it at another name.
+	 *
+	 * @var array<string, string>
+	 */
+	private static $builder_version_constants = array(
+		'panels_data'            => 'SITEORIGIN_PANELS_VERSION',
+		'_fl_builder_data'       => 'FL_BUILDER_VERSION',
+		'_bricks_page_content_2' => 'BRICKS_VERSION',
+		'_bricks_page_header_2'  => 'BRICKS_VERSION',
+		'_bricks_page_footer_2'  => 'BRICKS_VERSION',
+	);
+
+	/**
 	 * Per-request memo, keyed by blog + cache key, so N feeds do not read the
 	 * transient N times.
 	 *
@@ -1194,7 +1222,11 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 
 		// Status labels are translated into the cached rows, and WordPress has a
 		// per-user admin language, so the locale belongs in the key.
-		$cache_key = self::FEED_LOCATIONS_CACHE_KEY . '_v' . self::feed_locations_version() . '_' . get_user_locale();
+		// The scanned key set is in the key too: activating a builder by any route (network, mu-plugin, a theme switch)
+		// changes it without any flush, and a map built without that builder's key would under-report for 12h.
+		$meta_keys = self::feed_location_meta_keys();
+		$cache_key = self::FEED_LOCATIONS_CACHE_KEY . '_v' . self::feed_locations_version() . '_' . get_user_locale()
+			. '_k' . substr(md5(implode(',', $meta_keys)), 0, 8);
 		// The transient is per-blog; the memo has to be too or switch_to_blog()
 		// would hand blog A's map to blog B.
 		$memo_key  = get_current_blog_id() . ':' . $cache_key;
@@ -1226,16 +1258,6 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 			$scan_limit = self::FEED_LOCATIONS_SCAN_LIMIT;
 		}
 
-		/**
-		 * Filters the post meta keys searched for builder-placed feeds.
-		 *
-		 * Elementor keeps its layout in `_elementor_data`; another builder can be
-		 * added here. Mirrors `sbr_badge_instance_meta_keys`.
-		 *
-		 * @param string[] $meta_keys
-		 */
-		$meta_keys = apply_filters('sbr_feed_locations_meta_keys', array('_elementor_data'));
-		$meta_keys = array_values(array_unique(array_filter((array) $meta_keys, 'is_string')));
 		$key_placeholders = empty($meta_keys)
 			? ''
 			: implode(',', array_fill(0, count($meta_keys), '%s'));
@@ -1436,10 +1458,10 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 		// need not contain "reviews-feed" anywhere, and a single hardcoded pre-filter
 		// would drop those rows before the parser ever saw them — reintroducing
 		// "used in 0 places" for exactly the sites that reached for the filter.
-		$markers = array_values(array_unique(array_merge(
+		$markers = self::without_covered_markers(array_values(array_unique(array_merge(
 			array('reviews-feed'),
 			self::builder_widget_types()
-		)));
+		))));
 		$marker_sql = implode(' OR ', array_fill(0, count($markers), 'm.meta_value LIKE %s'));
 
 		$marker_args = array();
@@ -1474,6 +1496,88 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 		}
 
 		return array_map('intval', (array) $ids);
+	}
+
+	/**
+	 * Drop each LIKE marker that contains another one: a row matching `%sb-reviews-feed%` already matches
+	 * `%reviews-feed%`, and each extra OR is another pass over every non-matching LONGTEXT row (SMASH-2298).
+	 *
+	 * @param string[] $markers
+	 *
+	 * @return string[]
+	 */
+	private static function without_covered_markers(array $markers)
+	{
+		return array_values(array_filter(
+			$markers,
+			static function ($marker) use ($markers) {
+				foreach ($markers as $other) {
+					if ($other !== $marker && $other !== '' && strpos($marker, $other) !== false) {
+						return false;
+					}
+				}
+				return true;
+			}
+		));
+	}
+
+	/**
+	 * BUILDER_META_KEYS minus the builders that are not running. A layout whose builder is inactive renders nothing,
+	 * and its leftover rows would only cost the scan a read (SMASH-2298). Elementor is always scanned, as before.
+	 *
+	 * @return string[]
+	 *
+	 * @since X.X
+	 */
+	public static function active_builder_meta_keys()
+	{
+		$active = array( '_elementor_data' => true );
+		foreach (self::$builder_version_constants as $key => $constant) {
+			$active[ $key ] = defined($constant);
+		}
+		// Fallback for a read before the theme's functions.php loads (e.g. WP-CLI --skip-themes): the documented
+		// `bricks` folder. get_template() is the parent, so a Bricks child theme matches too.
+		$bricks_folder = function_exists('get_template') && get_template() === 'bricks';
+		foreach (array( '_bricks_page_content_2', '_bricks_page_header_2', '_bricks_page_footer_2' ) as $bricks_key) {
+			$active[ $bricks_key ] = ! empty($active[ $bricks_key ]) || $bricks_folder;
+		}
+
+		return array_values(array_filter(
+			self::BUILDER_META_KEYS,
+			static function ($key) use ($active) {
+				return ! empty($active[ $key ]);
+			}
+		));
+	}
+
+	/**
+	 * Post meta keys searched for builder-placed feeds, by the location scan and by schema.
+	 *
+	 * @return string[]
+	 *
+	 * @since X.X
+	 */
+	public static function feed_location_meta_keys()
+	{
+		/**
+		 * Filters the post meta keys searched for builder-placed feeds.
+		 *
+		 * Read by the location scan and by SBR_Schema_Service, so the two agree on what a placement is.
+		 *
+		 * @since 2.13.1
+		 * @since X.X Defaults to the active builders' keys (self::active_builder_meta_keys()), not `_elementor_data` alone.
+		 *
+		 * @param string[] $meta_keys
+		 */
+		$meta_keys = apply_filters('sbr_feed_locations_meta_keys', self::active_builder_meta_keys());
+
+		// An empty key would make get_post_meta() return every meta row.
+		return array_values(array_unique(array_filter(
+			(array) $meta_keys,
+			static function ($key) {
+				return is_string($key) && $key !== '';
+			}
+		)));
 	}
 
 	/**
@@ -1550,7 +1654,8 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 		}
 
 		$has_block = false !== strpos($content, 'wp:smashballoon/reviews-feed')
-			|| false !== strpos($content, 'wp:sbr/sbr-feed-block');
+			|| false !== strpos($content, 'wp:sbr/sbr-feed-block')
+			|| false !== strpos($content, 'wp:' . self::SITEORIGIN_LAYOUT_BLOCK);
 
 		if ($has_block && function_exists('parse_blocks')) {
 			foreach (self::feed_ids_in_blocks(parse_blocks($content)) as $id) {
@@ -1595,6 +1700,13 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 
 			if ($name === 'sbr/sbr-feed-block' && isset($attrs['shortcodeSettings'])) {
 				foreach (self::feed_ids_in_shortcode_settings($attrs['shortcodeSettings']) as $id) {
+					$ids[ $id ] = $id;
+				}
+			}
+
+			// Its attribute JSON escapes the shortcode's quotes as \u0022, so only the parsed attribute reads as a shortcode.
+			if ($name === self::SITEORIGIN_LAYOUT_BLOCK && isset($attrs['panelsData'])) {
+				foreach (self::feed_ids_in_builder_tree($attrs['panelsData']) as $id) {
 					$ids[ $id ] = $id;
 				}
 			}
@@ -1678,6 +1790,9 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 	 * `_elementor_data`, so a feed dropped into the Reviews Feed widget was invisible
 	 * to a content-only scan. SBR_Trust_Badge_Store hit this first and fixed it the
 	 * same way for badges; SBR_Schema_Service reads the same meta for the same reason.
+	 *
+	 * SiteOrigin, Beaver and Bricks rows are PHP-serialized, not JSON. They are read as text by the
+	 * content fallback and never unserialized, so a stored object is never instantiated (SMASH-2298).
 	 *
 	 * @param string $raw Raw meta value.
 	 *
@@ -1775,7 +1890,8 @@ class DB extends \Smashballoon\Customizer\V2\DB{
 		// below normalises the keys after the containers are appended.
 		$post_types = get_post_types(array('public' => true));
 
-		foreach (array( 'wp_block', 'wp_template_part' ) as $container) {
+		// bricks_template holds Bricks header and footer layouts (BRICKS_DB_TEMPLATE_SLUG).
+		foreach (array( 'wp_block', 'wp_template_part', 'bricks_template' ) as $container) {
 			if (post_type_exists($container)) {
 				$post_types[] = $container;
 			}

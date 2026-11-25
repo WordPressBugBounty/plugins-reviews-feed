@@ -110,6 +110,20 @@ class Smash2116BadgeInstanceScanTest extends TestCase
 		$this->assertStringNotContainsString('post_title ASC', $this->first_posts_scan());
 	}
 
+	public function test_a_badge_in_a_siteorigin_layout_block_is_counted(): void
+	{
+		// SMASH-2298: the batch loop's own block gate, not just content_places_badge(). serialize_block() writes the
+		// shortcode's quotes as \u0022, so only the parsed panelsData attribute reads as a shortcode.
+		$GLOBALS['wp_query_posts'] = array( 12 );
+		$content = (string) file_get_contents(dirname(__DIR__) . '/fixtures/smash-2298/siteorigin-layout-block-badge.post_content.html');
+		$this->seed(array( $this->post(294938, 'SiteOrigin Layout Block', $content) ));
+
+		$instances = SBR_Trust_Badge_Store::get_instances(12);
+
+		$this->assertSame(1, $instances['count']);
+		$this->assertSame('SiteOrigin Layout Block', $instances['items'][0]['name']);
+	}
+
 	public function test_one_scan_answers_every_badge(): void
 	{
 		$GLOBALS['wp_query_posts'] = array( 7, 8, 9 );
