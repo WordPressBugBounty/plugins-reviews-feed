@@ -3,7 +3,7 @@ Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Tags: google reviews, reviews widget, trustpilot, tripadvisor, testimonials
 Requires at least: 4.1
 Tested up to: 7.1
-Stable tag: 2.19.1
+Stable tag: 2.19.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -179,6 +179,9 @@ Only if you switch on Usage Tracking under Settings → Advanced. It's off by de
 10. Your reviews look right on every screen, desktop and phone.
 
 == Changelog ==
+= 2.19.2 =
+* Tweak: Google sources you add after setting your Google API key no longer request a review backfill they don't need, so they fetch reviews with fewer requests.
+
 = 2.19.1 =
 * Fix: Rich snippets leave out a review that has no reviewer name, or a name of 100 characters or more, so Google Search Console no longer reports "Missing field 'author'". These reviews still show in your feed.
 * Fix: Add Source shows every error and its progress inside the window, instead of behind it or not at all.

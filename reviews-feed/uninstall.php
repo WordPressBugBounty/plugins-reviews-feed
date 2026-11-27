@@ -64,6 +64,8 @@ if (! $preserve_settings) {
 		'sbr_invitations_optout_key',
 		// RemoteRequest::GAP_OPTION; a leftover `closed` entry stops a re-added place from getting its fill.
 		'sbr_google_gap_fill',
+		// RemoteRequest::GOOGLE_KEY_OPTION (SMASH-2888); a reinstall records a fresh baseline.
+		'sbr_google_key_state',
 		// RelayResponseCache::GENERATION_OPTION.
 		'sbr_relay_cache_generation',
 	);

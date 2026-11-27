@@ -66,6 +66,12 @@ class RemoteRequest
 	/** Stop sending `since` this long after the first one, filled or not (a relay without the backfill never says so). */
 	const GAP_WINDOW_SECONDS = 2592000;
 
+	/**
+	 * Option: ['at' => when the Google key last went from none to set, 'key' => that key's hash]. SMASH-2888.
+	 * Written only by record_google_key() and RecordGoogleKeyBaselineRoutine.
+	 */
+	const GOOGLE_KEY_OPTION = 'sbr_google_key_state';
+
 	private $provider;
 
 	private $args;
@@ -163,14 +169,64 @@ class RemoteRequest
 	 * SMASH-1161: a keyed Google fetch is Google's newest 5. Until the relay says the gap is filled, `since` is the
 	 * first (keyless) import's newest review, and the relay fills the reviews between it and those 5.
 	 */
-	private function google_since(bool $keyed): ?int
+	private function google_since(bool $keyed, ?string $api_key = null): ?int
 	{
 		if (!$keyed || $this->provider !== 'google' || $this->endpoint !== 'reviews' || empty($this->args['account_id']) || !is_scalar($this->args['account_id'])) {
 			return null;
 		}
 		$account_id = (string) $this->args['account_id'];
+		if (!self::google_gap_open($this->gap_key($account_id))) {
+			return null;
+		}
+		$since = PostAggregator::first_import_newest_time($account_id);
 
-		return self::google_gap_open($this->gap_key($account_id)) ? PostAggregator::first_import_newest_time($account_id) : null;
+		// SMASH-2888: a source first imported with the key already set has no keyless reviews, so no gap to fill.
+		return $since !== null && self::had_keyless_import($account_id, $api_key) ? $since : null;
+	}
+
+	/**
+	 * Was the source's first import made before the current Google key was set? Unknown counts as yes, which is what
+	 * every keyed source got before SMASH-2888: no recorded state, a key changed by a build that doesn't record it,
+	 * or rows older than `created_on`.
+	 */
+	private static function had_keyless_import(string $account_id, ?string $api_key): bool
+	{
+		$state = get_option(self::GOOGLE_KEY_OPTION, null);
+		if (!is_array($state) || !is_int($state['at'] ?? null) || !is_string($state['key'] ?? null)) {
+			return true;
+		}
+		if (!hash_equals($state['key'], self::google_key_hash($api_key))) {
+			return true;
+		}
+		$first = PostAggregator::first_import_created_time($account_id);
+
+		return $first === null || $first < $state['at'];
+	}
+
+	/** @param mixed $key */
+	public static function google_key_hash($key): string
+	{
+		return is_string($key) && $key !== '' ? hash('sha256', $key) : '';
+	}
+
+	/**
+	 * Keep GOOGLE_KEY_OPTION in step with a Google key save (SBR_Feed_Saver_Manager::update_provider_apikey(), the
+	 * key's only writer). `at` moves only when a key arrives where there was none; a key swap or removal keeps it.
+	 *
+	 * @param mixed $old_key
+	 * @param mixed $new_key
+	 */
+	public static function record_google_key($old_key, $new_key): void
+	{
+		$old   = self::google_key_hash($old_key);
+		$new   = self::google_key_hash($new_key);
+		$state = get_option(self::GOOGLE_KEY_OPTION, null);
+		$at    = is_array($state) && is_int($state['at'] ?? null) ? $state['at'] : null;
+		if ($at === null || ($old === '' && $new !== '')) {
+			$at = time();
+		}
+
+		update_option(self::GOOGLE_KEY_OPTION, ['at' => $at, 'key' => $new], false);
 	}
 
 	/** A source's gap is per feed language: the relay walks and answers each language on its own. */
@@ -342,7 +398,7 @@ class RemoteRequest
 		}
 
 		// SMASH-1161: `since` only when google_since() has one (is_int drops its null).
-		$args += array_filter(['since' => $this->google_since(!empty($args['api_key']))], 'is_int');
+		$args += array_filter(['since' => $this->google_since(!empty($args['api_key']), is_string($args['api_key'] ?? null) ? $args['api_key'] : null)], 'is_int');
 
 		if (!empty($this->args['language']) && $this->args['language'] !== 'default') {
 			$args['language'] = $this->args['language'];

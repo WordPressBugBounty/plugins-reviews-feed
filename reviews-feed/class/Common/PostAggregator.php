@@ -421,6 +421,35 @@ class PostAggregator {
 	}
 
 	/**
+	 * Unix time a source's first row was stored, or null when it has none or any row predates `created_on`. SMASH-2888.
+	 *
+	 * @param string $provider_id Source account id.
+	 * @param string $provider    Its provider; no index leads with provider_id, so this one narrows the scan.
+	 * @return int|null
+	 */
+	public static function first_import_created_time($provider_id, $provider = 'google')
+	{
+		global $wpdb;
+		$table_name = esc_sql($wpdb->prefix . self::POSTS_TABLE_NAME);
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is esc_sql'd
+		$first = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT CASE WHEN COUNT(*) = COUNT(created_on) THEN MIN(created_on) END FROM $table_name
+				WHERE provider = %s AND provider_id = %s",
+				(string) $provider,
+				(string) $provider_id
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		// SinglePostCache writes created_on with date(), which WordPress runs in UTC.
+		$time = is_string($first) && $first !== '' ? strtotime($first . ' UTC') : false;
+
+		return is_int($time) && $time > 0 ? $time : null;
+	}
+
+	/**
 	 * Does a source have any stored row in this language? Raw (no decode, no dedup), so every reader asks the
 	 * same question the same way. SMASH-2407.
 	 *

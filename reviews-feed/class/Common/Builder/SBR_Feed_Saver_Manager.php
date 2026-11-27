@@ -1185,6 +1185,7 @@ class SBR_Feed_Saver_Manager
 	public static function update_provider_apikey($provider, $apikey)
 	{
 		$api_keys = get_option('sbr_apikeys', []);
+		$old_google = $provider === 'google' && is_array($api_keys) ? ($api_keys['google'] ?? null) : null;
 		if ($apikey !== null && $apikey !== 'null') {
 			$api_keys = !is_array($api_keys) ? [] : $api_keys;
 			$api_keys[$provider] = $apikey;
@@ -1197,6 +1198,11 @@ class SBR_Feed_Saver_Manager
 		}
 
 		update_option('sbr_apikeys', $api_keys);
+
+		// SMASH-2888: when a Google key arrives, so a source imported after it sends no `since`.
+		if ($provider === 'google') {
+			\SmashBalloon\Reviews\Common\RemoteRequest::record_google_key($old_google, is_array($api_keys) ? ($api_keys['google'] ?? null) : null);
+		}
 	}
 	/**
 	 * Determines what table and sanitization should be used

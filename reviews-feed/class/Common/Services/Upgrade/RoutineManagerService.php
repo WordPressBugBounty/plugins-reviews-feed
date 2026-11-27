@@ -18,6 +18,7 @@ use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\RecalculateCollectionR
 use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\RecalculateUnratedCollectionRatingsRoutine;
 use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\HideCachedProviderFailuresRoutine;
 use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\RemoveBlankErrorReviewsRoutine;
+use SmashBalloon\Reviews\Common\Services\Upgrade\Routines\RecordGoogleKeyBaselineRoutine;
 
 class RoutineManagerService extends ServiceProvider{
 	/**
@@ -54,6 +55,8 @@ class RoutineManagerService extends ServiceProvider{
 		HideCachedProviderFailuresRoutine::class,
 		// SMASH-2647 — blank review cards saved from a relay error map up to 2.16.1; remove them once.
 		RemoveBlankErrorReviewsRoutine::class,
+		// SMASH-2888 — record the Google key as of the upgrade, so sources added later skip the gap fill. Own flag.
+		RecordGoogleKeyBaselineRoutine::class,
 	];
 
 	public function register()
