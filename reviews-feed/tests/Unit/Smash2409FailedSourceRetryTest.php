@@ -13,7 +13,8 @@ use SmashBalloon\Reviews\Tests\Unit\Doubles\FailedSourceRetryWpdbDouble;
 
 /**
  * SMASH-2409 (Fallback Sources T6b): a feed holding a failed source is refetched by the hourly cron after
- * min(2^attempts, 12) hours, not at the 12-hour refresh. Config failures never; relay failures once per site.
+ * 2^attempts hours, capped at the regular refresh interval (at least 12h). Config failures never; relay failures once
+ * per site.
  */
 class Smash2409FailedSourceRetryTest extends TestCase
 {
@@ -98,13 +99,14 @@ class Smash2409FailedSourceRetryTest extends TestCase
 			'attempt 2, 4h: before'   => array(2, 3, false),
 			'attempt 2, 4h: after'    => array(2, 4, true),
 			'attempt 3, 8h: before'   => array(3, 7, false),
-			'capped at 12h: before'   => array(10, 11, false),
-			'capped at 12h: after'    => array(10, 12, true),
+			'attempt 4, 16h: before'  => array(4, 15, false),
+			'below Elite, capped at the 24h refresh: before' => array(10, 23, false),
+			'below Elite, capped at the 24h refresh: after'  => array(10, 24, true),
 		);
 	}
 
 	/** @dataProvider backoffs */
-	public function test_the_backoff_grows_and_caps_at_twelve_hours(int $attempts, int $hoursAgo, bool $due): void
+	public function test_the_backoff_grows_and_caps_at_the_refresh_interval(int $attempts, int $hoursAgo, bool $due): void
 	{
 		$this->failedSource('A', SourceFetchOutcome::SCOPE_SOURCE, $attempts);
 		$this->feed(1, array('A'));
@@ -113,9 +115,33 @@ class Smash2409FailedSourceRetryTest extends TestCase
 		$this->assertSame($due ? array(1) : array(), $this->due());
 	}
 
-	public function test_backoff_seconds(): void
+	/** SMASH-1986: a retry refetches the whole feed, so its backoff never outruns a healthy refresh (24h below Elite). */
+	public function test_backoff_seconds_below_elite(): void
 	{
-		$this->assertSame(array(1, 2, 4, 8, 12, 12), array_map(fn ($a) => FailedSourceRetry::backoff_seconds($a) / 3600, array(0, 1, 2, 3, 4, 99)));
+		$this->assertSame(array(1, 2, 4, 8, 16, 24, 24), array_map(fn ($a) => FailedSourceRetry::backoff_seconds($a) / 3600, array(0, 1, 2, 3, 4, 5, 99)));
+	}
+
+	/** A longer filtered interval is the cap too: retries keep growing past 32h up to it. */
+	public function test_backoff_seconds_follows_a_longer_filtered_interval(): void
+	{
+		global $wp_filter_mock;
+		$previous = $wp_filter_mock;
+		$wp_filter_mock['sbr_feed_update_interval'] = 4 * DAY_IN_SECONDS;
+
+		try {
+			$this->assertSame(array(32, 64, 96, 96), array_map(fn ($a) => FailedSourceRetry::backoff_seconds($a) / 3600, array(5, 6, 7, 99)));
+		} finally {
+			$wp_filter_mock = $previous;
+		}
+	}
+
+	/** Elite refreshes every 12h, so its retries keep the 12h cap they always had. */
+	public function test_backoff_seconds_on_elite(): void
+	{
+		global $wp_options_mock;
+		$wp_options_mock['sbr_statuses'] = array('license_tier' => 3);
+
+		$this->assertSame(array(1, 2, 4, 8, 12, 12, 12), array_map(fn ($a) => FailedSourceRetry::backoff_seconds($a) / 3600, array(0, 1, 2, 3, 4, 5, 99)));
 	}
 
 	public function test_a_config_failure_is_never_retried(): void
@@ -172,14 +198,14 @@ class Smash2409FailedSourceRetryTest extends TestCase
 		$this->assertSame(array(), $this->due());
 	}
 
-	public function test_a_feed_already_in_the_twelve_hour_batch_is_not_added_twice(): void
+	public function test_a_feed_already_in_the_stale_batch_is_not_added_twice(): void
 	{
 		$this->failedSource('A');
 		$this->feed(1, array('A'));
 		$this->postsWritten('1', 24);
 
 		$this->assertSame(array(), $this->due(array(1)));
-		$this->assertSame(array(), $this->db->updates, 'the 12-hour refresh is not a retry');
+		$this->assertSame(array(), $this->db->updates, 'the regular refresh is not a retry');
 	}
 
 	public function test_the_wpml_posts_row_counts_and_a_customizer_row_does_not(): void
@@ -214,7 +240,7 @@ class Smash2409FailedSourceRetryTest extends TestCase
 		return array('es-419' => array('es-419'), 'fil' => array('fil'), 'fr-CA' => array('fr-CA'), 'en-GB' => array('en-GB'), 'de' => array('de'), 'default (no Google mapping)' => array('default'));
 	}
 
-	public function test_the_cron_batch_adds_due_retries_after_the_twelve_hour_rows(): void
+	public function test_the_cron_batch_adds_due_retries_after_the_stale_rows(): void
 	{
 		$this->failedSource('A');
 		$this->feed(7, array('A'));
@@ -223,7 +249,8 @@ class Smash2409FailedSourceRetryTest extends TestCase
 		$service = (new \ReflectionClass(FeedCacheUpdateService::class))->newInstanceWithoutConstructor();
 		$batch   = $service->batch_with_retries(array(array('id' => '3', 'feed_id' => '3')), new FailedSourceRetry());
 
-		$this->assertSame(array(array('id' => '3', 'feed_id' => '3'), array('feed_id' => 7)), $batch);
+		// SMASH-2918: a retry entry names the failing sources, so only those are refetched.
+		$this->assertSame(array(array('id' => '3', 'feed_id' => '3'), array('feed_id' => 7, 'only_sources' => array('A'))), $batch);
 	}
 
 	/** A retry the relay refuses on the weekly gate is a site refusal: the source is not marked failed for it. */
@@ -243,7 +270,7 @@ class Smash2409FailedSourceRetryTest extends TestCase
 		$this->assertSame(array(1), $this->due());
 	}
 
-	/** The hourly cron hands the updater the 12-hour rows plus the due retries. */
+	/** The hourly cron hands the updater the stale rows plus the due retries. */
 	public function test_the_cron_run_updates_the_retries_too(): void
 	{
 		$this->failedSource('A');
@@ -278,10 +305,10 @@ class Smash2409FailedSourceRetryTest extends TestCase
 
 		$service->do_updates();
 
-		$this->assertSame(array(array('feed_id' => 7)), $service->handed);
+		$this->assertSame(array(array('feed_id' => 7, 'only_sources' => array('A'))), $service->handed);
 	}
 
-	public function test_a_wpml_suffixed_twelve_hour_row_is_the_same_feed(): void
+	public function test_a_wpml_suffixed_stale_row_is_the_same_feed(): void
 	{
 		$this->failedSource('A');
 		$this->feed(5, array('A'));
@@ -306,7 +333,7 @@ class Smash2409FailedSourceRetryTest extends TestCase
 		$this->assertCount(1, $this->db->updates);
 	}
 
-	/** Retries stay within what the 12-hour batch left of the per-tick budget, and never starve. */
+	/** Retries stay within what the stale batch left of the per-tick budget, and never starve. */
 	public function test_retries_stay_within_the_per_tick_budget(): void
 	{
 		foreach (range(1, 15) as $id) {

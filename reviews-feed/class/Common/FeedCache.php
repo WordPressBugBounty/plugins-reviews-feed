@@ -217,12 +217,14 @@ class FeedCache {
 	 * @param array|object|string $cache_value
 	 * @param bool $include_backup
 	 * @param bool $cron_update
+	 * @param bool $keep_last_updated An existing row keeps its `last_updated`: a retry of some sources (SMASH-2918) is
+	 *                                not a refresh of the feed, so it must not move the feed in the refresh queue.
 	 *
 	 * @return int
 	 *
 	 * @since 6.0
 	 */
-	public function update_or_insert($cache_type, $cache_value, $include_backup = true, $cron_update = true)
+	public function update_or_insert($cache_type, $cache_value, $include_backup = true, $cron_update = true, $keep_last_updated = false)
 	{
 		$this->clear_wp_cache();
 		if ($cache_type !== 'posts' && $cache_type !== 'header') {
@@ -279,8 +281,10 @@ class FeedCache {
 		$data['cache_value'] = $cache_value;
 		$format[]            = '%s';
 
-		$data['last_updated'] = date('Y-m-d H:i:s');
-		$format[]             = '%s';
+		if (! $keep_last_updated || empty($existing[0])) {
+			$data['last_updated'] = date('Y-m-d H:i:s');
+			$format[]             = '%s';
+		}
 
 		if (! empty($existing[0])) {
 			$where['feed_id'] = $this->feed_id;

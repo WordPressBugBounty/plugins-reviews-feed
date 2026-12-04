@@ -2,8 +2,8 @@
 Contributors: smashballoon, craig-at-smash-balloon, am, smub
 Tags: google reviews, reviews widget, trustpilot, tripadvisor, testimonials
 Requires at least: 4.1
-Tested up to: 7.1
-Stable tag: 2.19.2
+Tested up to: 7.2
+Stable tag: 2.20.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -179,6 +179,11 @@ Only if you switch on Usage Tracking under Settings → Advanced. It's off by de
 10. Your reviews look right on every screen, desktop and phone.
 
 == Changelog ==
+= 2.20.0 =
+* Tweak: Feeds check for new reviews once a day instead of every 12 hours. Developers can change how often with the new `sbr_feed_update_interval` filter.
+* Tweak: A source used in several feeds is fetched once per refresh, not once for each feed.
+* Fix: When one source in a feed fails to update, the retry fetches only that source instead of every source in the feed.
+
 = 2.19.2 =
 * Tweak: Google sources you add after setting your Google API key no longer request a review backfill they don't need, so they fetch reviews with fewer requests.
 

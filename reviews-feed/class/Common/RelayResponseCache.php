@@ -37,7 +37,16 @@ class RelayResponseCache
 	private const MAX_VARIANTS = 8;
 
 	/**
-	 * True for the rest of this PHP request once refresh_only() ran: the cron refresh writes, never reads.
+	 * How long an answer the cron refresh itself stored is reused by the same refresh cycle (its 5-minute follow-up
+	 * batches), so a source shared by several feeds is fetched once per cycle, not once per feed (SMASH-2901). Shorter
+	 * than the hourly cadence, so each cycle refetches at least once; a follow-up batch late in one cycle can still
+	 * hand a ≤30-minute-old answer to the next hourly run. The `sbr_relay_response_cache_ttl` filter doesn't shorten
+	 * this window; only 0 turns it off.
+	 */
+	public const REFRESH_REUSE_SECONDS = 30 * MINUTE_IN_SECONDS;
+
+	/**
+	 * True for the rest of this PHP request once refresh_only() ran: the cron refresh reads only answers it stored.
 	 *
 	 * @var bool
 	 */
@@ -65,7 +74,7 @@ class RelayResponseCache
 	 */
 	public static function get(?string $slot, string $provider, string $variant): ?array
 	{
-		if ($slot === null || self::$refresh_only) {
+		if ($slot === null || self::ttl() <= 0) {
 			return null;
 		}
 
@@ -76,8 +85,14 @@ class RelayResponseCache
 			return null;
 		}
 
+		$age = time() - (int) $entry['t'];
+		// The cron still refreshes past a builder's answer (SMASH-2663); it reuses only what a refresh stored.
+		if (self::$refresh_only) {
+			return !empty($entry['c']) && $age < self::REFRESH_REUSE_SECONDS ? $entry['r'] : null;
+		}
+
 		// Each variant carries its own time: a later write to the same transient resets the transient's expiry.
-		return time() - (int) $entry['t'] < self::ttl() ? $entry['r'] : null;
+		return $age < self::ttl() ? $entry['r'] : null;
 	}
 
 	/**
@@ -100,12 +115,12 @@ class RelayResponseCache
 		$variants = is_array($stored) && isset($stored['v']) && is_array($stored['v']) ? $stored['v'] : [];
 		$key      = self::variant_key($provider, $variant);
 		unset($variants[ $key ]);
-		$variants[ $key ] = ['t' => time(), 'r' => $response];
+		$variants[ $key ] = self::$refresh_only ? ['t' => time(), 'r' => $response, 'c' => 1] : ['t' => time(), 'r' => $response];
 		if (count($variants) > self::MAX_VARIANTS) {
 			$variants = array_slice($variants, -self::MAX_VARIANTS, null, true);
 		}
 
-		set_transient($slot, ['v' => $variants], $ttl);
+		set_transient($slot, ['v' => $variants], self::$refresh_only ? max($ttl, self::REFRESH_REUSE_SECONDS) : $ttl);
 	}
 
 	/**
@@ -156,7 +171,8 @@ class RelayResponseCache
 	}
 
 	/**
-	 * The cron refresh asks the relay itself for the rest of this request, and its answers replace the stored ones.
+	 * The cron refresh asks the relay itself for the rest of this request, and its answers replace the stored ones;
+	 * an answer an earlier batch of the same refresh stored is reused (REFRESH_REUSE_SECONDS).
 	 * Not flush(): rotating every tick would orphan one transient per source per tick until WordPress's daily purge.
 	 */
 	public static function refresh_only(): void

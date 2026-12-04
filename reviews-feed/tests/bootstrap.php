@@ -756,7 +756,8 @@ if (!function_exists('apply_filters')) {
 		// mock set the stub keeps its original passthrough behavior.
 		global $wp_filter_mock;
 		if (isset($wp_filter_mock[$hook])) {
-			return $wp_filter_mock[$hook];
+			// A Closure is called like a real callback, so a test can answer differently per call (SMASH-1986).
+			return $wp_filter_mock[$hook] instanceof \Closure ? ($wp_filter_mock[$hook])($value, ...$args) : $wp_filter_mock[$hook];
 		}
 		return $value;
 	}
@@ -960,6 +961,11 @@ if (!isset($GLOBALS['wpdb'])) {
 			return 0;
 		}
 		public function get_results($sql, $output = null)
+		{
+			return [];
+		}
+		// SMASH-2901: SBR_Feed_Saver_Manager::clear_caches_for_source() lists feed and cache ids.
+		public function get_col($sql)
 		{
 			return [];
 		}
@@ -1860,6 +1866,8 @@ if (!function_exists('get_permalink')) {
 if (!function_exists('wp_cache_delete')) {
 	function wp_cache_delete($key, $group = '')
 	{
+		// Recorded so a test can assert which object-cache entries were dropped (SMASH-2901).
+		$GLOBALS['sbr_test_cache_deletes'][] = $key;
 		return true;
 	}
 }

@@ -46,6 +46,9 @@ class FeedCacheUpdater {
 			if (! empty($feed->get_errors())) {
 				continue;
 			}
+			if (! empty($single_feed['only_sources']) && is_array($single_feed['only_sources'])) {
+				$feed->set_only_sources(array_map('strval', $single_feed['only_sources']));
+			}
 
 			$feed->get_set_cache();
 			$refreshed_feed_ids[] = $feed_id;

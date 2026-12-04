@@ -15,9 +15,11 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
+use SmashBalloon\Reviews\Common\Badges\SBR_Badge_Renderer;
 use SmashBalloon\Reviews\Common\BusinessDataCache;
 use SmashBalloon\Reviews\Common\Customizer\DB;
 use SmashBalloon\Reviews\Common\Error_Reporter;
+use SmashBalloon\Reviews\Common\FeedCache;
 use SmashBalloon\Reviews\Common\Integrations\Providers\Google;
 use SmashBalloon\Reviews\Common\Integrations\Providers\Yelp;
 use SmashBalloon\Reviews\Common\Integrations\SBRelay;
@@ -1592,7 +1594,7 @@ class SBR_Feed_Saver_Manager
 		// Trigger an immediate cache refresh so users don't have to wait for
 		// either the hourly cron or the next frontend visit. Two steps:
 		//  1. Backdate `last_updated` on the rows we just emptied so the cron
-		//     query (`last_updated < now-12h` in FeedCacheUpdateService) picks
+		//     query (`last_updated < now - update_interval()` in FeedCacheUpdateService) picks
 		//     them up — clear_plugin_cache only nulls cache_value.
 		//  2. Enqueue an immediate single event + spawn_cron loopback so the
 		//     refresh runs within ~1-2s, non-blocking for this AJAX response.
@@ -1796,6 +1798,70 @@ class SBR_Feed_Saver_Manager
 		// SMASH-2663: the sweep above misses a persistent object cache; a new generation does not.
 		RelayResponseCache::flush();
 
+		self::flush_third_party_caches();
+	}
+
+	/**
+	 * Empty only the caches a source's new reviews can appear in: every feed whose settings name the source (the same
+	 * match "Used in" counts with) and its badge aggregate, plus the source-set badge and Review Alerts caches, which are
+	 * keyed by a hash of their sources.
+	 * A bulk-history page used to call clear_plugin_cache(), so every feed on the site refetched all of its sources on
+	 * its next view (SMASH-2901). An unusable id falls back to the full clear.
+	 *
+	 * @param mixed $provider   Source provider (google, yelp, ...).
+	 * @param mixed $account_id Source account id (place id).
+	 * @return void
+	 */
+	public static function clear_caches_for_source($provider, $account_id)
+	{
+		if (! is_scalar($provider) || ! is_scalar($account_id) || (string) $account_id === '') {
+			self::clear_plugin_cache();
+			return;
+		}
+
+		global $wpdb;
+		$feeds_table = $wpdb->prefix . SBR_FEEDS_TABLE;
+		$cache_table = $wpdb->prefix . FeedCache::CACHES_TABLE_NAME;
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own constants
+		$feed_ids = $wpdb->get_col(
+			$wpdb->prepare("SELECT id FROM $feeds_table WHERE settings LIKE %s", '%' . $wpdb->esc_like((string) $account_id) . '%')
+		);
+		$cache_ids = $wpdb->get_col("SELECT DISTINCT feed_id FROM $cache_table");
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$wanted  = array_flip(array_map('intval', is_array($feed_ids) ? $feed_ids : array()));
+		$targets = array();
+		foreach (is_array($cache_ids) ? $cache_ids : array() as $cache_id) {
+			$cache_id = (string) $cache_id;
+			// `5`, `5_fr` and `5_CUSTOMIZER` are feed 5; anything else (sbr_badge_*, review_alert_*) can hold any source.
+			if (preg_match('/^(\d+)/', $cache_id, $match) !== 1 || isset($wanted[ (int) $match[1] ])) {
+				$targets[] = $cache_id;
+			}
+		}
+
+		if ($targets !== array()) {
+			$placeholders = implode(', ', array_fill(0, count($targets), '%s'));
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name is the plugin's own constant; placeholders are built from count()
+			$wpdb->query(
+				$wpdb->prepare(
+					"UPDATE $cache_table SET cache_value = '' WHERE cache_key NOT IN ('posts_backup', 'header_backup') AND feed_id IN ($placeholders)",
+					$targets
+				)
+			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+			// FeedCache reads the object cache first (FeedCache::query_feed_caches()).
+			foreach ($targets as $cache_id) {
+				wp_cache_delete(FeedCache::CACHE_KEY . $cache_id . '_');
+			}
+		}
+
+		// A badge's rating and count live in their own transient, salted by a per-feed version.
+		foreach (array_keys($wanted) as $feed_id) {
+			SBR_Badge_Renderer::clear_cache($feed_id);
+		}
+
+		RelayResponseCache::forget_source($provider, $account_id);
 		self::flush_third_party_caches();
 	}
 

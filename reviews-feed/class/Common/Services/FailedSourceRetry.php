@@ -10,9 +10,11 @@ use SmashBalloon\Reviews\Common\Customizer\DB;
 use SmashBalloon\Reviews\Common\Utils\SourceFetchOutcome;
 
 /**
- * A failed source (SMASH-2408's `sources.error` state) is retried by the hourly cache cron after
- * min(2^attempts, 12) hours instead of waiting for the 12-hour refresh. `config` failures are never retried, and a
- * `relay` failure (the relay itself, the same for every source) retries one feed per site per backoff window.
+ * A failed source (SMASH-2408's `sources.error` state) is retried by the hourly cache cron after 2^attempts hours,
+ * capped at the regular refresh interval (backoff_seconds()). `config` failures are never retried, and a `relay`
+ * failure (the relay itself, the same for every source) retries one feed per site per backoff window.
+ * A retry fetches the failing sources only and leaves the feed's `last_updated` alone (SMASH-2918), so the backoff
+ * counts from the last full refresh, and the regular refresh follows the last retry.
  */
 class FailedSourceRetry
 {
@@ -26,13 +28,14 @@ class FailedSourceRetry
 	 * goes up by one (a scheduled retry counts), and a relay-only retry closes the site's relay window. One feed per
 	 * failing account: a source shared by several feeds is retried once per run.
 	 *
-	 * @param list<int> $already_due Feeds the 12-hour query already refreshes this run; never added twice.
+	 * @param list<int> $already_due Feeds the stale-feed query already refreshes this run; never added twice.
 	 * @param int       $limit       Retries this run may add; the rest wait for the next hourly tick.
 	 * @return list<int>
 	 */
 	public function schedule_retries(array $already_due = array(), int $limit = PHP_INT_MAX)
 	{
-		$failed = $this->retryable_failed_sources();
+		$this->retry_sources = array();
+		$failed              = $this->retryable_failed_sources();
 		if ($failed === array()) {
 			return array();
 		}
@@ -53,7 +56,8 @@ class FailedSourceRetry
 				continue;
 			}
 
-			$due[] = $feed_id;
+			$due[]                           = $feed_id;
+			$this->retry_sources[ $feed_id ] = array_column($failing, 'account_id');
 			foreach ($failing as $source) {
 				$retried[ $source['account_id'] ] = $source;
 			}
@@ -63,6 +67,19 @@ class FailedSourceRetry
 
 		return $due;
 	}
+
+	/**
+	 * The failing sources each feed of the last schedule_retries() is due for: only these are refetched (SMASH-2918).
+	 *
+	 * @return array<int, list<string>> Account ids by feed id.
+	 */
+	public function retry_sources(): array
+	{
+		return $this->retry_sources;
+	}
+
+	/** @var array<int, list<string>> See retry_sources(). */
+	private $retry_sources = array();
 
 	/** @var array<int, int> Each feed's last live `posts` write, for the run in progress. */
 	private $last_fetched = array();
@@ -99,12 +116,17 @@ class FailedSourceRetry
 		return true;
 	}
 
-	/** min(2^attempts, 12) hours, in seconds. */
+	/**
+	 * 2^attempts hours, capped at the regular refresh interval (at least MAX_BACKOFF_HOURS): 1, 2, 4, 8, 16, 24h below
+	 * Elite, 1, 2, 4, 8, 12h on Elite. A retry refetches the whole feed, so it must not run more often than a healthy
+	 * refresh once the backoff has ramped up (SMASH-1986 review).
+	 */
 	public static function backoff_seconds(int $attempts): int
 	{
-		$hours = min(self::MAX_BACKOFF_HOURS, 2 ** min(4, max(0, $attempts)));
+		// 2^10 h is past the interval's 30-day maximum, so the interval is always the cap that binds.
+		$ramp = ( 2 ** min(10, max(0, $attempts)) ) * HOUR_IN_SECONDS;
 
-		return $hours * HOUR_IN_SECONDS;
+		return min($ramp, max(self::MAX_BACKOFF_HOURS * HOUR_IN_SECONDS, FeedCacheUpdateService::update_interval()));
 	}
 
 	/**

@@ -193,6 +193,31 @@ class Feed
 		return isset($this->settings['singleManualReview']) && $this->settings['singleManualReview'] === true;
 	}
 
+	/**
+	 * Limit this feed's next fetch to these sources (a failed-source retry, SMASH-2918). The others make no relay
+	 * call: their stored reviews are read back as usual and the header keeps their stored info.
+	 *
+	 * @param list<string> $account_ids
+	 */
+	public function set_only_sources(array $account_ids): void
+	{
+		$this->only_sources = $account_ids;
+	}
+
+	/** @var list<string>|null Null fetches every source. See set_only_sources(). */
+	private $only_sources = null;
+
+	/**
+	 * Sources this PHP run fetched with a FETCHED outcome, and sources it recorded any error for (SMASH-2918). The
+	 * cron updates its feeds one after another in one request, so a later feed sees what an earlier feed's retry got.
+	 *
+	 * @var array<string, true>
+	 */
+	private static $run_fetched = array();
+
+	/** @var array<string, true> See $run_fetched. */
+	private static $run_errored = array();
+
 	public function get_set_cache()
 	{
 		if (! $this->is_single_manual_review()) {
@@ -409,9 +434,11 @@ class Feed
 
 	public function update_cache($posts)
 	{
-		$this->feed_cache->update_or_insert('posts', json_encode($posts));
+		// A retry of some sources (SMASH-2918) keeps the feed's place in the refresh queue.
+		$this->feed_cache->update_or_insert('posts', json_encode($posts), true, true, $this->only_sources !== null);
+		$errors = $this->errors_to_store();
 		$this->feed_cache->clear('errors');
-		$this->feed_cache->update_or_insert('errors', json_encode($this->get_errors()));
+		$this->feed_cache->update_or_insert('errors', json_encode($errors));
 	}
 
 	public function update_header_cache()
@@ -448,7 +475,7 @@ class Feed
 				$first_header_provider = $this->get_provider_for_source($first_header_id, $settings['sources']);
 				$persistent_business_data_cache = new BusinessDataCache();
 				$persistent_business_data_cache->update_data($first_header_provider ?: ($settings['sources'][0]['provider'] ?? ''), $first_header_id, $remote_header_data);
-				$this->feed_cache->update_or_insert('header', json_encode($remote_header_data));
+				$this->feed_cache->update_or_insert('header', json_encode($remote_header_data), true, true, $this->only_sources !== null);
 
 				// Update ALL sources in DB, not just the first one
 				foreach ($remote_header_data as $index => $source_data) {
@@ -870,6 +897,17 @@ class Feed
 				continue;
 			}
 
+			// A retry fetches only the failing sources (SMASH-2918). A source with no stored header info is fetched anyway.
+			if ($this->only_sources !== null && ! in_array((string) $request['account_id'], $this->only_sources, true)) {
+				if ($type === 'reviews') {
+					continue;
+				}
+				if (! empty($request['info'])) {
+					$this->push_stored_source_info($data, $request, $type);
+					continue;
+				}
+			}
+
 			// Apply Trustpilot-specific settings
 			if ($type === 'reviews' && $request['provider'] === 'trustpilot') {
 				$request['language'] = !empty($this->settings['trustpilotLanguage'])
@@ -1208,6 +1246,7 @@ class Feed
 				$message .= self::source_affected_sentence(wp_strip_all_tags($request['name']), wp_strip_all_tags($request['provider']));
 				$message .= '<br><br>';
 				$this->add_error($message, self::troubleshoot_directions());
+				$this->tag_last_error($request);
 				// For source requests: always skip the normal data push after error handling
 				// (error structures lack 'info' key and would break update_header_cache)
 				// For review requests: preserve original fall-through behavior
@@ -1276,6 +1315,9 @@ class Feed
 		$stored = SourceFetchOutcome::decode_state($raw);
 		$state  = $outcome['outcome'];
 
+		if ($state === SourceFetchOutcome::FETCHED) {
+			self::$run_fetched[ (string) $request['account_id'] ] = true;
+		}
 		if ($state === SourceFetchOutcome::FETCHED || $state === SourceFetchOutcome::AMBIGUOUS) {
 			if ($raw !== '') {
 				(new DB())->source_set_fetch_state($request['account_id'], $request['provider'], '');
@@ -1494,6 +1536,56 @@ class Feed
 			$error_id,
 			$source_name !== '' ? $source_name . ': ' . $reason : $reason
 		);
+		$this->tag_last_error($request);
+	}
+
+	/**
+	 * Name the source an error is about, so a retry of other sources keeps it (SMASH-2918). Not rendered.
+	 *
+	 * @param mixed $request The hydrated source request.
+	 */
+	private function tag_last_error($request): void
+	{
+		$last = array_key_last($this->statuses['errors']);
+		if ($last !== null && is_array($this->statuses['errors'][ $last ]) && is_array($request)) {
+			$account                                         = (string) ($request['account_id'] ?? '');
+			$this->statuses['errors'][ $last ]['account_id'] = $account;
+			self::$run_errored[ $account ]                   = true;
+		}
+	}
+
+	/**
+	 * The errors to store after a fetch. A retry fetched only some sources (SMASH-2918), so a skipped source's stored
+	 * error stands, except when this PHP run fetched that source with a FETCHED outcome and recorded no error for it:
+	 * another feed's retry fixed it. A clear fetch state alone proves nothing (AMBIGUOUS clears it, a licence refusal
+	 * never writes one, a header error is separate). A feed-level error, or one stored before errors named a source,
+	 * is the run's to redo.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function errors_to_store(): array
+	{
+		$errors = is_array($this->get_errors()) ? $this->get_errors() : array();
+		if ($this->only_sources === null) {
+			return $errors;
+		}
+		$only   = $this->only_sources;
+		$stored = $this->feed_cache->get('errors');
+		$stored = is_string($stored) ? json_decode($stored, true) : $stored;
+		$kept   = array_filter(
+			is_array($stored) ? $stored : array(),
+			function ($error) use ($only) {
+				if (! is_array($error) || ! isset($error['account_id']) || $error['account_id'] === '') {
+					return false;
+				}
+				$account = (string) $error['account_id'];
+				$fixed   = isset(self::$run_fetched[ $account ]) && ! isset(self::$run_errored[ $account ]);
+
+				return ! in_array($account, $only, true) && ! $fixed;
+			}
+		);
+
+		return array_merge(array_values($kept), $errors);
 	}
 
 	public function add_source_to_post_set($source, $post_set)
